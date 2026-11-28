@@ -384,3 +384,90 @@ describe('le bot facile, ses vivres et ses avant-postes (#652)', () => {
     expect(steelSpent).toBeLessThanOrEqual(32);
   });
 });
+
+describe('le bot facile, son QG tombé (#740, ADR 0048)', () => {
+  const OPENS = 12 * 3_600_000;
+  /** Sa capitale tenue par le capteur de son ancien QG ; le reste de son sol, libre. */
+  const soil = (capitalLinked: boolean) => [
+    { id: 'capital', point: CAPITAL, site: { outpostId: null }, linked: capitalLinked },
+    { id: 'spare', point: SPARE, site: { outpostId: null }, linked: true },
+  ];
+  const barracks = { id: 'b-1', key: 'barracks', regionId: 'far', point: [6, 44], level: 1 };
+  const atelier = workshopOf({ facilities: [{ id: 'b-1', key: 'barracks', queue: [] }] });
+  const fallen = (fellAgo: number, me: Record<string, unknown> = {}) =>
+    viewOf({ hqFellAt: NOW - fellAgo, buildings: [barracks], regions: soil(false), ...me });
+
+  it("ne tente rien que la vacance gèle avant l'ouverture : ni relève, ni lot, ni pose", () => {
+    expect(turn(fallen(OPENS - 60_000), atelier)).toEqual([]);
+  });
+
+  it("relève dès l'ouverture, sur la région libre de son sol la plus proche quand la capitale est tenue", () => {
+    expect(turn(fallen(OPENS), atelier)[0]).toEqual({
+      fn: 'constructions.start',
+      args: { building: 'hq', regionId: 'spare', point: { lon: 4.05, lat: 46.2 } },
+    });
+  });
+
+  it('relève à sa capitale quand elle est libre', () => {
+    expect(turn(fallen(OPENS, { regions: soil(true) }))[0]).toMatchObject({
+      args: { building: 'hq', regionId: 'capital' },
+    });
+  });
+
+  it('relève sans rien en stock : la relève est gratuite', () => {
+    const poor = Object.fromEntries(
+      RESOURCES.map((key) => [key, { stock: 0, ratePerHour: 0, cap: 1000 }]),
+    );
+    expect(turn(fallen(OPENS, { resources: poor }))[0]).toMatchObject({
+      args: { building: 'hq', regionId: 'spare' },
+    });
+  });
+
+  it("le QG d'un autre qu'il tient ne lui rend pas le sien : il attend l'ouverture, puis relève", () => {
+    const captive = {
+      id: 'hq-x',
+      key: 'hq',
+      regionId: 'far',
+      point: [10, 50],
+      level: 2,
+      captured: true,
+    };
+    const holding = { hqLevel: 2, buildings: [barracks, captive] };
+    expect(turn(fallen(OPENS - 60_000, holding), atelier)).toEqual([]);
+    expect(turn(fallen(OPENS, holding), atelier)[0]).toMatchObject({
+      args: { building: 'hq', regionId: 'spare' },
+    });
+  });
+
+  it("ne prend pas le QG d'un autre pour sa base : aucune tournée n'en part", () => {
+    const captive = {
+      id: 'hq-x',
+      key: 'hq',
+      regionId: 'far',
+      point: [10, 50],
+      level: 2,
+      captured: true,
+    };
+    const farm = {
+      id: 'farm-1',
+      key: 'farm',
+      regionId: 'farm-region',
+      point: [3, 47],
+      level: 1,
+      heap: { resource: 'food', amount: 200 },
+    };
+    const truck = {
+      id: 't-1',
+      role: 'landTransport',
+      stationedAt: { kind: 'building', buildingId: 'hq-x' },
+      load: {},
+    };
+    const roads: BotWorld = { ...world, landRoute: () => ({ km: 10 }) };
+    const view = fallen(OPENS - 60_000, {
+      hqLevel: 2,
+      buildings: [captive, farm],
+      troops: [truck],
+    });
+    expect(decideTurn({ view, workshop: workshopOf(), world: roads, now: NOW })).toEqual([]);
+  });
+});
