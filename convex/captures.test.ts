@@ -1189,52 +1189,50 @@ describe('a Mondiale headquarters', () => {
     });
   });
 
-  /** **Le QG tombé se voit où il est** (#442) : au tombé, au preneur, et au tiers qui l'avait
-   *  déjà relevé — jamais au tiers qui ne le connaît pas, ni à qui n'a relevé que la région. Le
-   *  tiers ne lit toujours pas qui l'a pris ; l'heure de la relève n'est dite qu'au tombé. */
+  /** **Le QG tombé se dit à qui le connaît** (ADR 0048 §2) : au tombé, au preneur, et au tiers qui
+   *  l'avait déjà relevé — rien au tiers qui ne le connaît pas, ni à qui n'a relevé que la région.
+   *  Le tiers ne lit pas qui l'a pris ; l'heure de la relève n'est dite qu'au tombé. */
   it.each([
     ['who had surveyed it', 'hq', true],
     ['who surveyed its region without it', 'other', false],
     ['who never surveyed it', 'none', false],
-  ] as const)(
-    'places its fall for the fallen, the taker, and a third %s',
-    async (_, seen, told) => {
-      const t = boot();
-      const { seat, guest, third } = await threeAtTable(t);
-      const hq = await headquartersOf(t, guest);
-      if (seen === 'hq') await surveyRegion(t, third, hq.regionId);
-      if (seen === 'other')
-        await t.run(async (ctx) =>
-          ctx.db.insert('regionSightings', {
-            playerId: (await seatIn(ctx, third))._id,
-            regionId: hq.regionId,
-            ownerId: null,
-            seenAt: Date.now(),
-            installations: [],
-            hasInstallations: false,
-          }),
-        );
+  ] as const)('tells its fall to the fallen, the taker, and a third %s', async (_, seen, told) => {
+    const t = boot();
+    const { seat, guest, third } = await threeAtTable(t);
+    const hq = await headquartersOf(t, guest);
+    if (seen === 'hq') await surveyRegion(t, third, hq.regionId);
+    if (seen === 'other')
+      await t.run(async (ctx) =>
+        ctx.db.insert('regionSightings', {
+          playerId: (await seatIn(ctx, third))._id,
+          regionId: hq.regionId,
+          ownerId: null,
+          seenAt: Date.now(),
+          installations: [],
+          hasInstallations: false,
+        }),
+      );
 
-      await take(t, seat, hq);
-      await finish(t);
+    await take(t, seat, hq);
+    await finish(t);
 
-      const place = { lon: hq.point.lon, lat: hq.point.lat };
-      const fellAt = (await playerOf(t, guest)).hqFellAt!;
-      expect(await noticesOf(t, guest, 'hqFallen')).toMatchObject([
-        { at: fellAt, nation: 'ussr', by: 'france', point: place, raiseAt: fellAt + 12 * HOUR },
-      ]);
-      const [taker] = await noticesOf(t, seat, 'hqFallen');
-      expect(taker).toMatchObject({ nation: 'ussr', by: 'france', point: place });
-      expect(taker).not.toHaveProperty('raiseAt');
-      const [aside] = await noticesOf(t, third, 'hqFallen');
-      expect(aside).not.toHaveProperty('by');
-      expect(aside).not.toHaveProperty('raiseAt');
-      if (told) expect(aside).toMatchObject({ point: place });
-      else expect(aside).not.toHaveProperty('point');
-      for (const who of [seat, guest, third])
-        expect(await noticesOf(t, who, 'playerEliminated')).toEqual([]);
-    },
-  );
+    const place = { lon: hq.point.lon, lat: hq.point.lat };
+    const fellAt = (await playerOf(t, guest)).hqFellAt!;
+    expect(await noticesOf(t, guest, 'hqFallen')).toMatchObject([
+      { at: fellAt, nation: 'ussr', by: 'france', point: place, raiseAt: fellAt + 12 * HOUR },
+    ]);
+    const [taker] = await noticesOf(t, seat, 'hqFallen');
+    expect(taker).toMatchObject({ nation: 'ussr', by: 'france', point: place });
+    expect(taker).not.toHaveProperty('raiseAt');
+    const aside = await noticesOf(t, third, 'hqFallen');
+    if (told) {
+      expect(aside).toMatchObject([{ nation: 'ussr', point: place }]);
+      expect(aside[0]).not.toHaveProperty('by');
+      expect(aside[0]).not.toHaveProperty('raiseAt');
+    } else expect(aside).toEqual([]);
+    for (const who of [seat, guest, third])
+      expect(await noticesOf(t, who, 'playerEliminated')).toEqual([]);
+  });
 
   /** **Ses colonnes marchent encore** : celle qui file à Malte ne s'arrête ni ne change de main. */
   it('keeps the columns of the fallen marching, his', async () => {

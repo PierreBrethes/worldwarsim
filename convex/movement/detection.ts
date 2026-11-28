@@ -543,7 +543,8 @@ async function detectionBoard(
   const silent = new Map<Id<'players'>, boolean>();
   const isSilent = async (playerId: Id<'players'>): Promise<boolean> => {
     const player = playerById.get(playerId);
-    /** The irregular seat keeps no stock, so the stations it inherits at a fall have no coal. */
+    /** The irregular seat keeps no stock: a station it holds — taken before ADR 0048, when a fall
+     *  still handed it the rest — has no coal. */
     if (player?.irregular === true) return true;
     if (touched === null || !touched.has(playerId)) return player?.listeningSilent === true;
     if (!silent.has(playerId)) {

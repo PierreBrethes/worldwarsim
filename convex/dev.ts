@@ -3214,6 +3214,8 @@ export const concludeScene = internalMutation({
     await ctx.db.patch(seasonId, { launchedAt, durationHours: SCENE_HOURS });
     const at = (hours: number) => launchedAt + hours * HOUR_MS;
 
+    /** **Une chute d'avant l'ADR 0048** : en Mondiale le QG tombé n'élimine plus, mais l'édition
+     *  finale sait encore montrer une sortie, et les saisons d'avant en portent. La scène la garde. */
     const fellAt = at(116);
     await ctx.db.patch(fallen._id, { defeated: true, eliminatedAt: fellAt });
     for (const seat of seats)

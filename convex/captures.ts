@@ -732,9 +732,9 @@ async function holdWithoutHq(
 
 /**
  * **Le QG tombé en Mondiale, daté et dit** (ADR 0048 §2) : `hqFellAt` ouvre la relève douze heures
- * plus tard, et une chute suivante l'écrase. La dépêche suit le patron de `playerEliminated` :
- * publique, le preneur dit au tombé et au preneur, le lieu à qui connaissait déjà ce QG, et
- * l'heure de la relève au tombé seul.
+ * plus tard, et une chute suivante l'écrase. La dépêche n'est pas publique : une capture reste
+ * privée, et le brouillard tient. Elle va au tombé (l'heure de la relève avec), au preneur (le
+ * preneur dit à ces deux-là), et à qui connaissait déjà ce QG ; personne d'autre ne l'apprend.
  */
 async function tellTheFall(
   ctx: MutationCtx,
@@ -755,13 +755,14 @@ async function tellTheFall(
     return row?.installations?.some((seen) => seen.buildingId === hq._id) === true;
   };
   for (const seat of await seatsOf(ctx, loser.seasonId)) {
+    if (!(await knowsTheHq(seat))) continue;
     await ctx.db.insert('notices', {
       playerId: seat._id,
       at: now,
       kind: 'hqFallen',
       nation: nameOf(loser),
+      point: hq.point,
       ...(seat._id === loser._id || seat._id === capturer._id ? { by: nameOf(capturer) } : {}),
-      ...((await knowsTheHq(seat)) ? { point: hq.point } : {}),
       ...(seat._id === loser._id ? { raiseAt: now + HQ_RAISE_DELAY_MS } : {}),
     });
   }
