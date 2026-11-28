@@ -600,13 +600,16 @@ async function conclude(
     await settleFunds(ctx, loser._id, now);
   }
   const taken: Array<Doc<'buildings'>> = [];
-  /** **Un QG de départ tombé** : en Blitz il élimine son joueur (B10, M2a), qui sort de la
-   *  guerre (`leaveTheWar`, plus bas) et emporte tout — ses bâtiments passent au capteur, ses
-   *  troupes disparaissent. En Mondiale son joueur reste en guerre (ADR 0048) : le capteur ne
-   *  prend que le QG et le stock au-dessus du seuil scellé, et le reste lui demeure. */
-  /** Son ancien QG repris porte encore `homeOf`, mais il est une prise (`capturedAt`) : le
-   *  reperdre ne fait pas tomber le QG relevé debout (ADR 0048 §6). En Blitz, le QG de départ
-   *  porte un `capturedAt` dès sa pose (`blitz.place`), et rien ne s'y relève. */
+  /**
+   * **Un QG de départ tombé** : en Blitz il élimine son joueur (B10, M2a), qui sort de la guerre
+   * (`leaveTheWar`, plus bas) et emporte tout — ses bâtiments passent au capteur, ses troupes
+   * disparaissent. En Mondiale son joueur reste en guerre (ADR 0048) : le capteur ne prend que le
+   * QG et le stock au-dessus du seuil scellé, et le reste lui demeure.
+   *
+   * Son ancien QG repris porte encore `homeOf`, mais il est une prise (`capturedAt`) : le reperdre
+   * ne fait pas tomber le QG relevé debout (ADR 0048 §6). En Blitz, le QG de départ porte un
+   * `capturedAt` dès sa pose (`blitz.place`), et rien ne s'y relève.
+   */
   const falls =
     isBuilding(site) &&
     site.homeOf === loser._id &&

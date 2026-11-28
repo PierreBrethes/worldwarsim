@@ -1098,6 +1098,33 @@ describe('placement', () => {
     expect(refused ?? '').not.toContain('HQ_ALREADY_BUILT');
   });
 
+  /** **Le QG propre barre toujours le second** : un QG capturé à côté n'ouvre rien. */
+  it('refuses a second headquarters to one who holds his own beside a captured one', async () => {
+    const t = boot();
+    const seat = await launchedSeason(t);
+    await t.run(async (ctx) => {
+      const hq = (await ctx.db.query('buildings').collect()).find((held) => held.key === 'hq')!;
+      await ctx.db.insert('buildings', {
+        seasonId: hq.seasonId,
+        playerId: hq.playerId,
+        key: 'hq',
+        regionId: ARDENNES,
+        point: pointIn(ARDENNES),
+        level: 1,
+        outpostId: null,
+        capturedAt: Date.now(),
+      });
+    });
+    await expect(
+      t.mutation(api.constructions.start, {
+        ...seat,
+        building: 'hq',
+        regionId: MARNE,
+        point: pointIn(MARNE),
+      }),
+    ).rejects.toThrow('HQ_ALREADY_BUILT');
+  });
+
   /** Abroad without an outpost, the refusal names the reach rather than falling silent —
    *  `movements.test.ts` holds the other half, the region an outpost does open. */
   it('refuses to build outside the nation with no outpost in reach', async () => {
