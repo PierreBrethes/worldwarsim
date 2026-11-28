@@ -311,7 +311,7 @@ describe('the headquarters tile of a fallen headquarters', () => {
         hqLevel: 0,
         hqFellAt: Date.now() - since,
         buildings: [],
-        regions: [{ id: 'FR-NOR', name: 'Nord', linked: true, site: null }],
+        regions: [{ id: 'FR-NOR', name: 'Nord', linked: true, site: { outpostId: null } }],
       },
     }) as unknown as PlayerView;
 

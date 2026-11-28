@@ -315,7 +315,7 @@ describe('the point aimed at', () => {
           ...view({}).me,
           hqLevel: 0,
           hqFellAt: 0,
-          regions: [{ id: FRANCE.id, site: null, linked }],
+          regions: [{ id: FRANCE.id, site: { outpostId: null }, linked }],
         },
         loadedAt: at,
       }) as unknown as PlayerView;

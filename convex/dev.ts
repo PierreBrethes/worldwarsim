@@ -48,6 +48,7 @@ import type { ResearchCard, UnitRole } from '../src/domain/ids';
 import { handOver, layPoint, seasonPoints } from './strategicPoints';
 import { irregularSeat } from './objectives';
 import { RACE_HOLD_HOURS } from '../src/domain/strategic-points';
+import { HQ_RAISE_DELAY_MS } from '../src/domain/hq-raise';
 
 /**
  * **Every disposable game table, and the whole of it.** Exported rather than inlined so the
@@ -3428,6 +3429,35 @@ export const captureSoon = internalMutation({
       captureId,
       expectedAt: completesAt,
     });
+  },
+});
+
+/**
+ * **Une chute de QG vieillie de `hours`** (#739, `--chute`) : `hqFellAt` et la dépêche de chute
+ * reculent d'autant, comme si le QG était tombé plus tôt ; passé douze heures, la dépêche qui ouvre
+ * la relève part (`constructions.raiseOpens`), comme à son échéance.
+ */
+export const ageHqFall = internalMutation({
+  args: { playerId: v.id('players'), hours: v.number() },
+  handler: async (ctx, { playerId, hours }) => {
+    const player = await ctx.db.get(playerId);
+    if (player?.hqFellAt === undefined) throw new Error('no fallen headquarters');
+    const shift = hours * HOUR_MS;
+    const fellAt = player.hqFellAt - shift;
+    await ctx.db.patch(playerId, { hqFellAt: fellAt });
+    const notices = await ctx.db
+      .query('notices')
+      .withIndex('byPlayer', (q) => q.eq('playerId', playerId))
+      .collect();
+    for (const notice of notices)
+      if (notice.at === player.hqFellAt && notice.kind === 'hqFallen')
+        await ctx.db.patch(notice._id, {
+          at: fellAt,
+          ...(notice.raiseAt === undefined ? {} : { raiseAt: notice.raiseAt - shift }),
+        });
+      else if (notice.at === player.hqFellAt) await ctx.db.patch(notice._id, { at: fellAt });
+    if (Date.now() >= fellAt + HQ_RAISE_DELAY_MS)
+      await ctx.scheduler.runAfter(0, internal.constructions.raiseOpens, { playerId, fellAt });
   },
 });
 

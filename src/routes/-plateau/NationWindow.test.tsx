@@ -69,7 +69,7 @@ it('titles the asset section only for a nation that holds one', () => {
  *  reste, puis la pose offerte. */
 it('counts down to the raise of a fallen headquarters, then offers it', () => {
   const HOUR = 3_600_000;
-  const regions = [{ id: 'FRA-1', name: 'Rhône', site: null, linked: true }];
+  const regions = [{ id: 'FRA-1', name: 'Rhône', site: { outpostId: null }, linked: true }];
   sheetOf('france', null, { hqFellAt: Date.now() - 3 * HOUR, regions });
   expect(screen.getByText(/relève à .*, dans (8 h 5\d|9 h 00)/i)).toBeTruthy();
   cleanup();

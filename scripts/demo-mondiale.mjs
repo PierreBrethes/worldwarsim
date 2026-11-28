@@ -231,6 +231,11 @@
  * points se joue à part, sur une scène refondée : Tanger prise, puis la course close. Avec
  * `--huit`, un tiers les lit aussi.
  *
+ * `--chute [heures]` (#739, avec `--moments --huit`) fait tomber le QG britannique de Londres aux
+ * mains de la France, par la porte du jeu (`dev:captureSoon`), sans clore la saison à huit ; puis
+ * la vieillit de `heures` (`dev:ageHqFall`, 3 par défaut) : à douze et plus, la relève est ouverte.
+ * Le tombé est le compte b ; `londres` cadre l'ancien QG.
+ *
  * `--course <3|4> [secondes]` (#670) donne à la France trois ou quatre des Sept (`course` les cadre) ;
  * à quatre la course court, et `secondes` la clôt dans ce délai pour lire le compte sous l'heure.
  *
@@ -298,6 +303,8 @@ const rangoon = process.argv.includes('--rangoun');
 const crowded = process.argv.includes('--poste');
 /** `--course <3|4> [secondes]` (#670) : la France tient trois ou quatre des Sept ; à quatre la course
  *  court, et `secondes` la clôt dans ce délai (`dev:raceEndsSoon`) pour lire le compte sous l'heure. */
+const fallAt = process.argv.indexOf('--chute');
+const fallHours = fallAt === -1 ? 0 : Number(process.argv[fallAt + 1] ?? NaN) || 3;
 const courseAt = process.argv.indexOf('--course');
 const courseHeld = courseAt < 0 ? null : Number(process.argv[courseAt + 1]) === 3 ? 3 : 4;
 const courseIn = courseAt < 0 ? null : Number(process.argv[courseAt + 2]) || null;
@@ -791,6 +798,7 @@ if (!bare) {
   if (process.argv.includes('--absence') && scene.b !== null) absenceScene(scene.b);
   if (process.argv.includes('--moments') && scene.a !== null && scene.b !== null)
     await momentsScene();
+  if (fallAt !== -1 && scene.a !== null && scene.b !== null) await fallScene();
   if (courseHeld !== null && scene.a !== null) await courseScene();
   /** `--pile-mixte` : un camion, un chasseur et deux fantassins sur un même point (#286). */
   if (process.argv.includes('--pile-mixte') && scene.a !== null)
@@ -2667,6 +2675,17 @@ async function momentsScene() {
       `  1. Tanger prise, comme plus haut, puis la victoire aux points : ${run('raceEndsSoon', { seasonId, inSeconds: 20 })}`,
     ].join('\n'),
   );
+}
+
+/** `--chute` (#739) : Londres prise par la France, puis la chute vieillie (`fallHours`). */
+async function fallScene() {
+  cli([
+    'run',
+    'dev:captureSoon',
+    JSON.stringify({ playerId: scene.a, hqOf: scene.b, inSeconds: 2 }),
+  ]);
+  await pause(6000);
+  cli(['run', 'dev:ageHqFall', JSON.stringify({ playerId: scene.b, hours: fallHours })]);
 }
 
 /** `--course` (#670) : trois des Sept à la France, un quatrième avec lui ; `courseIn` clôt la course.

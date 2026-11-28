@@ -535,7 +535,7 @@ export function raiseRefusalOf(facts: RaiseFacts): RaiseRefusal | null {
 export const hqDisabledOf = (view: PlayerView, now: number): boolean =>
   hqDisabledAt(servedBuildings(view.me.buildings), now);
 
-/** **La relève lue sur sa vue** : son sol est la région servie sans site (`site: null`), libre
+/** **La relève lue sur sa vue** : son sol est la région servie sous son site national, libre
  *  quand elle porte sa couleur. */
 function raiseRefusalOfView(
   view: PlayerView,
@@ -543,7 +543,9 @@ function raiseRefusalOfView(
   now = view.loadedAt,
 ): HqRaiseRefusal | null {
   const homeCountry = isNation(view.me.nation) ? ADM0_BY_NATION[view.me.nation] : '';
-  const homeRegions = view.me.regions.filter((one) => one.site === null);
+  /** Son sol est la région servie sous le site national (`{ outpostId: null }`) ; `null` est un
+   *  sol qu'aucun de ses sites ne tient. */
+  const homeRegions = view.me.regions.filter((one) => one.site?.outpostId === null);
   const linked = (id: string) => view.me.regions.find((one) => one.id === id)?.linked === true;
   return hqRaiseRefusalOf({
     now,
