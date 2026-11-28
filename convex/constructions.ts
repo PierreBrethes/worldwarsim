@@ -216,7 +216,8 @@ export const start = mutation({
         level: placed,
         ...anchored(await anchorAt(ctx, player, regionId, point)),
         ...(EXPLOITED_DEPOSITS[building] === undefined ? {} : { foundationMark: true as const }),
-        /** Son QG à lui : sa chute l'élimine (M2a), pas celle d'un QG qu'il aurait pris. */
+        /** Son QG à lui : sa chute le fait tomber (ADR 0048) ou l'élimine en Blitz (M2a), pas celle
+         *  d'un QG qu'il aurait pris. */
         ...(building === 'hq' ? { homeOf: player._id } : {}),
       });
       if (building === 'hq') await garrisonTheGift(ctx, player, season, standingId);

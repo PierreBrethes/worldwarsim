@@ -2670,7 +2670,7 @@ async function momentsScene() {
       'Les moments (#442), dans cet ordre :',
       `  1. Tanger prise, le cachet IV et la course : ${run('captureSoon', { playerId: scene.a, point: 'tangier', inSeconds: 20 })}`,
       `  2. Narvik reprise, compte rompu : ${run('captureSoon', { playerId: scene.b, point: 'narvik', inSeconds: 20 })}`,
-      `  3. Londres prise, le QG tombé (à deux sièges, la saison se clôt : l'autre fin) : ${run('captureSoon', { playerId: scene.a, hqOf: scene.b, inSeconds: 20 })}`,
+      `  3. Londres prise, le QG tombé (la relève s'ouvre douze heures plus tard ; --chute la vieillit) : ${run('captureSoon', { playerId: scene.a, hqOf: scene.b, inSeconds: 20 })}`,
       'À part, sur une scène refondée — elle clôt la saison, et le compte doit courir :',
       `  1. Tanger prise, comme plus haut, puis la victoire aux points : ${run('raceEndsSoon', { seasonId, inSeconds: 20 })}`,
     ].join('\n'),

@@ -789,8 +789,9 @@ export const NOTICE = v.union(
     irregulars: v.optional(v.literal(true)),
     point: v.optional(LON_LAT),
   }),
-  /** **Un QG tombé en Mondiale** (ADR 0048) : son joueur reste en guerre. Public, sur le patron de
-   *  `playerEliminated` : `by` au tombé et au preneur, `point` à qui connaissait déjà ce QG. */
+  /** **Un QG tombé en Mondiale** (ADR 0048) : son joueur reste en guerre. Pas publique, sur le
+   *  patron de `playerEliminated` pour le reste : `by` au tombé et au preneur, `point` à qui
+   *  connaissait déjà ce QG (`tellTheFall`). */
   v.object({
     ...NOTICE_HEAD,
     kind: v.literal('hqFallen'),

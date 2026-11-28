@@ -750,8 +750,10 @@ export const pledgedOutposts = (view: PlayerView): ReadonlySet<string> =>
  * la rose, la fiche et la mutation — une seconde table aurait offert une branche que le serveur
  * refuse (ADR 0015).
  *
- * Le quartier général est le seul bâtiment qu'on ne rase pas : sa destruction serait une
- * révision de « jamais éliminé » (question 39), et elle n'est pas tranchée. **Une capture en
+ * Le quartier général est le seul bâtiment qu'on ne rase pas (question 39). Son motif d'origine,
+ * « jamais éliminé », est tombé avec l'ADR 0048 ; la règle tient parce que raser son QG pour le
+ * relever ailleurs, gratis, serait un déplacement du QG à coût nul (ADR 0048 §7, à trancher par
+ * Pierre). **Une capture en
  * cours retient** (ADR 0039 §5, décision (b) du 04/11) : sans elle, raser annulerait la prise,
  * et l'Évacuation en ferait un repli sans perte. Toutes les nations.
  *
