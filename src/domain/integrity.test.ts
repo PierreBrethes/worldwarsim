@@ -12,6 +12,7 @@ import {
   servedDates,
   shelteredFromStrike,
   struckOf,
+  withoutHqAt,
 } from './integrity';
 
 const HOUR = 3_600_000;
@@ -85,6 +86,20 @@ describe('restoresAtOf', () => {
 });
 
 /** ADR 0046 §8 (#648) : le QG désactivé est le sien, jamais un QG pris à un autre. */
+/** **Sans QG** (ADR 0048 §2) : tombé, et aucun QG à soi debout ; jamais avant le premier QG. */
+describe('withoutHqAt', () => {
+  const hq = { key: 'hq' as const };
+  it('holds after a fall until a headquarters of his own stands again', () => {
+    expect(withoutHqAt(1, [])).toBe(true);
+    expect(withoutHqAt(1, [{ ...hq, captured: true }, { key: 'barracks' }])).toBe(true);
+    expect(withoutHqAt(1, [hq])).toBe(false);
+  });
+  it('never holds without a fall: the first headquarters, the Blitz', () => {
+    expect(withoutHqAt(null, [])).toBe(false);
+    expect(withoutHqAt(null, [{ ...hq, captured: true }])).toBe(false);
+  });
+});
+
 describe('hqDisabledAt', () => {
   const hq = { key: 'hq' as const, disabledUntil: NOW + HOUR };
 

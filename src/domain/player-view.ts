@@ -842,6 +842,11 @@ export type DispatchKind =
   | 'foundNothing'
   | 'surrender'
   | 'elimination'
+  /** **Un QG tombé en Mondiale** (ADR 0048), sans élimination. */
+  | 'hqFallen'
+  /** **Sa relève** (ADR 0048 §3) : posée, ou ouverte. */
+  | 'hqRaised'
+  | 'hqRaiseOpen'
   | 'command'
   /** L'édition du classement : le seul rendez-vous que tout le monde reçoit à la même heure. */
   | 'edition'
@@ -1202,6 +1207,18 @@ type NoticeBody =
       /** En Mondiale, ce qu'il tenait est passé au siège irrégulier (M16). */
       readonly irregulars?: true;
     }
+  /** **Un QG tombé en Mondiale** (ADR 0048) : son joueur reste en guerre. `by` au tombé et au
+   *  preneur, `raiseAt` (l'heure où la relève s'ouvre) au tombé seul. */
+  | {
+      readonly kind: 'hqFallen';
+      readonly at: number;
+      readonly nation: string;
+      readonly by?: string;
+      readonly raiseAt?: number;
+    }
+  /** **Son QG relevé** (ADR 0048 §3), et l'heure où la relève s'ouvre (`homeHeld` : sol tenu). */
+  | { readonly kind: 'hqRaised'; readonly at: number; readonly nation: string }
+  | { readonly kind: 'hqRaiseOpen'; readonly at: number; readonly homeHeld?: true }
   | { readonly kind: 'commandTransferred'; readonly at: number; readonly nation: string }
   /** Un point stratégique change de teneur (P2) : public, chez toute la table. */
   | {
@@ -1576,6 +1593,8 @@ export type PlayerView = {
     /** **Son QG de départ est tombé, à cette heure** (Blitz) ; `null` s'il n'est pas éliminé —
      *  une capitulation n'en écrit pas. */
     readonly eliminatedAt: number | null;
+    /** **L'heure où son QG est tombé** (Mondiale, ADR 0048), `null` s'il tient le sien. */
+    readonly hqFellAt: number | null;
     readonly homePosition: LonLat;
     /** **La capitale de 1940**, servie pour une seule chose : cadrer le plateau d'un joueur qui
      *  n'a pas encore posé son quartier général (décision 1b du 13/09) — sans lui, la carte

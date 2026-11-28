@@ -168,6 +168,28 @@ function resumeOf(results) {
         ];
       }),
     ),
+    '## Chutes du QG',
+    'ADR 0048 §5 : chaque chute gèle 12 h, la relève ramène au niveau 1, sans limite. ' +
+      'Vacance : de la chute à la relève (une chute sans relève court jusqu’à la fin). ' +
+      'En boucle : tombé plus de trois fois dans une partie.',
+    table(
+      ['Germe', 'Chutes', 'Relèves', 'Joueurs tombés', 'En boucle', 'Vacance moyenne'],
+      results.map((r) => {
+        const rows = r.falls ?? [];
+        const end = r.endedAtHour ?? r.durationHours;
+        const vacancies = rows.flatMap((row) =>
+          row.fell.map((at) => (row.raised.find((up) => up >= at) ?? end) - at),
+        );
+        return [
+          r.seed,
+          rows.reduce((sum, row) => sum + row.fell.length, 0),
+          rows.reduce((sum, row) => sum + row.raised.length, 0),
+          rows.filter((row) => row.fell.length > 0).length,
+          rows.filter((row) => row.fell.length > 3).length,
+          vacancies.length === 0 ? '—' : `${round(mean(vacancies))} h`,
+        ];
+      }),
+    ),
     '## Ordres joués',
     'Total sur la série, par mutation.',
     table(

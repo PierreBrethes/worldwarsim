@@ -525,6 +525,9 @@ export async function viewOf(ctx: QueryCtx, token: string, seasonId: Id<'seasons
        *  l'interface ne promet pas ce que `requirePlayable` refuse déjà (audit du 25/08). */
       defeated: player.defeated ?? false,
       eliminatedAt: player.eliminatedAt ?? null,
+      /** **L'heure où son QG est tombé** (ADR 0048), `null` debout : la vue lit le gel sans QG
+       *  par la fonction du serveur (`withoutHqAt`). */
+      hqFellAt: player.hqFellAt ?? null,
       ink: nationInk(player.nation),
       progress: 0,
       restWindow: player.restWindow,

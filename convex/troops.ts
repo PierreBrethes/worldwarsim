@@ -13,7 +13,7 @@ import {
 } from '../src/domain/troops';
 import type { UnitDomain } from '../src/domain/troops';
 import type { BuildingKey, UnitRole } from '../src/domain/ids';
-import { levelOf, playerBuildings } from './buildingReads';
+import { levelOf, playerBuildings, withoutHqIn } from './buildingReads';
 import { blitzRecruitRefusalOf, fundsAt } from '../src/domain/blitz';
 import { modeOf } from '../src/domain/season-mode';
 import { integrityOf } from '../src/domain/integrity';
@@ -272,8 +272,10 @@ export const deliver = internalMutation({
   handler: async (ctx, { recruitmentId }) => {
     const batch = await ctx.db.get(recruitmentId);
     if (!batch) return;
-    /** Un rendez-vous que la file a quitté : figée par une frappe, elle ne livre qu'à son réveil. */
+    /** Un rendez-vous que la file a quitté : figée (une frappe, son QG tombé), elle ne livre qu'à
+     *  son réveil ; réveillée, à sa date neuve, pas à l'ancienne restée au planning. */
     if (batch.frozenMs !== undefined) return;
+    if (batch.finishesAt === null || batch.finishesAt > Date.now()) return;
     const season = await playingSeason(ctx, batch.playerId);
     if (season === null) return;
 
@@ -384,8 +386,10 @@ export async function startLanes(
    */
   if ((await economyOf(ctx, head.playerId, now)).starving) return;
   /** **Une caserne désactivée ne forme rien** (ADR 0046 §6), de la même façon : la file attend, et
-   *  `restoreAfterDisabling` la réveille à son retour. */
+   *  `restoreAfterDisabling` la réveille à son retour. Sans QG non plus (ADR 0048 §2), jusqu'à sa
+   *  relève. */
   if (building !== null && integrityOf(building, now) === 'disabled') return;
+  if (player !== null && withoutHqIn(player, await playerBuildings(ctx, player._id))) return;
 
   for (const batch of idle) {
     /** Daté au départ, au niveau du site d'alors : une élévation plus tard ne le redate pas, le
@@ -410,6 +414,20 @@ export async function freezeQueue(
   const [head] = await queueOf(ctx, buildingId);
   if (head === undefined || head.finishesAt === null) return;
   await ctx.db.patch(head._id, { finishesAt: null, frozenMs: Math.max(0, head.finishesAt - now) });
+}
+
+/** Toutes les files d'un joueur d'un coup : seule une tête de file est datée, elle seule se fige. */
+export async function freezeQueues(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  now: number,
+): Promise<void> {
+  for (const batch of await recruitmentsOf(ctx, playerId))
+    if (batch.finishesAt !== null)
+      await ctx.db.patch(batch._id, {
+        finishesAt: null,
+        frozenMs: Math.max(0, batch.finishesAt - now),
+      });
 }
 
 /** **Un niveau accélère** (ADR 0031) : la durée du barème, raccourcie au niveau du site de
@@ -475,14 +493,17 @@ function dateQueue(
   let free = now;
   return queue.map((batch) => {
     const minutes = trainingMinutes(batch, building, blitz);
-    const finishesAt = batch.finishesAt ?? free + minutes * 60_000;
+    /** **Figé** (son site désactivé, son QG tombé) : il garde son reste, et ne s'annule plus. */
+    const frozen = batch.frozenMs !== undefined;
+    const finishesAt = batch.finishesAt ?? free + (batch.frozenMs ?? minutes * 60_000);
     free = finishesAt;
     return {
       id: batch._id,
       role: batch.role,
       tier: batch.tier,
       strength: nominalStrength(batch.role, batch.tier),
-      started: batch.finishesAt !== null,
+      started: batch.finishesAt !== null || frozen,
+      ...(frozen ? { frozen: true as const } : {}),
       minutes,
       minutesLeft: Math.max(0, (finishesAt - now) / 60_000),
     };

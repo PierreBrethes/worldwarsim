@@ -37,3 +37,24 @@ describe('la marge du Centre de recherche', () => {
     expect(bomber).toContain(cardName('bomber'));
   });
 });
+
+describe('la carte au banc, QG tombé', () => {
+  it('dit qu’elle attend la relève du QG, pas un Centre', () => {
+    const view = {
+      me: {
+        hqFellAt: NOW - 3_600_000,
+        buildings: [{ id: 'center', key: 'researchCenter', level: 1, disabledUntil: null }],
+        research: {
+          researched: [],
+          running: { card: 'artillery', totalMs: 3_600_000, remainingMs: 1_800_000, since: null },
+          queue: [],
+        },
+      },
+    } as unknown as PlayerView;
+    const markup = renderToStaticMarkup(
+      <Margin view={view} level={1} now={NOW} narrow={false} remove={null} />,
+    );
+
+    expect(markup).toContain(fr.research.waitingRaise(50));
+  });
+});

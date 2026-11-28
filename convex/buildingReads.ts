@@ -3,7 +3,7 @@ import type { QueryCtx } from './_generated/server';
 import { buildCost, respecialtyBill, type Costs } from './constants';
 import { canonicalBuildingKey, type BuildingKey } from '../src/domain/ids';
 import { inService } from '../src/domain/loot';
-import { hqDisabledAt } from '../src/domain/integrity';
+import { hqDisabledAt, withoutHqAt } from '../src/domain/integrity';
 
 // A completed legacy queue entry changes its building key, never its paid tariff.
 export const buildingCostKey = (building: Doc<'buildings'>): BuildingKey =>
@@ -20,6 +20,16 @@ export const hqDisabledIn = (buildings: ReadonlyArray<Doc<'buildings'>>, now: nu
   hqDisabledAt(
     buildings.map((building) => ({ ...building, captured: building.capturedAt !== undefined })),
     now,
+  );
+
+/** **Il est sans QG** (`withoutHqAt`, ADR 0048 §2) : tombé, pas encore relevé. */
+export const withoutHqIn = (
+  player: Doc<'players'>,
+  buildings: ReadonlyArray<Doc<'buildings'>>,
+): boolean =>
+  withoutHqAt(
+    player.hqFellAt ?? null,
+    buildings.map((building) => ({ ...building, captured: building.capturedAt !== undefined })),
   );
 
 export async function playerBuildings(

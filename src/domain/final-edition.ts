@@ -211,12 +211,13 @@ export type FinalEditionInput = {
     readonly final: Figures;
     readonly series: ReadonlyArray<SeriesPoint>;
     readonly exit: Exit | null;
-    /** Son QG tombé : l'heure de sa chute, où, et le capteur. */
-    readonly hqLost: {
+    /** Ses QG tombés, dans l'ordre : l'heure de chaque chute, où, et le capteur. Une chute en
+     *  Blitz élimine ; en Mondiale elles se répètent (ADR 0048 §5). */
+    readonly hqLosses: ReadonlyArray<{
       readonly at: number;
       readonly regionId: string | null;
       readonly by: string | null;
-    } | null;
+    }>;
     readonly outpostsCaptured: number;
     readonly outpostsLost: number;
     readonly dispatches: number;
@@ -239,17 +240,13 @@ export function finalEditionOf(input: FinalEditionInput) {
   const { tally, points } = input;
 
   const hqTakes = input.nations
-    .flatMap(({ nation, hqLost }) =>
-      hqLost === null
-        ? []
-        : [
-            {
-              kind: 'hqTaken' as const,
-              at: hqLost.at,
-              regionId: hqLost.regionId,
-              nations: hqLost.by === null ? [nation] : [hqLost.by, nation],
-            },
-          ],
+    .flatMap(({ nation, hqLosses }) =>
+      hqLosses.map((lost) => ({
+        kind: 'hqTaken' as const,
+        at: lost.at,
+        regionId: lost.regionId,
+        nations: lost.by === null ? [nation] : [lost.by, nation],
+      })),
     )
     .sort((left, right) => left.at - right.at);
 
@@ -342,7 +339,8 @@ export function finalEditionOf(input: FinalEditionInput) {
         points: takes
           .filter((take) => take.from === nation)
           .map(({ key, at, to }) => ({ key, at, to })),
-        hq: line.hqLost,
+        hq: line.hqLosses[0] ?? null,
+        hqs: [...line.hqLosses],
         outposts: line.outpostsLost,
         worstPass: tally.worst[nation] ?? null,
       },

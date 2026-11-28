@@ -111,6 +111,13 @@ describe('litStepOf and shownStepOf', () => {
     expect(shownStepOf(view({}, [], { mode: 'blitz' }))).toBeNull();
     expect(shownStepOf(view({ defeated: true }))).toBeNull();
   });
+
+  /** Sans QG, les pas du lancement se taisent : la relève tient « à faire » (ADR 0048, #739). */
+  it('shows no step while his headquarters waits to be raised', () => {
+    const done = { firstSteps: { done: ['hq' as const], shown: 'open' as const } };
+    expect(shownStepOf(view({ hqFellAt: 0, buildings: [] }, [], done))).toBeNull();
+    expect(shownStepOf(view({ hqFellAt: null, buildings: [] }, [], done))).toBe('move');
+  });
 });
 
 describe('cueOf', () => {

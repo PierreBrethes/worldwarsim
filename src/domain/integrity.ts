@@ -103,6 +103,19 @@ export const servedBuildings = <
   buildings.map((building) => ({ ...building, ...servedDates(building) }));
 
 /**
+ * **Sans QG** (ADR 0048 §2) : son QG est tombé, et aucun QG à lui ne se tient encore — un QG pris
+ * à un autre ne compte pas. Seule une chute de Mondiale date `hqFellAt` : ni le premier QG qu'on
+ * n'a pas encore posé, ni la Blitz, dont le QG porte une prise dès sa pose, ne sont « sans QG ».
+ * Comme sous un QG désactivé, sa file de chantiers, ses lots et sa recherche attendent.
+ */
+export const withoutHqAt = (
+  hqFellAt: number | null,
+  buildings: ReadonlyArray<{ readonly key: BuildingKey; readonly captured?: boolean | undefined }>,
+): boolean =>
+  (hqFellAt ?? null) !== null &&
+  !buildings.some((building) => building.key === 'hq' && building.captured !== true);
+
+/**
  * **Son QG est désactivé** (ADR 0046 §8) : il ne lance plus de chantier ni de recherche, et ses
  * chantiers attendent son retour. Le sien seul : un QG pris à un autre ne tient pas sa file.
  */

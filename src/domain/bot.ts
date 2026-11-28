@@ -6,6 +6,8 @@ import {
   foundationHold,
   hqDisabledOf,
   nearestDeposit,
+  raiseStandingOf,
+  withoutHqOf,
   outpostRaiseHold,
   pledgedOutposts,
   pledgedWork,
@@ -387,35 +389,51 @@ function aimAt(world: BotWorld, point: LonLat): Aim | null {
   };
 }
 
-const placeHq = ({ view, world }: BotContext): Desire[] => {
+/**
+ * **Il a son QG** : debout et à lui. Un QG pris à un autre ne tient pas sa file (ADR 0048 §2) ; sans
+ * le sien, une pose, une élévation ou un lot attendrait gelé jusqu'à la relève, payé d'avance.
+ */
+const holdsHq = (view: PlayerView): boolean => view.me.hqLevel > 0 && !withoutHqOf(view);
+
+/**
+ * **Poser son QG** : le premier à sa capitale ; tombé (ADR 0048 §3-4), il le relève dès
+ * l'ouverture, à sa capitale si elle est libre, sinon sur la région libre de son sol la plus proche
+ * d'elle — le refus de la relève est celui du joueur (`aimVerdict`, `hqRaiseRefusalOf`). Avant
+ * l'ouverture, ou sur un sol tout tenu, rien ne part : aucun refus ne revient à chaque passage.
+ */
+const placeHq = ({ view, world, now }: BotContext): Desire[] => {
   const { me } = view;
-  if (me.hqLevel > 0 || me.capitalPoint === null) return [];
+  if (holdsHq(view) || me.capitalPoint === null) return [];
+  const raising = withoutHqOf(view);
+  // Avant l'ouverture, chaque point de son sol dirait le même refus : on ne les essaie pas.
+  if (raising && raiseStandingOf(view, now)?.refusal?.code === 'HQ_RAISE_TOO_EARLY') return [];
   const capital = me.capitalPoint;
-  const aim = aimAt(world, capital);
-  if (aim?.region == null) return [];
-  if (
-    aimVerdict(
-      view,
-      'hq',
-      aim,
-      reachesOf(view, () => 0),
-    ).refusal !== null
-  )
-    return [];
-  return [
-    {
-      want: WANT_HQ,
-      order: {
-        fn: 'constructions.start',
-        args: { building: 'hq', regionId: aim.region.id, point: pointArg(capital) },
+  const soil = raising
+    ? me.regions
+        .filter((region) => region.site?.outpostId === null && region.linked)
+        .map((region) => region.point)
+        .sort((a, b) => distanceKm(a, capital) - distanceKm(b, capital))
+    : [];
+  const reaches = reachesOf(view, () => 0);
+  for (const point of [capital, ...soil]) {
+    const aim = aimAt(world, point);
+    if (aim?.region == null || aimVerdict(view, 'hq', aim, reaches).refusal !== null) continue;
+    return [
+      {
+        want: WANT_HQ,
+        order: {
+          fn: 'constructions.start',
+          args: { building: 'hq', regionId: aim.region.id, point: pointArg(point) },
+        },
       },
-    },
-  ];
+    ];
+  }
+  return [];
 };
 
 const placeFoundation = ({ view }: BotContext): Desire[] => {
   const { me } = view;
-  if (me.hqLevel === 0 || me.capitalPoint === null) return [];
+  if (!holdsHq(view) || me.capitalPoint === null) return [];
   const reaches = reachesOf(view, () => 0);
   const taken: LonLat[] = [];
   const desires: Desire[] = [];
@@ -478,7 +496,7 @@ const raiseBuilding = (building: Building): Desire => ({
  */
 const feedArmy = ({ view, now }: BotContext): Desire[] => {
   const { me } = view;
-  if (me.hqLevel === 0 || me.foundation.length > 0 || !workIdle(view)) return [];
+  if (!holdsHq(view) || me.foundation.length > 0 || !workIdle(view)) return [];
   if (!hungry(view, now)) return [];
   // Un tas de vivres qui attend est la faim à soigner : `harvest` le rapporte, monter une ferme de
   // plus n'ajouterait qu'un tas (#672 : des chantiers courts sans ce frein boucleraient ici).
@@ -535,8 +553,7 @@ const feedArmy = ({ view, now }: BotContext): Desire[] => {
  */
 const raiseOutpost = ({ view, now }: BotContext): Desire[] => {
   const { me } = view;
-  if (me.hqLevel === 0 || me.foundation.length > 0 || !workIdle(view) || hungry(view, now))
-    return [];
+  if (!holdsHq(view) || me.foundation.length > 0 || !workIdle(view) || hungry(view, now)) return [];
   const stocks = stocksAt(view, now);
   const pledged = pledgedOutposts(view);
   const standing = me.outposts.filter(
@@ -575,7 +592,7 @@ const raiseOutpost = ({ view, now }: BotContext): Desire[] => {
 
 const buildBarracks = ({ view, world, now }: BotContext): Desire[] => {
   const { me } = view;
-  if (me.hqLevel === 0 || me.foundation.length > 0) return [];
+  if (!holdsHq(view) || me.foundation.length > 0) return [];
   if (me.construction !== null || me.constructionQueue.length > 0) return [];
   if (me.buildings.some((building) => building.key === 'barracks')) return [];
   if (pledgedWork(view).some((work) => work.key === 'barracks')) return [];
@@ -717,6 +734,8 @@ const needsHarvestTruck = (context: BotContext): boolean => {
 
 const recruit = (context: BotContext): Desire[] => {
   const { view, workshop } = context;
+  // Sans son QG, un lot attendrait gelé sa relève, payé d'avance (ADR 0048 §2).
+  if (!holdsHq(view)) return [];
   const site = workshop.facilities.find((facility) => facility.key === 'barracks');
   const total = workshop.troopsInService + workshop.troopsQueued;
   if (site !== undefined && total < MONDIALE_TROOP_BOUND && needsHarvestTruck(context)) {
@@ -790,7 +809,10 @@ const idsOf = (troops: ReadonlyArray<TroopView>) => troops.map((troop) => troop.
 const homeOf = (view: PlayerView): string | null =>
   isNation(view.me.nation) ? ADM0_BY_NATION[view.me.nation] : null;
 
-const hqOf = (view: PlayerView) => view.me.buildings.find((building) => building.key === 'hq');
+/** Son QG, jamais celui d'un autre qu'il a pris : d'où partent ses colonnes et ses tournées, ce
+ *  qu'il défend. */
+const hqOf = (view: PlayerView) =>
+  view.me.buildings.find((building) => building.key === 'hq' && !building.captured);
 
 /**
  * Les camps relevés à moins de `BOT_HQ_ALERT_KM` du QG que la défense peut frapper (camp à terre,
@@ -1287,7 +1309,7 @@ function portSite({ view, world }: BotContext): { regionId: string; point: LonLa
 function portDesire(context: BotContext): Desire | SeaWait {
   const { view, now } = context;
   const { me } = view;
-  if (me.hqLevel === 0 || !me.buildings.some((building) => building.key === 'barracks'))
+  if (!holdsHq(view) || !me.buildings.some((building) => building.key === 'barracks'))
     return 'NO_BARRACKS';
   if (pledgedWork(view).some((work) => work.key === 'port')) return 'PORT_PENDING';
   if (me.foundation.length > 0 || me.construction !== null || me.constructionQueue.length > 0)
@@ -1648,6 +1670,8 @@ function billOf(
     case 'constructions.start': {
       const { building, point } = order.args;
       if (me.foundation.some((due) => due.key === building)) return {};
+      // La relève est gratuite (ADR 0048 §3).
+      if (building === 'hq' && withoutHqOf(view)) return {};
       const standing = me.buildings.find(
         (b) => b.key === building && b.point[0] === point.lon && b.point[1] === point.lat,
       );

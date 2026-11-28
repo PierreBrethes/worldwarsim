@@ -303,8 +303,9 @@ export async function homeGroundsOf(
    *  est ce qu'il a reçu ou capturé (`occupationsOf`), jamais son sol national. */
   if (await isBlitz(ctx, seasonId)) return [];
   const seats = await everySeatOf(ctx, seasonId);
-  /** **Un éliminé n'a plus de sol** (M16) : son QG tombé, sa nation ne tient plus rien que ses
-   *  irréguliers ne tiennent à sa place. Qui a seulement capitulé garde le sien. */
+  /** **Un éliminé n'a plus de sol** (M16) : son sol passait à ses irréguliers. Depuis l'ADR 0048
+   *  une chute de Mondiale n'élimine plus et le tombé garde le sien ; la lecture reste pour les
+   *  saisons d'avant qui portent un éliminé. Qui a seulement capitulé garde le sien. */
   return seats.flatMap((seat) => {
     const country = homeCountryOf(seat.nation);
     return country === null || (seat.eliminatedAt ?? null) !== null

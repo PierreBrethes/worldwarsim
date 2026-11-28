@@ -321,6 +321,8 @@ export const PATROL_END = v.union(
   v.literal('withdrawn'),
   v.literal('routed'),
   v.literal('road'),
+  /** Plus écrit depuis l'ADR 0048 (la chute n'a plus d'héritier irrégulier) ; gardé pour les
+   *  dépêches des saisons d'avant. */
   v.literal('irregular'),
 );
 
@@ -781,11 +783,36 @@ export const NOTICE = v.union(
     kind: v.literal('playerEliminated'),
     nation: v.string(),
     by: v.optional(v.string()),
-    /** En Mondiale, ce qu'il tenait passe au siège irrégulier (M16) ; absent en Blitz. */
+    /** Les dépêches d'avant l'ADR 0048, quand une chute en Mondiale éliminait : ce qu'il tenait
+     *  passait au siège irrégulier (M16), et le lieu se disait à qui l'avait relevé (#442). Plus
+     *  écrits, gardés pour les saisons qui les ont. */
     irregulars: v.optional(v.literal(true)),
-    /** **Où le QG est tombé** (#442, Mondiale) : à l'éliminé, au preneur, et à qui l'avait
-     *  déjà relevé ; absent ailleurs. */
     point: v.optional(LON_LAT),
+  }),
+  /** **Un QG tombé en Mondiale** (ADR 0048) : son joueur reste en guerre. Pas publique, sur le
+   *  patron de `playerEliminated` pour le reste : `by` au tombé et au preneur, `point` à qui
+   *  connaissait déjà ce QG (`tellTheFall`). */
+  v.object({
+    ...NOTICE_HEAD,
+    kind: v.literal('hqFallen'),
+    nation: v.string(),
+    by: v.optional(v.string()),
+    point: v.optional(LON_LAT),
+    /** **L'heure où la relève s'ouvre**, au tombé seul. */
+    raiseAt: v.optional(v.number()),
+  }),
+  /** **Son QG relevé** (ADR 0048 §3), à lui seul : personne d'autre ne connaît encore ce lieu. */
+  v.object({
+    ...NOTICE_HEAD,
+    kind: v.literal('hqRaised'),
+    nation: v.string(),
+    point: LON_LAT,
+  }),
+  /** **La relève s'ouvre** (ADR 0048 §3), relue à son heure ; `homeHeld` : tout son sol est tenu. */
+  v.object({
+    ...NOTICE_HEAD,
+    kind: v.literal('hqRaiseOpen'),
+    homeHeld: v.optional(v.literal(true)),
   }),
   /** **Un point stratégique change de teneur** (P2) : public, déposé chez toute la table. */
   v.object({
@@ -1232,6 +1259,17 @@ export const SEAT_JOURNAL = v.object({
   surrenderedAt: v.union(v.number(), v.null()),
   eliminatedBy: v.union(v.string(), v.null()),
   hqRegionId: v.union(v.string(), v.null()),
+  /** **Ses chutes de Mondiale** (ADR 0048), qui n'éliminent plus : l'heure, le preneur, et la
+   *  région de son QG, que la capture du même instant nomme. */
+  falls: v.optional(
+    v.array(
+      v.object({
+        at: v.number(),
+        by: v.union(v.string(), v.null()),
+        regionId: v.union(v.string(), v.null()),
+      }),
+    ),
+  ),
   outpostsCaptured: v.number(),
   outpostsLost: v.number(),
 });
@@ -1321,6 +1359,17 @@ export const NATION_PAGE = v.object({
         by: v.union(v.string(), v.null()),
       }),
       v.null(),
+    ),
+    /** **Chaque chute**, la première comprise (`hq`) : une Mondiale les répète (ADR 0048 §5). Absent
+     *  d'une archive écrite avant #739, lue alors par `hq` seul. */
+    hqs: v.optional(
+      v.array(
+        v.object({
+          at: v.number(),
+          regionId: v.union(v.string(), v.null()),
+          by: v.union(v.string(), v.null()),
+        }),
+      ),
     ),
     outposts: v.number(),
     worstPass: v.union(FINAL_PASS, v.null()),

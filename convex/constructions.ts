@@ -45,6 +45,7 @@ import {
   queueOf,
   samePoint,
   seasonBuildings,
+  withoutHqIn,
 } from './buildingReads';
 import {
   HQ_LEVEL_AT_LAUNCH,
@@ -61,10 +62,13 @@ import { buildableAtPoint, pointInRegion } from './routes';
 import { isOnRegionCoast } from './coast';
 import { fail, type ErrorCode } from './errors';
 import { foundationOwedBy, pointOfBuilding, regionFacts, regionOfOutpost } from './regions';
+import { groundOf, linkedOn } from './holding';
+import { hqRaiseRefusalOf, type HqRaiseRefusal } from '../src/domain/hq-raise';
+import { startLanes } from './troops';
 import { anchorAt, anchored, isReached, sitesOf } from './sites';
 import { credit, debit, economyOf, rearmDryWakeUp, settle } from './resources';
 import { fileSurvey, surveyFoundation } from './surveys';
-import { playerOf, playingSeason, requirePlayable } from './seats';
+import { playerOf, playingSeason, requirePlayable, seasonStillPlays } from './seats';
 import { BUILDING_KEY, CHOSEN_SPECIALTY, LON_LAT } from './validators';
 import { reportChange, settleBeforeChange } from './production';
 import { bearHeap, stampHeap } from './heaps';
@@ -141,6 +145,36 @@ export const start = mutation({
     const now = Date.now();
 
     /**
+     * **La relève** (ADR 0048 §3) : la dette du QG est réglée à sa chute (`settledFoundation`),
+     * donc elle n'est pas une pose du socle, et elle n'entre pas non plus dans la file payée.
+     * Gratuite, au niveau 1, sans les troupes offertes du premier QG, posée à l'instant — la
+     * règle a dit son mot plus haut (`hqRaiseRefusalOf`, dans `refusalFor`).
+     */
+    if (building === 'hq' && standing === undefined && withoutHqIn(player, buildings)) {
+      await ctx.db.insert('buildings', {
+        seasonId: season._id,
+        playerId: player._id,
+        key: 'hq',
+        regionId,
+        point,
+        level: HQ_LEVEL_AT_LAUNCH,
+        ...anchored(await anchorAt(ctx, player, regionId, point)),
+        homeOf: player._id,
+      });
+      await ctx.db.patch(player._id, { hqFellAt: undefined });
+      await ctx.db.insert('notices', {
+        playerId: player._id,
+        at: now,
+        kind: 'hqRaised',
+        nation: player.nation ?? player.nickname,
+        point,
+      });
+      await thawAfterRaise(ctx, player._id, now);
+      await reassessDetection(ctx, season._id, now, player._id);
+      return { finishesAt: now, cost: {}, level: HQ_LEVEL_AT_LAUNCH, rank: null };
+    }
+
+    /**
      * **The foundation is placed, never offered.** Choosing the region is the one gesture of
      * the opening that is a decision; the price and the wait on what is not one are what the
      * season takes back. So as long as a key of the foundation is still owed, its first
@@ -182,7 +216,8 @@ export const start = mutation({
         level: placed,
         ...anchored(await anchorAt(ctx, player, regionId, point)),
         ...(EXPLOITED_DEPOSITS[building] === undefined ? {} : { foundationMark: true as const }),
-        /** Son QG à lui : sa chute l'élimine (M2a), pas celle d'un QG qu'il aurait pris. */
+        /** Son QG à lui : sa chute le fait tomber (ADR 0048) ou l'élimine en Blitz (M2a), pas celle
+         *  d'un QG qu'il aurait pris. */
         ...(building === 'hq' ? { homeOf: player._id } : {}),
       });
       if (building === 'hq') await garrisonTheGift(ctx, player, season, standingId);
@@ -660,9 +695,11 @@ async function startHead(ctx: MutationCtx, playerId: Id<'players'>, now: number)
   const season = await ctx.db.get(player.seasonId);
   if (!season) return;
 
-  /** **Un QG désactivé ne lance rien** (ADR 0046 §8) : la file attend, sans se relire — sa règle
-   *  refuserait ce qui est payé. `restoreAfterDisabling` la réveille à son retour. */
-  if (hqDisabledIn(await playerBuildings(ctx, playerId), now)) return;
+  /** **Un QG désactivé, ou tombé, ne lance rien** (ADR 0046 §8, ADR 0048 §2) : la file attend,
+   *  sans se relire — sa règle refuserait ce qui est payé. `restoreAfterDisabling` la réveille à
+   *  son retour, la relève du QG à la sienne. */
+  const standing = await playerBuildings(ctx, playerId);
+  if (hqDisabledIn(standing, now) || withoutHqIn(player, standing)) return;
 
   /** Une élévation qui attend la fin d'une désactivation ne tient pas de voie : la suite passe. */
   const waitingOut = new Set<Id<'constructions'>>();
@@ -773,6 +810,22 @@ async function refundHead(
   await ctx.db.delete(head._id);
 }
 
+/**
+ * **Les chantiers d'un QG désactivé attendent son retour** (ADR 0046 §8) : la tête qui court perd sa
+ * date et garde ce qu'il lui restait, comme la file d'une caserne (`freezeQueue`). Son rendez-vous,
+ * resté au planning, s'écarte de lui-même (`constructions.finish`) ; le retour la relance
+ * (`restoreAfterDisabling`), et elle relit alors sa règle comme toute tête de file.
+ */
+export async function freezeWorks(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  now: number,
+): Promise<void> {
+  const head = (await queueOf(ctx, playerId)).find((entry) => entry.finishesAt !== null);
+  if (head?.finishesAt == null) return;
+  await ctx.db.patch(head._id, { finishesAt: null, frozenMs: Math.max(0, head.finishesAt - now) });
+}
+
 /** **Le rendez-vous qu'une élévation en attente prend pour elle-même** : la désactivation finie,
  *  la file repart. Idempotent comme `startHead`, donc un second réveil ne coûte rien. */
 export const resume = internalMutation({
@@ -837,8 +890,21 @@ async function refusalFor(
   const reached = isReached(lonLat, region, sites);
   const hqDisabled = hqDisabledIn(buildings, Date.now());
 
-  if (building === 'hq' && buildings.some((held) => held.key === 'hq' && held !== standing)) {
+  /** Un QG capturé n'est pas le sien (ADR 0048 §4), comme pour le fantôme (`spotAt.already`). */
+  if (
+    building === 'hq' &&
+    buildings.some(
+      (held) => held.key === 'hq' && held.capturedAt === undefined && held !== standing,
+    )
+  ) {
     return { code: 'HQ_ALREADY_BUILT' };
+  }
+
+  /** **Sans QG, une pose de QG est une relève** (ADR 0048 §3-4) : son heure et son sol sont ceux
+   *  de `hqRaiseRefusalOf`, la fonction que lit l'écran ; la couleur, celle que la vue sert. */
+  if (building === 'hq' && standing === undefined && withoutHqIn(player, buildings)) {
+    const refusal = await raiseRefusalFor(ctx, player, sites, region);
+    if (refusal !== null) return refusal;
   }
 
   /**
@@ -895,6 +961,79 @@ async function refusalFor(
   if (cappedByHq(building, level - 1, hqLevel)) return { code: 'CAPPED_BY_HQ' };
   return null;
 }
+
+/**
+ * **La relève lue sur la couleur retenue** (`linkedOn`, comme la vue) : le sol de son pays, et la
+ * région visée, libres si elles portent sa couleur. Sans région, ce qui la retient sans lieu (trop
+ * tôt, sol tout tenu) : ce que dit la dépêche de son ouverture.
+ */
+async function raiseRefusalFor(
+  ctx: QueryCtx,
+  player: Doc<'players'>,
+  sites: Awaited<ReturnType<typeof sitesOf>>,
+  region: NonNullable<ReturnType<typeof regionFacts>> | null,
+): Promise<HqRaiseRefusal | null> {
+  const now = Date.now();
+  const homeCountry = sites.homeCountry ?? '';
+  const ground = groundOf(player, false, sites.buildings, sites.outposts, now);
+  const held = await linkedOn(ctx, player, ground, now);
+  const mine = (regionId: string) => held.get(regionId) === player._id;
+  return hqRaiseRefusalOf({
+    now,
+    hqFellAt: player.hqFellAt!,
+    homeCountry,
+    region:
+      region === null
+        ? { country: homeCountry, linked: true }
+        : { country: region.country, linked: mine(region.id) },
+    homeRegions: [...ground.values()]
+      .filter((home) => home.country === homeCountry)
+      .map((home) => ({ country: home.country, linked: mine(home.id) })),
+  });
+}
+
+/**
+ * **Ce qui attendait le QG repart à sa relève** (ADR 0048 §3, #744) : la file de chantiers, les lots
+ * de chaque bâtiment, la carte de recherche. Chacun relit sa règle en repartant.
+ */
+async function thawAfterRaise(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  now: number,
+): Promise<void> {
+  await startHead(ctx, playerId, now);
+  for (const building of await playerBuildings(ctx, playerId))
+    await startLanes(ctx, building._id, now);
+  await followCenter(ctx, playerId, now);
+}
+
+/**
+ * **L'heure de la relève, dite au tombé** (ADR 0048 §3) : planifiée à la chute, elle relit sa
+ * règle à son heure (invariant « Échéance ») — une chute plus tard a déplacé l'heure, une relève
+ * l'a rendue sans objet. Sur un sol tenu tout entier, elle le dit aussi.
+ */
+export const raiseOpens = internalMutation({
+  args: { playerId: v.id('players'), fellAt: v.number() },
+  handler: async (ctx, { playerId, fellAt }) => {
+    const player = await ctx.db.get(playerId);
+    if (player === null || player.hqFellAt !== fellAt) return;
+    const buildings = await playerBuildings(ctx, playerId);
+    if (!withoutHqIn(player, buildings) || !(await seasonStillPlays(ctx, playerId))) return;
+    const refusal = await raiseRefusalFor(
+      ctx,
+      player,
+      await sitesOf(ctx, player, { buildings }),
+      null,
+    );
+    if (refusal?.code === 'HQ_RAISE_TOO_EARLY') return;
+    await ctx.db.insert('notices', {
+      playerId,
+      at: Date.now(),
+      kind: 'hqRaiseOpen',
+      ...(refusal?.code === 'HQ_RAISE_HOME_HELD' ? { homeHeld: true as const } : {}),
+    });
+  },
+});
 
 /** The player's buildings and pledges as the spacing reads them: a key and a point. */
 const aroundOf = (

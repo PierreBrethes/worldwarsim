@@ -165,11 +165,21 @@ export function loopBaseOf<I extends string>(
   const loads = loadsAt(role);
   if (here.key !== PROJECTION_BY_DOMAIN[DOMAIN_BY_ROLE[role]] || loads.includes(here.key))
     return null;
+  return nearestLoadingOf(role, here.point, buildings);
+}
+
+/** **Le point de chargement le plus proche** de `from`, à vol d'oiseau, pour ce transport. */
+export function nearestLoadingOf<I extends string>(
+  role: UnitRole,
+  from: LonLat,
+  buildings: ReadonlyArray<TourBuilding<I>>,
+): TourBuilding<I> | null {
+  const loads = loadsAt(role);
   let best: TourBuilding<I> | null = null;
   let bestKm = Infinity;
   for (const building of buildings) {
     if (!loads.includes(building.key)) continue;
-    const km = distanceKm(here.point, building.point);
+    const km = distanceKm(from, building.point);
     if (km < bestKm) [best, bestKm] = [building, km];
   }
   return best;

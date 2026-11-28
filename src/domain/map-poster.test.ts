@@ -519,6 +519,11 @@ describe('posterOf', () => {
       lines: [{ kind: 'text', text: fr.works.frozen('00:24:00') }],
       bar: 0.6,
     });
+    /** Son QG tombé (ADR 0048 §2, #739) : le reste figé le dit, plutôt qu'un QG désactivé. */
+    const fallen = view({ me: { ...me, hqFellAt: 0, buildings: [] } as PlayerView['me'] });
+    expect(posterFor(fallen, [site(frozen)], 'm-x')).toMatchObject({
+      lines: [{ kind: 'text', text: fr.works.frozen('00:24:00', true) }],
+    });
     const queued = { ...rising, phase: 'queued', rank: 2, finishesAt: null } as const;
     expect(posterFor(view(), [site(queued)], 'm-x')).toMatchObject({
       eyebrow: 'en file · Meuse',

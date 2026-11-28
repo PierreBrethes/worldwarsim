@@ -1037,18 +1037,23 @@ describe('in aim', () => {
     });
   });
 
-  /** La chute d'un QG élimine (M2a) : la rose le dit avant l'envoi, à la durée du salon. */
-  it('offers to capture a headquarters, saying its fall eliminates', () => {
-    const hq = compassOf(
-      { kind: 'installation', id: 'hq-enemy', key: 'hq', regionId: 'ROU-310', name: 'QG' },
-      view,
-      column,
-    );
-    expect(hq!.actions[0]).toMatchObject({
-      key: 'capture',
-      consequence: expect.stringContaining('éliminé'),
-    });
+  /** La rose dit avant l'envoi ce que fait la chute, à la durée du salon : en Mondiale le tombé
+   *  reste en guerre et relève (ADR 0048), en Blitz il est éliminé (B10). */
+  it('offers to capture a headquarters, saying what its fall does in each mode', () => {
+    const target = {
+      kind: 'installation',
+      id: 'hq-enemy',
+      key: 'hq',
+      regionId: 'ROU-310',
+      name: 'QG',
+    } as const;
+    const hq = compassOf(target, view, column);
+    expect(hq!.actions[0]).toMatchObject({ key: 'capture' });
     expect(hq!.actions[0]!.consequence).toContain('12:00:00');
+    expect(hq!.actions[0]!.consequence).not.toContain('éliminé');
+    expect(hq!.actions[0]!.consequence).toContain('relève');
+    const blitz = compassOf(target, { ...view, mode: 'blitz' }, column);
+    expect(blitz?.actions[0]?.consequence).toContain('éliminé');
   });
 
   it('offers collection only on the selected private sighting and with free capacity', () => {

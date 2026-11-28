@@ -33,6 +33,7 @@ import {
   keptLevelOf,
   keptOf,
   placementOf,
+  raiseStandingOf,
   reachesOf,
   tileBillOf,
   tileCostOf,
@@ -976,8 +977,11 @@ function say(bin: HTMLElement, word: string, motion: MapMotion) {
  * point ne prendrait la pose, et qui n'a pas de pareille debout à élever. Sa condition se dit sur
  * la tuile et à la prise, et la tuile rentre (`placementOf`).
  */
-function tileRefusalOf(view: PlayerView, key: BuildingKey): string | null {
+function tileRefusalOf(view: PlayerView, key: BuildingKey, now = Date.now()): string | null {
   if (view.me.buildings.some((building) => building.key === key)) return null;
+  /** **La relève** (ADR 0048 §3) : ce qui la retient sans lieu — l'heure, un sol tout tenu. */
+  const raise = key === 'hq' ? raiseStandingOf(view, now)?.refusal : null;
+  if (raise != null) return fr.errors[raise.code](raise.details);
   const { condition } = placementOf(view, key, reachesOf({ me: view.me }, outpostReachKm));
   return condition === null ? null : conditionText(condition);
 }
@@ -1171,7 +1175,10 @@ function tileStateOf(view: PlayerView, key: BuildingKey, now: number) {
     (low, building) => (low === null || building.level < low.level ? building : low),
     null,
   );
-  const free = view.me.foundation.some((due) => due.key === key);
+  /** Offerte par la fondation, ou la relève du QG tombé (ADR 0048 §3). */
+  const free =
+    view.me.foundation.some((due) => due.key === key) ||
+    (key === 'hq' && raiseStandingOf(view, now) !== null);
   /** **La réserve de l'Évacuation** (ADR 0039 §5) : la prochaine pose payée coûte un niveau 1 et
    *  sort au niveau gardé, sous le plafond du QG. Elle prend la ligne et le prix de la tuile : une
    *  ligne de plus serait tronquée au bureau ; posée sur sa pareille, la main dit l'élévation. */
@@ -1189,7 +1196,7 @@ function tileStateOf(view: PlayerView, key: BuildingKey, now: number) {
 /** **Le refus d'une tuile, dit en entier** (#589) : la phrase du refus de pose s'il y en a une,
  *  sinon le manque, et chaque matière contre le stock. `null` : la tuile s'arme, rien à dire. */
 function refusalSheetOf(view: PlayerView, key: BuildingKey, now: number) {
-  const refusal = tileRefusalOf(view, key);
+  const refusal = tileRefusalOf(view, key, now);
   if (refusal === null) return null;
   const { bill } = tileStateOf(view, key, now);
   return { name: fr.buildings[key], key, text: refusal, bill };
@@ -1292,7 +1299,7 @@ function Tile({
   grip: Grip;
 }) {
   const { standing, lowest, free, kept, bill } = tileStateOf(view, buildingKey, now);
-  const refusal = tileRefusalOf(view, buildingKey);
+  const refusal = tileRefusalOf(view, buildingKey, now);
   const time = countdownLabel(view.buildCatalog[buildingKey].minutes * 60_000);
   const name = fr.buildings[buildingKey];
   const meta =

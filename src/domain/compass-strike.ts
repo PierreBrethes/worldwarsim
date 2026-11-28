@@ -129,7 +129,7 @@ export function captureBranch(
           captureDurationAt(view.mode, site, column.captureRate ?? 1, view.season.hqCaptureHours) /
             60_000,
         ),
-        site.kind === 'building' && site.key === 'hq',
+        site.kind === 'building' && site.key === 'hq' ? view.mode : null,
       ),
       target,
       aim: aimed,

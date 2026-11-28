@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 0135c1b -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 5daae04 -->
 
 # Les constantes à mesurer
 
@@ -95,7 +95,7 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `OBJECTIVE_AMMUNITION_PER_TROOP` | `200` | `convex/constants.ts:1413` | un stock de plateau que rien ne dépense au combat ; sa valeur ne règle aucune garnison |
 | `POINT_GARRISON` | `[ { role: 'infantry', tier: 1 }, { role: 'infantry', tier: 1 }, { role: 'infantry', tier: 1 }, ]` | `convex/constants.ts:1423` | à combien de colonnes un point tient avant la première recherche, au banc |
 | `BLITZ` | `{ startingFunds: 200, fundsPerMinute: { hq: 30, city: 15 } as Readonly<Partial<Record<BuildingKey, number>>>, rolePrice: { infantry: 60, landTransport: 90, armor: 180, artillery: 160, fighter: 200, bomber: 260, airTransport: 150, escort: 200, cargo: 140, carrier: 320 } as Readonly<Record<UnitRole, number>>, recruitMinutes: 0.8, /** La borne technique, jamais affichée (R10b) : le frein est l'économie. */ troopBound: 80, mend: { stepMinutes: 0.8, /** La part de la force nominale rendue à chaque pas. */ sharePerStep: 0.1, /** Ce que coûte une remise à neuf entière, en part du prix du rôle. */ priceShare: 0.5 }, map: { /** Le cercle des QG, posé sur la terre (A2) : son rayon en part du théâtre — 950 km en * Europe —, et l'écart cible entre QG en est la corde. */ hqRadius: 0.225, hqRadiusSpread: 0.5, /** Combien de tablées on tire au plus, chacune d'une région au hasard. */ hqDraws: 1000, /** Combien de tablées régulières on éprouve en entier (E6 : une douzaine) avant de refuser. */ hqTries: 12, /** Le plus court écart de route entre QG, en part du plus long, sous lequel on refuse. */ hqEvenness: 0.6, /** L'écart permis, à pied, autour de la distance cible d'une caserne ou d'un neutre proche. */ tolerance: 0.35, /** La caserne de départ, à soi, à cette part du théâtre (A2) en route depuis le QG — 120 km * en Europe. */ starting: [{ key: 'barracks', share: 0.0284 }], /** Les neutres proches de chaque QG, chacun à la même distance de route pour tous : 250, 450, * 350 et 400 km en Europe. */ near: [ { key: 'city', share: 0.0592 }, { key: 'city', share: 0.1065 }, { key: 'port', share: 0.0828 }, { key: 'airfield', share: 0.0947 }, ], /** Les neutres disputés, par paire de voisins, au milieu de la route qui les sépare. */ disputed: ['city', 'airfield'], /** Le plus court écart à vol d'oiseau entre deux bâtiments posés — 80 km en Europe. */ spread: 0.0189, fairness: 0.8 } as const } as const` | `convex/constants.ts:1438` | toutes, posées pour qu'une partie de deux heures se lise sur le papier : le pécule |
-| `OUTPOSTS_PAGE` | `25` | `convex/dev.ts:370` | Points relus par mutation, sous la seconde permise d'une base auto-hébergée. |
+| `OUTPOSTS_PAGE` | `25` | `convex/dev.ts:371` | Points relus par mutation, sous la seconde permise d'une base auto-hébergée. |
 | `MESSAGES_PAGE` | `2000` | `convex/finalEdition.ts:42` | posés à l'œil, sans banc sur une saison de huit joueurs |
 | `NOTICES_PAGE` | `2000` | `convex/finalEdition.ts:43` | posés à l'œil, sans banc sur une saison de huit joueurs |
 | `PASSES_PAGE` | `100` | `convex/finalEdition.ts:44` | posés à l'œil, sans banc sur une saison de huit joueurs |
@@ -113,30 +113,30 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `CRATER_STEPS` | `[10, 40, 100, 250] as const` | `src/domain/battle-traces.ts:17` | ordre de grandeur, sans mesure des pertes d'un combat type |
 | `MAX_CRATERS` | `CRATER_STEPS.length + 1` | `src/domain/battle-traces.ts:18` | ordre de grandeur, sans mesure des pertes d'un combat type |
 | `BLITZ_CROSSING_MINUTES` | `14.4` | `src/domain/blitz.ts:152` | the decision says 15 to 20 minutes, sped up by a quarter; nothing has played one yet |
-| `BOT_ORDERS_PER_TURN` | `2` | `src/domain/bot.ts:305` | combien d'ordres un passage garde ; peu, pour qu'un bot reste facile (ADR 0042 §5). |
-| `BOT_POINT_COLUMN` | `9` | `src/domain/bot.ts:311` | les infanteries d'une colonne qui prend un point neutre. Au banc de `convex` (ADR 0043), |
-| `BOT_ARMY_TARGET` | `BOT_POINT_COLUMN + 3` | `src/domain/bot.ts:316` | l'armée libre (sans la garnison des avant-postes), debout et en file, à partir de |
-| `BOT_FOOD_HORIZON_HOURS` | `12` | `src/domain/bot.ts:322` | le bot nourrit son armée (#652) quand ses vivres tomberont à zéro dans moins de ces |
-| `BOT_HARVEST_MIN` | `40` | `src/domain/bot.ts:324` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
-| `BOT_FOOD_LOW` | `60` | `src/domain/bot.ts:325` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
-| `BOT_RAISE_RESERVE` | `0.5` | `src/domain/bot.ts:330` | la part de son plafond d'acier que le bot garde après une élévation. Il n'élève |
-| `BOT_POINT_CANDIDATES` | `3` | `src/domain/bot.ts:332` | les points neutres essayés par escouade, du plus proche ; chaque essai coûte une route. |
-| `BOT_HQ_ALERT_KM` | `400` | `src/domain/bot.ts:335` | à moins de ce rayon du QG, un camp relevé est une menace (ADR 0042 §2, urgence). |
-| `BOT_SQUAD_SIZE` | `2` | `src/domain/bot.ts:337` | l'escouade qui avance ; le reste de la garnison tient le QG. |
-| `BOT_ADVANCE_CANDIDATES` | `5` | `src/domain/bot.ts:339` | les régions étrangères essayées par passage, de la plus proche ; chaque essai coûte une route. |
-| `BOT_CONVOY_LOAD` | `100` | `src/domain/bot.ts:341` | ce qu'un camion charge d'un coup, sous sa capacité et le stock. |
-| `BOT_PORT_KM` | `300` | `src/domain/bot.ts:344` | le port se cherche dans les régions nationales à ce rayon du QG, et sur leur côte à ce rayon de leur pôle. |
-| `BOT_LANDING_KM` | `200` | `src/domain/bot.ts:348` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
-| `BOT_LANDING_STEP_KM` | `12.5` | `src/domain/bot.ts:349` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
-| `BOT_LANDING_BEARINGS` | `16` | `src/domain/bot.ts:350` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
-| `BOT_LANDING_CANDIDATES` | `80` | `src/domain/bot.ts:352` | les plages essayées par point neutre, de la plus proche : la plus proche est souvent hors de portée du plein du cargo. |
-| `BOT_LANDING_FOOT_TRIES` | `6` | `src/domain/bot.ts:354` | les routes à pied cherchées par point neutre ; un échec explore toute la grille. |
-| `BOT_TRUCKS_MAX` | `3` | `src/domain/bot.ts:661` | les camions que le bot forme pour ses tas ; au-delà, une tournée refaite les rassemble. |
+| `BOT_ORDERS_PER_TURN` | `2` | `src/domain/bot.ts:307` | combien d'ordres un passage garde ; peu, pour qu'un bot reste facile (ADR 0042 §5). |
+| `BOT_POINT_COLUMN` | `9` | `src/domain/bot.ts:313` | les infanteries d'une colonne qui prend un point neutre. Au banc de `convex` (ADR 0043), |
+| `BOT_ARMY_TARGET` | `BOT_POINT_COLUMN + 3` | `src/domain/bot.ts:318` | l'armée libre (sans la garnison des avant-postes), debout et en file, à partir de |
+| `BOT_FOOD_HORIZON_HOURS` | `12` | `src/domain/bot.ts:324` | le bot nourrit son armée (#652) quand ses vivres tomberont à zéro dans moins de ces |
+| `BOT_HARVEST_MIN` | `40` | `src/domain/bot.ts:326` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
+| `BOT_FOOD_LOW` | `60` | `src/domain/bot.ts:327` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
+| `BOT_RAISE_RESERVE` | `0.5` | `src/domain/bot.ts:332` | la part de son plafond d'acier que le bot garde après une élévation. Il n'élève |
+| `BOT_POINT_CANDIDATES` | `3` | `src/domain/bot.ts:334` | les points neutres essayés par escouade, du plus proche ; chaque essai coûte une route. |
+| `BOT_HQ_ALERT_KM` | `400` | `src/domain/bot.ts:337` | à moins de ce rayon du QG, un camp relevé est une menace (ADR 0042 §2, urgence). |
+| `BOT_SQUAD_SIZE` | `2` | `src/domain/bot.ts:339` | l'escouade qui avance ; le reste de la garnison tient le QG. |
+| `BOT_ADVANCE_CANDIDATES` | `5` | `src/domain/bot.ts:341` | les régions étrangères essayées par passage, de la plus proche ; chaque essai coûte une route. |
+| `BOT_CONVOY_LOAD` | `100` | `src/domain/bot.ts:343` | ce qu'un camion charge d'un coup, sous sa capacité et le stock. |
+| `BOT_PORT_KM` | `300` | `src/domain/bot.ts:346` | le port se cherche dans les régions nationales à ce rayon du QG, et sur leur côte à ce rayon de leur pôle. |
+| `BOT_LANDING_KM` | `200` | `src/domain/bot.ts:350` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
+| `BOT_LANDING_STEP_KM` | `12.5` | `src/domain/bot.ts:351` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
+| `BOT_LANDING_BEARINGS` | `16` | `src/domain/bot.ts:352` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
+| `BOT_LANDING_CANDIDATES` | `80` | `src/domain/bot.ts:354` | les plages essayées par point neutre, de la plus proche : la plus proche est souvent hors de portée du plein du cargo. |
+| `BOT_LANDING_FOOT_TRIES` | `6` | `src/domain/bot.ts:356` | les routes à pied cherchées par point neutre ; un échec explore toute la grille. |
+| `BOT_TRUCKS_MAX` | `3` | `src/domain/bot.ts:678` | les camions que le bot forme pour ses tas ; au-delà, une tournée refaite les rassemble. |
 | `STALE_MARGIN_MS` | `30_000` | `src/domain/combat-on-map.ts:28` | un |
 | `FINAL_POSE_MS` | `STEP_MS['compte-rendu']` | `src/domain/combat-on-map.ts:32` | le temps du compte-rendu, assez pour lire qui reste debout ? |
 | `REPORT_HOLD_MS` | `STEP_MS['compte-rendu'] + 6000` | `src/domain/combat-on-map.ts:200` | le temps de lire « nos pièces » et de l'ouvrir. |
 | `STAMP_NEAR_SHARE` | `0.5` | `src/domain/combat-on-map.ts:272` | « voir » |
-| `PLACING_SNAP_KM` | `60` | `src/domain/construction.ts:77` | choisi à l'œil pour qu'un gisement se prenne sans viser au pixel |
+| `PLACING_SNAP_KM` | `60` | `src/domain/construction.ts:78` | choisi à l'œil pour qu'un gisement se prenne sans viser au pixel |
 | `BEFORE_CITY_KM` | `30` | `src/domain/contacts.ts:35` | la maquette C le pose à 0,35 unité, environ 30 km |
 | `MOON_AZIMUTH_DEG` | `315` | `src/domain/daylight.ts:102` | posée à l'œil sur la maquette ; rien ne mesure d'où la lune éclaire le mieux les pièces |
 | `MOON_ELEVATION_DEG` | `53` | `src/domain/daylight.ts:103` | posée à l'œil sur la maquette ; rien ne mesure d'où la lune éclaire le mieux les pièces |
@@ -160,15 +160,15 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `LEVEL_SPEED_FLOOR` | `0.4` | `src/domain/level-speed.ts:15` | la durée ne descend jamais sous cette part de la base |
 | `LISTED_MINIMUM` | `4` | `src/domain/listing.ts:16` | la moitié des huit nations, aucune saison publique jouée |
 | `FIRST_HOUR_SHARE` | `0.35` | `src/domain/march-schedule.ts:18` | la part de la largeur que prend la première heure ; les onze suivantes se |
-| `FLY_MS` | `1000` | `src/domain/moments.ts:96` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `FALL_HOLD_MS` | `3200` | `src/domain/moments.ts:97` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `PULL_MS` | `2000` | `src/domain/moments.ts:98` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `SEAL_GAP_MS` | `450` | `src/domain/moments.ts:99` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `TRACE_AFTER_MS` | `1900` | `src/domain/moments.ts:100` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `TRACE_PEN_MS` | `1200` | `src/domain/moments.ts:101` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `BIG_AFTER_MS` | `{ full: 1400, reduced: 300 } as const` | `src/domain/moments.ts:102` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `SEPIA_AFTER_MS` | `600` | `src/domain/moments.ts:103` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
-| `OPEN_AFTER_MS` | `1600` | `src/domain/moments.ts:104` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `FLY_MS` | `1000` | `src/domain/moments.ts:122` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `FALL_HOLD_MS` | `3200` | `src/domain/moments.ts:123` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `PULL_MS` | `2000` | `src/domain/moments.ts:124` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `SEAL_GAP_MS` | `450` | `src/domain/moments.ts:125` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `TRACE_AFTER_MS` | `1900` | `src/domain/moments.ts:126` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `TRACE_PEN_MS` | `1200` | `src/domain/moments.ts:127` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `BIG_AFTER_MS` | `{ full: 1400, reduced: 300 } as const` | `src/domain/moments.ts:128` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `SEPIA_AFTER_MS` | `600` | `src/domain/moments.ts:129` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
+| `OPEN_AFTER_MS` | `1600` | `src/domain/moments.ts:130` | le minutage du storyboard (`scenes.js`, `qg` et `victoire`), en ms. |
 | `STARTING_MOVEMENT_SLOTS` | `2` | `src/domain/movement-orders.ts:425` | deux, d'après la décision du 19/10, jamais joué |
 | `DISBAND_RING_SPANS` | `2.1` | `src/domain/movement-orders.ts:1006` | assez pour que les pièces se lisent à part, assez peu pour rester à portée de soutien ; plafonné au camion, une coque y chevauche ses voisines |
 | `NEIGHBOR_REACH_KM` | `3500` | `src/domain/nation-brief.ts:7` | placeholders for the lobby sheet, not game rules. |

@@ -285,6 +285,12 @@ const ofTheNation = (nation: string): string => {
       : `de ${the}`;
 };
 
+/** `de la France` depuis son code de pays : le serveur parle en pays, la phrase en nation. */
+const ofTheCountry = (adm0: string): string => {
+  const nation = NATION_BY_ADM0.get(adm0);
+  return nation === undefined ? `de ${countryLabel(adm0)}` : ofTheNation(nation);
+};
+
 /** Le verbe s'accorde à un sujet pluriel : les États-Unis, les irréguliers. */
 const agrees = (nation: string, one: string, many: string): string =>
   nation === 'usa' || nation === 'irregular' ? many : one;
@@ -292,6 +298,8 @@ const agrees = (nation: string, one: string, many: string): string =>
 /** `près de Kiev`, `près d’Oslo` ; sans région connue, le front. */
 const near = (place: string): string => (place === '' ? 'sur le front' : `près ${ofName(place)}`);
 
+/** « 03:00 » ; hors de `fr`, que ses propres entrées ne peuvent pas relire sans cycle de types. */
+const HOUR_MINUTE = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
 const EDITION_DAY = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 const EDITION_WHEN = new Intl.DateTimeFormat('fr-FR', {
   weekday: 'short',
@@ -939,10 +947,22 @@ export const fr = {
     /** **Le QG d'abord** (décision 1b du 13/09) : rien ne se bâtit avant lui, et la phrase dit
      *  l'ordre plutôt qu'un palier. */
     HQ_FIRST: () => 'posez d’abord votre quartier général — rien ne se bâtit avant lui',
+    /** **La relève** (ADR 0048) : douze heures au plus séparent la chute de l'heure dite, l'heure
+     *  seule suffit. */
+    HQ_RAISE_TOO_EARLY: (d) =>
+      `votre quartier général se relève à ${HOUR_MINUTE.format(new Date(Number(d.at)))}, douze heures après sa chute`,
+    HQ_RAISE_HOME_HELD: (d) =>
+      `tout le sol ${ofTheCountry(str(d.country))} est tenu par d’autres — reprenez-en une région pour y relever votre quartier général`,
+    HQ_RAISE_OFF_HOME: (d) =>
+      `hors de votre sol — votre quartier général se relève sur une région libre ${ofTheCountry(str(d.country))}`,
+    HQ_RAISE_REGION_HELD: (d) =>
+      `cette région est tenue par un autre — relevez votre quartier général sur une région libre ${ofTheCountry(str(d.country))}`,
+    HQ_FALLEN: () =>
+      'votre quartier général est tombé : aucune carte ne démarre avant sa relève — celle qui court finit',
     UNKNOWN_BUILDING: () => 'bâtiment inconnu',
     NOT_YOURS: () => 'ce bâtiment n’est pas à vous',
-    /** **Le QG ne se rase pas** (question 39, 15/09) : sa destruction serait une révision de
-     *  « jamais éliminé », et elle n'est pas tranchée. */
+    /** **Le QG ne se rase pas** (question 39, 15/09) : sans élimination en Mondiale, le raser pour
+     *  le relever ailleurs serait un déplacement gratuit (ADR 0048 §7, `demolitionRefusalOf`). */
     HQ_NEVER_DEMOLISHED: () => 'le quartier général ne se rase pas',
     DEMOLITION_UNDER_CAPTURE: () => 'une capture court sur ce bâtiment : il ne se rase pas',
     DISMANTLE_UNDER_CAPTURE: () =>
@@ -2811,6 +2831,10 @@ export const fr = {
       foundNothing: 'bredouille',
       surrender: 'capitulation',
       elimination: 'QG tombé',
+      /** Distinct de l'élimination : le QG est perdu, la guerre continue. */
+      hqFallen: 'QG perdu',
+      hqRaised: 'QG relevé',
+      hqRaiseOpen: 'relève ouverte',
       command: 'commandement',
       edition: 'édition',
       productionCut: 'production coupée',
@@ -2965,6 +2989,20 @@ export const fr = {
         irregulars
           ? `${nation.toUpperCase()} HORS DE COMBAT — son quartier général est tombé aux mains de ${by}, avec ses réserves au-dessus du seuil scellé. Le reste passe aux irréguliers : chacun peut le prendre ou le piller.`
           : `${nation.toUpperCase()} HORS DE COMBAT — son quartier général est tombé aux mains de ${by}. Ses bâtiments passent au vainqueur, ses troupes sont dissoutes.`,
+      /** **Un QG tombé en Mondiale** (ADR 0048) : son joueur reste en guerre. Au tombé, l'heure de
+       *  la relève ; au preneur, ce qu'il a pris ; aux autres, le fait seul. */
+      hqFallen: (nation: string, by: string | null, raiseAt: number | null) =>
+        raiseAt !== null
+          ? `VOTRE QUARTIER GÉNÉRAL EST TOMBÉ${by === null ? '' : ` aux mains de ${by}`}, avec vos réserves au-dessus du seuil scellé. Vos troupes et vos avant-postes tiennent : vous le relevez sur votre sol à partir de ${HOUR_MINUTE.format(new Date(raiseAt))}.`
+          : by !== null
+            ? `${nation.toUpperCase()} PERD SON QUARTIER GÉNÉRAL — pris par ${by}, avec ses réserves au-dessus du seuil scellé. Ses troupes tiennent : il le relèvera.`
+            : `${nation.toUpperCase()} PERD SON QUARTIER GÉNÉRAL — ses troupes tiennent : il le relèvera.`,
+      hqRaised:
+        'VOTRE QUARTIER GÉNÉRAL EST RELEVÉ — au niveau 1. Vos chantiers, vos lots et votre recherche reprennent.',
+      hqRaiseOpen: (homeHeld: boolean) =>
+        homeHeld
+          ? 'La relève de votre quartier général est ouverte, mais tout votre sol est tenu par d’autres : reprenez-en une région.'
+          : 'La relève de votre quartier général est ouverte : posez-le sur une région libre de votre sol, sans frais.',
       /** Le rendez-vous de la table, à l'heure dite. Le rang, jamais un score : la page de
        *  presse est la lecture, cette ligne n'est que la convocation. */
       editionPublished: (time: string, rank: number) =>
@@ -3189,8 +3227,10 @@ export const fr = {
         `Notre infanterie tient ${site} : capture vers ${until}.`,
       captureThreat: (site: string, until: string) =>
         `${upperFirst(site)} est en cours de capture : perdu vers ${until} si personne ne l’en chasse.`,
-      hqThreat: (site: string, until: string) =>
-        `${upperFirst(site)} est en cours de capture : QG perdu vers ${until}, et sa chute nous élimine. Chassez l’infanterie qui le tient.`,
+      /** Sa chute élimine en Blitz (B10) ; en Mondiale elle laisse douze heures sans QG avant sa
+       *  relève (ADR 0048). */
+      hqThreat: (site: string, until: string, blitz = false) =>
+        `${upperFirst(site)} est en cours de capture : QG perdu vers ${until}, ${blitz ? 'et sa chute nous élimine' : 'puis douze heures sans QG avant sa relève'}. Chassez l’infanterie qui le tient.`,
       captured: (site: string) => `${upperFirst(site)} est à nous : capture achevée.`,
       siteLost: (site: string) => `${upperFirst(site)} a été capturé — il n’est plus à nous.`,
       captureAbandoned: (site: string) =>
@@ -3692,6 +3732,10 @@ export const fr = {
     foundation: (count: number) =>
       `${count} pose${plural(count, '', 's')} de fondation offerte${plural(count, '', 's')}`,
     idleSite: 'chantier libre — rien en file',
+    /** **La relève du QG tombé** (ADR 0048 §3) : son heure et ce qu'il en reste, puis le geste. */
+    hqRaiseAt: (hour: string, left: string) => `Relève du QG à ${hour} — dans ${left}`,
+    hqRaiseOpen: 'Relevez votre QG : sa tuile, sur une région libre de votre sol, sans frais',
+    hqRaiseHomeHeld: 'Relève du QG : tout votre sol est tenu — reprenez-en une région',
     siteUnderCapture: (site: string, hour: string) =>
       `${site} : capture en cours, perdue vers ${hour}`,
     siteConcluding: (site: string) => `${site} : capture en cours de conclusion`,
@@ -3721,6 +3765,7 @@ export const fr = {
       foundation: (count: number) =>
         `pose${plural(count, '', 's')} offerte${plural(count, '', 's')}`,
       idleSite: () => 'chantier libre',
+      hqRaise: () => 'relève du QG',
       idleProjection: (count: number) => `bâtiment${plural(count, '', 's')} sans recrutement`,
       unlinkedSites: (count: number) => `site${plural(count, '', 's')} hors réseau`,
       unharvested: () => 'tas sans tournée',
@@ -4372,6 +4417,8 @@ export const fr = {
     enqueueTitle: (role: string, tier: string, site: string) => `enfiler ${role} ${tier} — ${site}`,
     enqueue: '+ 1 troupe',
     inChain: 'en chaîne',
+    /** Son site désactivé ou son QG tombé (ADR 0046 §8, 0048 §2) : le lot garde son reste. */
+    frozen: 'figé — reprend avec son site et son QG',
     pending: 'en attente',
     cancelStarted: 'une troupe commencée ne s’annule plus',
     cancelRefund: 'annuler et rembourser',
@@ -4385,7 +4432,8 @@ export const fr = {
       `mettre ${lowerFirst(name)} en file pour le niveau ${level}`,
     underway: (time: string) => `en chantier · ${time}`,
     /** Son QG désactivé (ADR 0046 §8) : le chantier attend son retour. */
-    frozen: (time: string) => `figé, QG désactivé · reste ${time}`,
+    frozen: (time: string, fallen = false) =>
+      `figé, QG ${fallen ? 'tombé' : 'désactivé'} · reste ${time}`,
     queued: (rank: number) => `en file · ${rank}ᵉ`,
     lacking: (amount: number, resource: string) => `il manque ${num(amount)} ${resource}`,
   },
@@ -4572,6 +4620,8 @@ export const fr = {
     /** Son Centre désactivé (ADR 0046 §8) : la carte reprend à son retour. */
     waitingBack: (percent: number, back: string) =>
       `${percent} % · Centre désactivé, reprend vers ${back}`,
+    /** QG tombé (ADR 0048 §2) : la carte suivante attend qu'il soit relevé. */
+    waitingRaise: (percent: number) => `${percent} % · attend la relève du QG`,
     left: (time: string) => `reste ${time}`,
     missing: (cards: string) => `il manque ${cards}`,
     inProgress: ' (en cours)',
@@ -4750,6 +4800,13 @@ export const fr = {
     hqLine: (level: number, maximum: number) =>
       `${fr.common.levelSpeed(level)} sur les chantiers · niveau maximal ${maximum}`,
     hqMissing: 'Aucun quartier général debout — rien d’autre ne peut se bâtir.',
+    /** **Son QG tombé** (ADR 0048 §3) : l'heure de la relève, puis la pose offerte, ou le sol tenu. */
+    hqRaiseAt: (hour: string, left: string) =>
+      `Quartier général tombé — relève à ${hour}, dans ${left}. Rien d’autre ne se bâtit d’ici là.`,
+    hqRaiseOpen:
+      'Quartier général tombé — relevez-le sur une région libre de votre sol, sans frais : sa tuile, au plateau.',
+    hqRaiseHomeHeld:
+      'Quartier général tombé — tout votre sol est tenu : reprenez-en une région pour le relever.',
     listeningUnfigured: 'rayon de révélation non chiffré',
     listeningTemporary:
       'La station d’écoute est ici en attendant l’espionnage : un jalon inerte serait pire.',
@@ -5415,10 +5472,12 @@ export const fr = {
     installation: 'installation relevée',
     /** **Capturer** (14/10) : la durée à la force de la pile, lue sur la fonction que le serveur date. */
     capture: 'capturer',
-    captureConsequence: (duration: string, hq = false) =>
-      hq
+    captureConsequence: (duration: string, hq: 'mondiale' | 'blitz' | null = null) =>
+      hq === 'blitz'
         ? `L’infanterie tient le QG ${duration} à sa force d’aujourd’hui : s’il tombe, son joueur est éliminé.`
-        : `L’infanterie tient le site ${duration} à sa force d’aujourd’hui, puis il change de main.`,
+        : hq === 'mondiale'
+          ? `L’infanterie tient le QG ${duration} à sa force d’aujourd’hui : s’il tombe, son joueur reste douze heures sans QG avant sa relève.`
+          : `L’infanterie tient le site ${duration} à sa force d’aujourd’hui, puis il change de main.`,
     collect: 'ramasser',
     collectConsequence:
       'Marche vers le dernier relevé de la caisse et ramène ce que la pile peut porter.',
@@ -5882,6 +5941,11 @@ export function aimRefusalText(
       return key === 'hq' ? fr.placing.hqUnique : errors.ALREADY_BUILT({ building: key });
     case 'BUILDING_DISABLED':
       return errors.BUILDING_DISABLED({ building: 'hq' });
+    case 'HQ_RAISE_TOO_EARLY':
+    case 'HQ_RAISE_HOME_HELD':
+    case 'HQ_RAISE_OFF_HOME':
+    case 'HQ_RAISE_REGION_HELD':
+      return errors[refusal.code](refusal.details);
     case 'HQ_FIRST':
     case 'DEPOSIT_TAKEN':
     case 'NOT_ON_LAND':
@@ -5911,6 +5975,13 @@ export function aimRefusalShort(refusal: NonNullable<AimVerdict['refusal']>): st
       return 'QG désactivé';
     case 'ALREADY_BUILT':
       return 'déjà bâti';
+    case 'HQ_RAISE_TOO_EARLY':
+      return 'relève pas encore ouverte';
+    case 'HQ_RAISE_OFF_HOME':
+      return 'hors de votre sol';
+    case 'HQ_RAISE_HOME_HELD':
+    case 'HQ_RAISE_REGION_HELD':
+      return 'sol tenu';
     default:
       return 'refusé ici';
   }

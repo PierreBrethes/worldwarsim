@@ -36,7 +36,8 @@ import { buildingLabelId } from './building-label-id';
 import { DEPOSIT_POINTS, depositAt, type DepositPoint } from './world';
 import type { Asset } from './nation-assets';
 import { ADM0_BY_NATION, isNation } from './nations';
-import { hqDisabledAt, servedBuildings } from './integrity';
+import { hqDisabledAt, servedBuildings, withoutHqAt } from './integrity';
+import { HQ_RAISE_DELAY_MS, hqRaiseRefusalOf, type HqRaiseRefusal } from './hq-raise';
 
 /**
  * **The whole construction queue as one list**, head first — the running site and everything
@@ -96,6 +97,7 @@ export type Aim = {
 export type AimVerdict = {
   readonly refusal:
     | { readonly code: 'NO_GROUND' | 'COAST_PENDING' }
+    | HqRaiseRefusal
     | { readonly code: Exclude<PlacementRefusal, 'TOO_CLOSE'> }
     | { readonly code: 'TOO_CLOSE'; readonly near: BuildingKey; readonly km: number }
     | null;
@@ -203,6 +205,12 @@ function verdictAmong(
     settlesDebt(due, { key, deposit: deposit?.deposit ?? null }),
   );
   if (aim.region === null) return { refusal: { code: 'NO_GROUND' }, free };
+  /** **La relève** (ADR 0048 §3-4) : sans QG, un QG se pose gratis, à son heure, sur son sol libre
+   *  — la fonction même du serveur (`hqRaiseRefusalOf`), sur la couleur que la vue sert. */
+  if (key === 'hq' && withoutHqOf(view)) {
+    const raise = raiseRefusalOfView(view, aim.region);
+    if (raise !== null) return { refusal: raise, free: true };
+  }
   if (aim.coastal === null && (key === 'port' || !aim.onLand))
     return { refusal: { code: 'COAST_PENDING' }, free };
   const around = aroundOf(view);
@@ -223,7 +231,8 @@ function verdictAmong(
     view.buildCatalog[key].lockedBy,
     hqDisabledOf(view, view.loadedAt),
   );
-  if (refusal === null) return { refusal: null, free };
+  const raising = key === 'hq' && withoutHqOf(view);
+  if (refusal === null) return { refusal: null, free: free || raising };
   if (refusal === 'TOO_CLOSE' && spot.nearest !== null) {
     return {
       refusal: { code: 'TOO_CLOSE', near: spot.nearest.key, km: BUILDING_SPACING_KM },
@@ -526,6 +535,51 @@ export function raiseRefusalOf(facts: RaiseFacts): RaiseRefusal | null {
 export const hqDisabledOf = (view: PlayerView, now: number): boolean =>
   hqDisabledAt(servedBuildings(view.me.buildings), now);
 
+/** **La relève lue sur sa vue** : son sol est la région servie sous son site national, libre
+ *  quand elle porte sa couleur. */
+function raiseRefusalOfView(
+  view: PlayerView,
+  region: { readonly id: string; readonly country: string } | null,
+  now = view.loadedAt,
+): HqRaiseRefusal | null {
+  const homeCountry = isNation(view.me.nation) ? ADM0_BY_NATION[view.me.nation] : '';
+  /** Son sol est la région servie sous le site national (`{ outpostId: null }`) ; `null` est un
+   *  sol qu'aucun de ses sites ne tient. */
+  const homeRegions = view.me.regions.filter((one) => one.site?.outpostId === null);
+  const linked = (id: string) => view.me.regions.find((one) => one.id === id)?.linked === true;
+  return hqRaiseRefusalOf({
+    now,
+    hqFellAt: view.me.hqFellAt!,
+    homeCountry,
+    /** Sans visée, une région libre de son sol : il ne reste que ce qui tient sans lieu. */
+    region:
+      region === null
+        ? { country: homeCountry, linked: true }
+        : { country: region.country, linked: linked(region.id) },
+    homeRegions: homeRegions.map((one) => ({ country: homeCountry, linked: one.linked })),
+  });
+}
+
+/**
+ * **Où en est la relève, avant toute visée** (ADR 0048 §3-4) : `null` s'il a son QG ; sinon
+ * l'heure d'ouverture, et ce qui la retient sans lieu (trop tôt, sol tenu), à l'horloge de l'écran.
+ * La fiche nation, la ligne « à faire » et la tuile du QG le disent.
+ */
+export function raiseStandingOf(
+  view: PlayerView,
+  now: number,
+): { readonly opensAt: number; readonly refusal: HqRaiseRefusal | null } | null {
+  if (!withoutHqOf(view)) return null;
+  return {
+    opensAt: view.me.hqFellAt! + HQ_RAISE_DELAY_MS,
+    refusal: raiseRefusalOfView(view, null, now),
+  };
+}
+
+/** **Il est sans QG** (ADR 0048 §2), lu sur sa vue par la fonction même du serveur (`withoutHqAt`). */
+export const withoutHqOf = (view: PlayerView): boolean =>
+  withoutHqAt(view.me.hqFellAt, view.me.buildings);
+
 export function upgradeHold(building: Building, view: PlayerView, now: number): UpgradeHold | null {
   const refusal = raiseRefusalOf({
     reached: building.unreached !== true,
@@ -696,8 +750,10 @@ export const pledgedOutposts = (view: PlayerView): ReadonlySet<string> =>
  * la rose, la fiche et la mutation — une seconde table aurait offert une branche que le serveur
  * refuse (ADR 0015).
  *
- * Le quartier général est le seul bâtiment qu'on ne rase pas : sa destruction serait une
- * révision de « jamais éliminé » (question 39), et elle n'est pas tranchée. **Une capture en
+ * Le quartier général est le seul bâtiment qu'on ne rase pas (question 39). Son motif d'origine,
+ * « jamais éliminé », est tombé avec l'ADR 0048 ; la règle tient parce que raser son QG pour le
+ * relever ailleurs, gratis, serait un déplacement du QG à coût nul (ADR 0048 §7, à trancher par
+ * Pierre). **Une capture en
  * cours retient** (ADR 0039 §5, décision (b) du 04/11) : sans elle, raser annulerait la prise,
  * et l'Évacuation en ferait un repli sans perte. Toutes les nations.
  *

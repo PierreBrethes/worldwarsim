@@ -252,6 +252,26 @@ it(
         ),
       })),
     );
+    /** Chaque chute de QG et chaque relève (ADR 0048 §5, #740), en heures de saison : la dépêche
+     *  de chute que reçoit le tombé porte l'heure de sa relève (`raiseAt`), celle des autres non. */
+    const falls = await t.run(async (ctx) => {
+      const rows = [];
+      for (const player of facts.players) {
+        if (player.irregular === true) continue;
+        const notices = await ctx.db
+          .query('notices')
+          .withIndex('byPlayer', (q) => q.eq('playerId', player.id as Id<'players'>))
+          .collect();
+        const hours = (kind: string) =>
+          notices
+            .filter(
+              (notice) => notice.kind === kind && (kind !== 'hqFallen' || 'raiseAt' in notice),
+            )
+            .map((notice) => (notice.at - launchedAt) / HOUR);
+        rows.push({ nation: player.nation, fell: hours('hqFallen'), raised: hours('hqRaised') });
+      }
+      return rows;
+    });
     const summary = {
       seed: options.seed,
       nations: options.nations,
@@ -278,6 +298,7 @@ it(
         standing: row.series.at(-1) ?? 0,
       })),
       isolation: report.isolation,
+      falls,
       points,
       lastEdition: facts.players
         .filter((player) => player.irregular !== true)

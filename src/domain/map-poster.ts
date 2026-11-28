@@ -2,7 +2,7 @@ import { pileSupplies } from './supplies';
 import { cardName, fr, stackLabel } from '@/i18n/fr';
 import { researchProgressOf, searcherOf } from './research';
 import { incomePerMinute } from './blitz';
-import { siteRiseAt, type WorkSite } from './construction';
+import { siteRiseAt, withoutHqOf, type WorkSite } from './construction';
 import type { BuildingKey } from './ids';
 import { capturingAt } from './capture';
 import { captureSaid } from './capture-said';
@@ -135,7 +135,8 @@ function pieceOf(label: MapLabel, view: PlayerView, now: number): Poster | null 
       stats: pileStatsOf(view, held),
     };
   }
-  if (label.works !== null && label.works.phase !== 'raising') return worksPoster(label.works, now);
+  if (label.works !== null && label.works.phase !== 'raising')
+    return worksPoster(label.works, now, withoutHqOf(view));
   if (label.building !== null) return buildingPoster(label, label.building, view, now);
   if (label.installation?.neutral === true) {
     const { key } = label.installation;
@@ -382,7 +383,7 @@ function buildingPoster(
 
   const works = label.works;
   if (works?.finishesAt != null) {
-    lines.push(worksLeft(works, now));
+    lines.push(worksLeft(works, now, withoutHqOf(view)));
     bar = siteRiseAt(works, now);
   }
 
@@ -400,7 +401,7 @@ function buildingPoster(
 }
 
 /** A site where nothing stands yet: its plan in the queue, or its first level rising. */
-function worksPoster(works: WorkSite, now: number): Poster {
+function worksPoster(works: WorkSite, now: number, fallen: boolean): Poster {
   const title = fr.posters.building(fr.buildings[works.key], works.level);
   if (works.finishesAt === null)
     return {
@@ -413,16 +414,17 @@ function worksPoster(works: WorkSite, now: number): Poster {
     ...plain,
     eyebrow: fr.posters.worksSite(works.regionName),
     title,
-    lines: [worksLeft(works, now)],
+    lines: [worksLeft(works, now, fallen)],
     bar: siteRiseAt(works, now),
   };
 }
 
-/** Ce qui reste au chantier : figé sous son QG désactivé, un reste dit et fixe (ADR 0046 §8). */
-const worksLeft = (works: WorkSite, now: number): PosterLine =>
+/** Ce qui reste au chantier : figé sous son QG désactivé (ADR 0046 §8) ou tombé (ADR 0048 §2),
+ *  un reste dit et fixe. */
+const worksLeft = (works: WorkSite, now: number, fallen: boolean): PosterLine =>
   works.frozenMinutesLeft === undefined
     ? left(works.finishesAt!, now)
-    : { kind: 'text', text: fr.works.frozen(asDuration(works.frozenMinutesLeft)) };
+    : { kind: 'text', text: fr.works.frozen(asDuration(works.frozenMinutesLeft), fallen) };
 
 const left = (dueAt: number, now: number): PosterLine => ({
   kind: 'row',

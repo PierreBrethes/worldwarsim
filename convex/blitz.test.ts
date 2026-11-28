@@ -380,6 +380,7 @@ describe('le recrutement de la Blitz', () => {
     const batch = await t.run((ctx) => ctx.db.get(recruitmentId));
     expect(batch!.finishesAt).toBe(MIDDAY + BLITZ.recruitMinutes * MINUTE);
 
+    vi.setSystemTime(batch!.finishesAt!);
     await t.mutation(internal.troops.deliver, { recruitmentId });
     expect((await troopsOf(t, me._id)).map((troop) => troop.stationedAt)).toContain(hq._id);
   });
@@ -409,6 +410,7 @@ describe('le recrutement de la Blitz', () => {
       tier: 1,
     });
     await t.run((ctx) => ctx.db.patch(guard!._id, { stationedAt: hq._id }));
+    vi.setSystemTime(MIDDAY + BLITZ.recruitMinutes * MINUTE);
     await t.mutation(internal.troops.deliver, { recruitmentId });
     const [lon, lat] = pointOfBuilding(hq)!;
     expect(
@@ -596,6 +598,11 @@ describe('la chute d’un QG (B10)', () => {
     expect((await playerOf(t, guest)).eliminatedAt).toBe(capture.completesAt);
     expect((await t.query(api.view.playerView, guest)).me.eliminatedAt).toBe(capture.completesAt);
     expect((await playerOf(t, seat)).eliminatedAt).toBeUndefined();
+    // La relève est propre à la Mondiale (ADR 0048) : ni date de chute, ni dépêche de chute.
+    expect((await playerOf(t, guest)).hqFellAt).toBeUndefined();
+    expect(
+      (await t.run((ctx) => ctx.db.query('notices').collect())).map((notice) => notice.kind),
+    ).not.toContain('hqFallen');
     const season = (await t.run((ctx) => ctx.db.get(seat.seasonId)))!;
     expect(season).toMatchObject({
       status: 'concluded',

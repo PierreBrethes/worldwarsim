@@ -19,6 +19,7 @@ import {
   loadTotal,
   loadsHere,
   loopBaseOf,
+  nearestLoadingOf,
   missingOf,
   roomAboard,
   takeFromHeap,
@@ -190,6 +191,50 @@ async function loopBaseFor(ctx: QueryCtx, troop: Doc<'troops'>): Promise<Doc<'bu
   });
   const base = loopBaseOf(troop.role, read(here), mine.map(read));
   return base === null ? null : (mine.find((building) => building._id === base.id) ?? null);
+}
+
+/**
+ * **Les tournées basées au QG tombé repartent de l'entrepôt** (ADR 0048 §2, #744) : du point de
+ * chargement le plus proche du QG perdu (`nearestLoadingOf`). Celle qui roule vers un arrêt garde
+ * son pas et reviendra à la nouvelle base ; celle qui rentrait au QG tombé y finit coupée à
+ * l'arrivée (`atBase`), et le camion rentre seul à l'entrepôt avec sa charge. Celle qui attendait
+ * au QG gagne sa nouvelle base. Sans point de chargement, la tournée s'arrête où elle est.
+ */
+export async function rebaseTours(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  fallen: Doc<'buildings'>,
+  buildings: ReadonlyArray<Doc<'buildings'>>,
+  now: number,
+): Promise<void> {
+  const based = (
+    await ctx.db
+      .query('troops')
+      .withIndex('byPlayer', (q) => q.eq('playerId', playerId))
+      .collect()
+  ).filter((troop) => troop.tour?.base === fallen._id);
+  if (based.length === 0) return;
+  const mine = buildings.map((building) => ({
+    id: building._id,
+    key: canonicalBuildingKey(building.key),
+    point: pointOfBuilding(building),
+  }));
+  const marching = new Set((await movementsOf(ctx, playerId)).flatMap((one) => one.troopIds));
+  for (const troop of based) {
+    const base = nearestLoadingOf(troop.role, pointOfBuilding(fallen), mine);
+    if (base === null) {
+      await stopTour(ctx, troop, now, 'cut');
+      continue;
+    }
+    const { waiting: _waiting, retryJobId, ...rolling } = troop.tour!;
+    if (retryJobId !== undefined) await cancelJob(ctx, retryJobId);
+    const rebased = { ...troop, tour: { ...rolling, base: base.id } };
+    await ctx.db.patch(troop._id, { tour: rebased.tour });
+    if (marching.has(troop._id)) continue;
+    if (!(await leg(ctx, rebased, { kind: 'base' }))) await stopTour(ctx, rebased, now, 'road');
+  }
+  /** Des camions partent pour l'entrepôt : la réévaluation de la chute les précédait. */
+  await reassessDetection(ctx, fallen.seasonId, now, playerId);
 }
 
 /**

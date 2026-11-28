@@ -48,6 +48,9 @@ déjà en vigueur dans le code :
   `04-rose-batiment.md`).
 - Un observateur (`me.defeated`) voit ses surfaces **sans leurs boutons** — retirés, pas
   grisés (décision 47a).
+- Un joueur **sans QG** (`me.hqFellAt`, ADR 0048) n'est pas un observateur : il garde ses
+  boutons. Ce que son QG retient (chantiers, lots, recherche) se dit figé, et la pose du QG
+  dit l'heure et le sol de la relève (`hqRaiseRefusalOf`, `withoutHqAt`).
 
 ## Le brouillard est structurel
 

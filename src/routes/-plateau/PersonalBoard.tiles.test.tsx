@@ -96,11 +96,11 @@ const view = {
   },
 } as unknown as PlayerView;
 
-const mount = (open = false) =>
+const mount = (open = false, shown: PlayerView = view) =>
   render(
     <ConvexProvider client={client}>
       <PersonalBoard
-        view={view}
+        view={shown}
         seat={SEAT}
         open={open}
         onOpen={() => {}}
@@ -296,5 +296,36 @@ describe("the pose's flight on the phone (#592)", () => {
       rectOf(0, 820, 390, 24);
     placed('hq', [3, 50], 'full');
     expect(arrival().y).toBeCloseTo(832);
+  });
+});
+
+/** **La tuile du QG tombé** (ADR 0048 §3, #739) : elle dit l'heure de la relève, puis se pose
+ *  offerte, comme au lancement. */
+describe('the headquarters tile of a fallen headquarters', () => {
+  const HOUR = 3_600_000;
+  const fallen = (since: number) =>
+    ({
+      ...view,
+      me: {
+        ...view.me,
+        hqLevel: 0,
+        hqFellAt: Date.now() - since,
+        buildings: [],
+        regions: [{ id: 'FR-NOR', name: 'Nord', linked: true, site: { outpostId: null } }],
+      },
+    }) as unknown as PlayerView;
+
+  it('says the hour of the raise before it opens', () => {
+    const shown = fallen(3 * HOUR);
+    mount(false, shown);
+    const said = tile('Quartier général').getAttribute('aria-label')!;
+    expect(said).toContain(fr.errors.HQ_RAISE_TOO_EARLY({ at: shown.me.hqFellAt! + 12 * HOUR }));
+    expect(tile('Quartier général').className).toContain('border-dashed');
+  });
+
+  it('is free once it opens', () => {
+    mount(false, fallen(13 * HOUR));
+    expect(within(tile('Quartier général')).getByText(fr.construction.free)).toBeTruthy();
+    expect(within(tile('Quartier général')).queryByText('23/60')).toBeNull();
   });
 });
