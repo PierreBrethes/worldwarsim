@@ -57,7 +57,12 @@ describe('the demo scene that concludes a Mondiale', () => {
       hours: 3,
     });
     const page = Object.fromEntries(edition.nations.map((one) => [one.nation, one]));
-    expect(page.germany!.exit).toMatchObject({ kind: 'eliminated' });
+    /** En Mondiale le QG tombé n'élimine plus (ADR 0048) : l'Allemagne tombe au sixième jour,
+     *  relève, et finit la saison en guerre ; l'édition dit sa chute, pas une sortie. */
+    expect(page.germany!.exit).toBeNull();
+    expect(page.germany!.losses.hqs).toEqual([
+      { at: expect.any(Number), by: 'france', regionId: expect.stringMatching(/^DEU-/) },
+    ]);
     expect(page.france!.series.length).toBeGreaterThan(5);
     expect(page.france!.figures.destroyed + page.ussr!.figures.destroyed).toBeGreaterThan(0);
     expect(edition.points.filter((point) => point.hands.at(-1)?.nation === 'france')).toHaveLength(

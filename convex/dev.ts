@@ -3184,7 +3184,7 @@ const HOUR_MS = 3_600_000;
 
 /**
  * **Une Mondiale conclue, pour la démo de l'édition finale** (#455) : une saison de dix jours
- * réécrite comme si elle avait été jouée — une place tombée au sixième jour, les Sept passés de
+ * réécrite comme si elle avait été jouée — une place dont le QG tombe au sixième jour et se relève, les Sept passés de
  * main en main, des passes, une édition par jour — puis conclue par la porte du jeu
  * (`concludeSeason`) avec le verdict demandé. La France l'emporte quand il y a un vainqueur.
  *
@@ -3217,19 +3217,46 @@ export const concludeScene = internalMutation({
     await ctx.db.patch(seasonId, { launchedAt, durationHours: SCENE_HOURS });
     const at = (hours: number) => launchedAt + hours * HOUR_MS;
 
-    /** **Une chute d'avant l'ADR 0048** : en Mondiale le QG tombé n'élimine plus, mais l'édition
-     *  finale sait encore montrer une sortie, et les saisons d'avant en portent. La scène la garde. */
+    /** **Une chute au sixième jour, puis sa relève** (ADR 0048) : en Mondiale le QG tombé
+     *  n'élimine plus. Le tombé apprend sa chute et l'heure de sa relève, le preneur sa prise, et
+     *  douze heures plus tard le QG se relève à côté de sa capitale ; il finit la saison en guerre. */
     const fellAt = at(116);
-    await ctx.db.patch(fallen._id, { defeated: true, eliminatedAt: fellAt });
-    for (const seat of seats)
+    if (isNation(fallen.nation)) {
+      const regionId = capitalRegionOf(fallen.nation);
+      const point = pointOfRegion(regionId);
+      const site = { kind: 'building' as const, building: 'hq' as const, regionId };
+      const nation = fallen.nation;
+      const by = winner.nation ?? winner.nickname;
+      for (const [seat, side] of [
+        [fallen, 'defender'],
+        [winner, 'capturer'],
+      ] as const) {
+        await ctx.db.insert('notices', {
+          playerId: seat._id,
+          at: fellAt,
+          kind: 'captureSucceeded',
+          side,
+          site,
+          point,
+        });
+        await ctx.db.insert('notices', {
+          playerId: seat._id,
+          at: fellAt,
+          kind: 'hqFallen',
+          nation,
+          by,
+          point,
+          ...(seat === fallen ? { raiseAt: fellAt + HQ_RAISE_DELAY_MS } : {}),
+        });
+      }
       await ctx.db.insert('notices', {
-        playerId: seat._id,
-        at: fellAt,
-        kind: 'playerEliminated',
-        nation: fallen.nation ?? fallen.nickname,
-        ...(seat._id === fallen._id ? { by: winner.nation ?? winner.nickname } : {}),
-        irregulars: true,
+        playerId: fallen._id,
+        at: fellAt + HQ_RAISE_DELAY_MS,
+        kind: 'hqRaised',
+        nation,
+        point: { lon: point.lon + 1, lat: point.lat },
       });
+    }
 
     /** Les Sept : un premier teneur, un retour au neutre sur le troisième, la main finale ; le
      *  vainqueur aux points en tient quatre à la fin. */
