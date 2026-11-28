@@ -6,6 +6,7 @@ import {
   foundationHold,
   hqDisabledOf,
   nearestDeposit,
+  raiseStandingOf,
   withoutHqOf,
   outpostRaiseHold,
   pledgedOutposts,
@@ -398,12 +399,14 @@ const holdsHq = (view: PlayerView): boolean => view.me.hqLevel > 0 && !withoutHq
  * **Poser son QG** : le premier à sa capitale ; tombé (ADR 0048 §3-4), il le relève dès
  * l'ouverture, à sa capitale si elle est libre, sinon sur la région libre de son sol la plus proche
  * d'elle — le refus de la relève est celui du joueur (`aimVerdict`, `hqRaiseRefusalOf`). Avant
- * l'ouverture, ou sur un sol tout tenu, aucun point ne passe : rien ne part, aucun refus ne revient.
+ * l'ouverture, ou sur un sol tout tenu, rien ne part : aucun refus ne revient à chaque passage.
  */
-const placeHq = ({ view, world }: BotContext): Desire[] => {
+const placeHq = ({ view, world, now }: BotContext): Desire[] => {
   const { me } = view;
   if (holdsHq(view) || me.capitalPoint === null) return [];
   const raising = withoutHqOf(view);
+  // Avant l'ouverture, chaque point de son sol dirait le même refus : on ne les essaie pas.
+  if (raising && raiseStandingOf(view, now)?.refusal?.code === 'HQ_RAISE_TOO_EARLY') return [];
   const capital = me.capitalPoint;
   const soil = raising
     ? me.regions

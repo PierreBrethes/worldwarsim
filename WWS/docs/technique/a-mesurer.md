@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 5193538 -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 5daae04 -->
 
 # Les constantes à mesurer
 
@@ -113,25 +113,25 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `CRATER_STEPS` | `[10, 40, 100, 250] as const` | `src/domain/battle-traces.ts:17` | ordre de grandeur, sans mesure des pertes d'un combat type |
 | `MAX_CRATERS` | `CRATER_STEPS.length + 1` | `src/domain/battle-traces.ts:18` | ordre de grandeur, sans mesure des pertes d'un combat type |
 | `BLITZ_CROSSING_MINUTES` | `14.4` | `src/domain/blitz.ts:152` | the decision says 15 to 20 minutes, sped up by a quarter; nothing has played one yet |
-| `BOT_ORDERS_PER_TURN` | `2` | `src/domain/bot.ts:306` | combien d'ordres un passage garde ; peu, pour qu'un bot reste facile (ADR 0042 §5). |
-| `BOT_POINT_COLUMN` | `9` | `src/domain/bot.ts:312` | les infanteries d'une colonne qui prend un point neutre. Au banc de `convex` (ADR 0043), |
-| `BOT_ARMY_TARGET` | `BOT_POINT_COLUMN + 3` | `src/domain/bot.ts:317` | l'armée libre (sans la garnison des avant-postes), debout et en file, à partir de |
-| `BOT_FOOD_HORIZON_HOURS` | `12` | `src/domain/bot.ts:323` | le bot nourrit son armée (#652) quand ses vivres tomberont à zéro dans moins de ces |
-| `BOT_HARVEST_MIN` | `40` | `src/domain/bot.ts:325` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
-| `BOT_FOOD_LOW` | `60` | `src/domain/bot.ts:326` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
-| `BOT_RAISE_RESERVE` | `0.5` | `src/domain/bot.ts:331` | la part de son plafond d'acier que le bot garde après une élévation. Il n'élève |
-| `BOT_POINT_CANDIDATES` | `3` | `src/domain/bot.ts:333` | les points neutres essayés par escouade, du plus proche ; chaque essai coûte une route. |
-| `BOT_HQ_ALERT_KM` | `400` | `src/domain/bot.ts:336` | à moins de ce rayon du QG, un camp relevé est une menace (ADR 0042 §2, urgence). |
-| `BOT_SQUAD_SIZE` | `2` | `src/domain/bot.ts:338` | l'escouade qui avance ; le reste de la garnison tient le QG. |
-| `BOT_ADVANCE_CANDIDATES` | `5` | `src/domain/bot.ts:340` | les régions étrangères essayées par passage, de la plus proche ; chaque essai coûte une route. |
-| `BOT_CONVOY_LOAD` | `100` | `src/domain/bot.ts:342` | ce qu'un camion charge d'un coup, sous sa capacité et le stock. |
-| `BOT_PORT_KM` | `300` | `src/domain/bot.ts:345` | le port se cherche dans les régions nationales à ce rayon du QG, et sur leur côte à ce rayon de leur pôle. |
-| `BOT_LANDING_KM` | `200` | `src/domain/bot.ts:349` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
-| `BOT_LANDING_STEP_KM` | `12.5` | `src/domain/bot.ts:350` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
-| `BOT_LANDING_BEARINGS` | `16` | `src/domain/bot.ts:351` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
-| `BOT_LANDING_CANDIDATES` | `80` | `src/domain/bot.ts:353` | les plages essayées par point neutre, de la plus proche : la plus proche est souvent hors de portée du plein du cargo. |
-| `BOT_LANDING_FOOT_TRIES` | `6` | `src/domain/bot.ts:355` | les routes à pied cherchées par point neutre ; un échec explore toute la grille. |
-| `BOT_TRUCKS_MAX` | `3` | `src/domain/bot.ts:675` | les camions que le bot forme pour ses tas ; au-delà, une tournée refaite les rassemble. |
+| `BOT_ORDERS_PER_TURN` | `2` | `src/domain/bot.ts:307` | combien d'ordres un passage garde ; peu, pour qu'un bot reste facile (ADR 0042 §5). |
+| `BOT_POINT_COLUMN` | `9` | `src/domain/bot.ts:313` | les infanteries d'une colonne qui prend un point neutre. Au banc de `convex` (ADR 0043), |
+| `BOT_ARMY_TARGET` | `BOT_POINT_COLUMN + 3` | `src/domain/bot.ts:318` | l'armée libre (sans la garnison des avant-postes), debout et en file, à partir de |
+| `BOT_FOOD_HORIZON_HOURS` | `12` | `src/domain/bot.ts:324` | le bot nourrit son armée (#652) quand ses vivres tomberont à zéro dans moins de ces |
+| `BOT_HARVEST_MIN` | `40` | `src/domain/bot.ts:326` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
+| `BOT_FOOD_LOW` | `60` | `src/domain/bot.ts:327` | sous ce tas, un camion ne part pas le ramasser (ADR 0041) : le trajet coûterait plus. |
+| `BOT_RAISE_RESERVE` | `0.5` | `src/domain/bot.ts:332` | la part de son plafond d'acier que le bot garde après une élévation. Il n'élève |
+| `BOT_POINT_CANDIDATES` | `3` | `src/domain/bot.ts:334` | les points neutres essayés par escouade, du plus proche ; chaque essai coûte une route. |
+| `BOT_HQ_ALERT_KM` | `400` | `src/domain/bot.ts:337` | à moins de ce rayon du QG, un camp relevé est une menace (ADR 0042 §2, urgence). |
+| `BOT_SQUAD_SIZE` | `2` | `src/domain/bot.ts:339` | l'escouade qui avance ; le reste de la garnison tient le QG. |
+| `BOT_ADVANCE_CANDIDATES` | `5` | `src/domain/bot.ts:341` | les régions étrangères essayées par passage, de la plus proche ; chaque essai coûte une route. |
+| `BOT_CONVOY_LOAD` | `100` | `src/domain/bot.ts:343` | ce qu'un camion charge d'un coup, sous sa capacité et le stock. |
+| `BOT_PORT_KM` | `300` | `src/domain/bot.ts:346` | le port se cherche dans les régions nationales à ce rayon du QG, et sur leur côte à ce rayon de leur pôle. |
+| `BOT_LANDING_KM` | `200` | `src/domain/bot.ts:350` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
+| `BOT_LANDING_STEP_KM` | `12.5` | `src/domain/bot.ts:351` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
+| `BOT_LANDING_BEARINGS` | `16` | `src/domain/bot.ts:352` | jusqu'où d'un point neutre on cherche une plage, de demi-maille (la grille fait 25 km) en demi-maille. |
+| `BOT_LANDING_CANDIDATES` | `80` | `src/domain/bot.ts:354` | les plages essayées par point neutre, de la plus proche : la plus proche est souvent hors de portée du plein du cargo. |
+| `BOT_LANDING_FOOT_TRIES` | `6` | `src/domain/bot.ts:356` | les routes à pied cherchées par point neutre ; un échec explore toute la grille. |
+| `BOT_TRUCKS_MAX` | `3` | `src/domain/bot.ts:678` | les camions que le bot forme pour ses tas ; au-delà, une tournée refaite les rassemble. |
 | `STALE_MARGIN_MS` | `30_000` | `src/domain/combat-on-map.ts:28` | un |
 | `FINAL_POSE_MS` | `STEP_MS['compte-rendu']` | `src/domain/combat-on-map.ts:32` | le temps du compte-rendu, assez pour lire qui reste debout ? |
 | `REPORT_HOLD_MS` | `STEP_MS['compte-rendu'] + 6000` | `src/domain/combat-on-map.ts:200` | le temps de lire « nos pièces » et de l'ouvrir. |

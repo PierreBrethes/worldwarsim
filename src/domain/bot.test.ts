@@ -408,6 +408,36 @@ describe('le bot facile, son QG tombé (#740, ADR 0048)', () => {
     });
   });
 
+  it("n'essaie aucun point de son sol avant l'ouverture", () => {
+    let probes = 0;
+    const counting: BotWorld = {
+      ...world,
+      regionAt: (point) => {
+        probes += 1;
+        return world.regionAt(point);
+      },
+    };
+    decideTurn({ view: fallen(OPENS - 60_000), workshop: atelier, world: counting, now: NOW });
+    expect(probes).toBe(0);
+  });
+
+  it('prend la plus proche de sa capitale, quel que soit leur rang dans la vue', () => {
+    const STRASBOURG = [7.75, 48.58] as const;
+    const regions = [
+      soil(false)[0],
+      { id: 'R@7.75,48.58', point: STRASBOURG, site: { outpostId: null }, linked: true },
+      soil(false)[1],
+    ];
+    expect(turn(fallen(OPENS, { regions }))[0]).toMatchObject({
+      args: { building: 'hq', regionId: 'spare' },
+    });
+  });
+
+  it("ne tente rien à l'ouverture quand tout son sol est tenu", () => {
+    const held = soil(false).map((region) => ({ ...region, linked: false }));
+    expect(turn(fallen(OPENS, { regions: held }), atelier)).toEqual([]);
+  });
+
   it('relève à sa capitale quand elle est libre', () => {
     expect(turn(fallen(OPENS, { regions: soil(true) }))[0]).toMatchObject({
       args: { building: 'hq', regionId: 'capital' },

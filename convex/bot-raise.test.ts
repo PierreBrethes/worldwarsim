@@ -137,7 +137,9 @@ describe('un bot dont le QG tombe le relève, chute après chute (#740, ADR 0048
       const raised = (await ownHq(t, bot))!;
       expect(raised).toMatchObject({ level: 1 });
       expect(raised._id).not.toBe(hq._id);
-      expect(raised.regionId.startsWith('RUS-')).toBe(true);
+      /** Moscou (RUS-2365) tenue par le preneur, la région libre la plus proche ; puis, celle-ci
+       *  tenue à son tour, la suivante. */
+      expect(raised.regionId).toBe(['RUS-2364', 'RUS-2368'][fall]);
       expect(playerViewOf(await t.query(api.view.playerView, bot)).me.hqFellAt).toBeNull();
       hq = raised;
     }
