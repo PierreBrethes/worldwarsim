@@ -403,6 +403,24 @@ describe('the journal', () => {
     expect(mine!.text).not.toContain('dissoutes');
   });
 
+  /** La menace sur son QG dit ce que sa chute fait : en Mondiale une relève (ADR 0048), en Blitz
+   *  l'élimination (B10). */
+  it('tells the threat on his headquarters as a fall in the Mondiale, an elimination in the Blitz', () => {
+    const threat = {
+      kind: 'captureStarted',
+      at: NOON,
+      side: 'defender',
+      site: { kind: 'building', building: 'hq', regionId: 'FRA-1' },
+      regionName: 'Paris',
+      completesAt: NOON + 3_600_000,
+    } as const;
+    const [mondiale] = journalDispatches([], null, [threat]);
+    const [blitz] = journalDispatches([], null, [threat], null, null, 'blitz');
+    expect(mondiale!.text).not.toMatch(/élimine/);
+    expect(mondiale!.text).toMatch(/relève/);
+    expect(blitz!.text).toMatch(/élimine/);
+  });
+
   /** ADR 0048 §3 (#738) : la relève posée, et l'heure où elle s'ouvre, sol tenu ou non. */
   it('tells the raise, and its opening, held soil included', () => {
     const [raised] = journalDispatches([], null, [{ kind: 'hqRaised', at: NOON, nation: 'ussr' }]);

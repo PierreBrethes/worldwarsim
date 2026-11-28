@@ -961,8 +961,8 @@ export const fr = {
       'votre quartier général est tombé : aucune carte ne démarre avant sa relève — celle qui court finit',
     UNKNOWN_BUILDING: () => 'bâtiment inconnu',
     NOT_YOURS: () => 'ce bâtiment n’est pas à vous',
-    /** **Le QG ne se rase pas** (question 39, 15/09) : sa destruction serait une révision de
-     *  « jamais éliminé », et elle n'est pas tranchée. */
+    /** **Le QG ne se rase pas** (question 39, 15/09) : sans élimination en Mondiale, le raser pour
+     *  le relever ailleurs serait un déplacement gratuit (ADR 0048 §7, `demolitionRefusalOf`). */
     HQ_NEVER_DEMOLISHED: () => 'le quartier général ne se rase pas',
     DEMOLITION_UNDER_CAPTURE: () => 'une capture court sur ce bâtiment : il ne se rase pas',
     DISMANTLE_UNDER_CAPTURE: () =>
@@ -3227,8 +3227,10 @@ export const fr = {
         `Notre infanterie tient ${site} : capture vers ${until}.`,
       captureThreat: (site: string, until: string) =>
         `${upperFirst(site)} est en cours de capture : perdu vers ${until} si personne ne l’en chasse.`,
-      hqThreat: (site: string, until: string) =>
-        `${upperFirst(site)} est en cours de capture : QG perdu vers ${until}, et sa chute nous élimine. Chassez l’infanterie qui le tient.`,
+      /** Sa chute élimine en Blitz (B10) ; en Mondiale elle laisse douze heures sans QG avant sa
+       *  relève (ADR 0048). */
+      hqThreat: (site: string, until: string, blitz = false) =>
+        `${upperFirst(site)} est en cours de capture : QG perdu vers ${until}, ${blitz ? 'et sa chute nous élimine' : 'puis douze heures sans QG avant sa relève'}. Chassez l’infanterie qui le tient.`,
       captured: (site: string) => `${upperFirst(site)} est à nous : capture achevée.`,
       siteLost: (site: string) => `${upperFirst(site)} a été capturé — il n’est plus à nous.`,
       captureAbandoned: (site: string) =>
@@ -5470,10 +5472,12 @@ export const fr = {
     installation: 'installation relevée',
     /** **Capturer** (14/10) : la durée à la force de la pile, lue sur la fonction que le serveur date. */
     capture: 'capturer',
-    captureConsequence: (duration: string, hq = false) =>
-      hq
+    captureConsequence: (duration: string, hq: 'mondiale' | 'blitz' | null = null) =>
+      hq === 'blitz'
         ? `L’infanterie tient le QG ${duration} à sa force d’aujourd’hui : s’il tombe, son joueur est éliminé.`
-        : `L’infanterie tient le site ${duration} à sa force d’aujourd’hui, puis il change de main.`,
+        : hq === 'mondiale'
+          ? `L’infanterie tient le QG ${duration} à sa force d’aujourd’hui : s’il tombe, son joueur reste douze heures sans QG avant sa relève.`
+          : `L’infanterie tient le site ${duration} à sa force d’aujourd’hui, puis il change de main.`,
     collect: 'ramasser',
     collectConsequence:
       'Marche vers le dernier relevé de la caisse et ramène ce que la pile peut porter.',

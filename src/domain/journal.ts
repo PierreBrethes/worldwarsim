@@ -6,6 +6,7 @@ import { EXPLOITED_DEPOSITS } from './economy';
 import { canonicalBuildingKey, isOutpostWork, RESOURCES } from './ids';
 import { isPlunderTarget } from './movement-orders';
 import { placeLabel } from './station-name';
+import type { SeasonMode } from './season-mode';
 import { FIRST_SEVEN } from './strategic-points';
 import type { BuildingKey } from './ids';
 import type { ResourceAmounts } from './loot';
@@ -62,6 +63,8 @@ export function journalDispatches(
   readAt: number | null = null,
   /** Sa nation : la course se dit « vous » au meneur. */
   viewerNation: string | null = null,
+  /** Ce que fait la chute d'un QG : une relève en Mondiale (ADR 0048), l'élimination en Blitz. */
+  mode: SeasonMode = 'mondiale',
 ): ReadonlyArray<JournalDispatch> {
   const verdict = outcome?.verdict ?? null;
   /** Une clôture à la main a déjà sa dépêche (`seasonClosed`) : la ligne la doublerait. */
@@ -90,7 +93,7 @@ export function journalDispatches(
         ];
 
   const filed: ReadonlyArray<Written> = notices.map((notice) => ({
-    ...written(notice, viewerNation),
+    ...written(notice, viewerNation, mode),
     place: notice.place ?? null,
   }));
 
@@ -142,7 +145,7 @@ type Written = {
  * a notice already carries everything its sentence needs, which is what lets the journal be
  * *what happened* rather than *what is true now*.
  */
-function written(notice: Notice, viewerNation: string | null): Written {
+function written(notice: Notice, viewerNation: string | null, mode: SeasonMode): Written {
   const said = fr.journal.notices;
   switch (notice.kind) {
     /** A chantier the world took back: an entry of the queue is accepted against the state at
@@ -413,10 +416,10 @@ function written(notice: Notice, viewerNation: string | null): Written {
           at: notice.at,
           severity: defending ? 'critical' : 'notable',
           kind: defending ? 'captureThreat' : 'captureStarted',
-          /** La chute d'un QG élimine (B10, M2a) : la dépêche le dit. */
+          /** Ce que fait la chute d'un QG, selon le mode : la dépêche le dit. */
           text: defending
             ? isHqSite(notice.site)
-              ? said.hqThreat(site, until)
+              ? said.hqThreat(site, until, mode === 'blitz')
               : said.captureThreat(site, until)
             : said.captureStarted(site, until),
         };
