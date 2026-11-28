@@ -775,6 +775,22 @@ async function refundHead(
 
 /** **Le rendez-vous qu'une élévation en attente prend pour elle-même** : la désactivation finie,
  *  la file repart. Idempotent comme `startHead`, donc un second réveil ne coûte rien. */
+/**
+ * **Les chantiers d'un QG désactivé attendent son retour** (ADR 0046 §8) : la tête qui court perd sa
+ * date et garde ce qu'il lui restait, comme la file d'une caserne (`freezeQueue`). Son rendez-vous,
+ * resté au planning, s'écarte de lui-même (`constructions.finish`) ; le retour la relance
+ * (`restoreAfterDisabling`), et elle relit alors sa règle comme toute tête de file.
+ */
+export async function freezeWorks(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  now: number,
+): Promise<void> {
+  const head = (await queueOf(ctx, playerId)).find((entry) => entry.finishesAt !== null);
+  if (head?.finishesAt == null) return;
+  await ctx.db.patch(head._id, { finishesAt: null, frozenMs: Math.max(0, head.finishesAt - now) });
+}
+
 export const resume = internalMutation({
   args: { playerId: v.id('players') },
   handler: async (ctx, { playerId }) => {
