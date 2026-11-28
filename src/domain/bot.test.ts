@@ -439,7 +439,7 @@ describe('le bot facile, son QG tombé (#740, ADR 0048)', () => {
     });
   });
 
-  it("ne prend pas le QG d'un autre pour sa base : aucune tournée n'en part", () => {
+  it("ne prend pas le QG d'un autre pour le sien : aucune tournée n'en part", () => {
     const captive = {
       id: 'hq-x',
       key: 'hq',

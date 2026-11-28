@@ -806,7 +806,8 @@ const idsOf = (troops: ReadonlyArray<TroopView>) => troops.map((troop) => troop.
 const homeOf = (view: PlayerView): string | null =>
   isNation(view.me.nation) ? ADM0_BY_NATION[view.me.nation] : null;
 
-/** Son QG, jamais celui d'un autre qu'il a pris : la base d'où il part et qu'il défend. */
+/** Son QG, jamais celui d'un autre qu'il a pris : d'où partent ses colonnes et ses tournées, ce
+ *  qu'il défend. */
 const hqOf = (view: PlayerView) =>
   view.me.buildings.find((building) => building.key === 'hq' && !building.captured);
 
