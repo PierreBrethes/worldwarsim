@@ -176,11 +176,19 @@ export const readJournal = internalMutation({
       .paginate({ numItems: NOTICES_PAGE, cursor });
     const facts = { ...(journal[player._id] ?? FRESH_JOURNAL) };
     const me = nameOf(player);
+    /** Les QG perdus de cette page, par heure : la chute du même instant y lit sa région. */
+    const lostHqs = new Map<number, string>();
     for (const notice of page.page) {
       if (notice.kind === 'playerSurrendered' && notice.nation === me)
         facts.surrenderedAt ??= notice.at;
       if (notice.kind === 'playerEliminated' && notice.nation === me)
         facts.eliminatedBy = notice.by ?? null;
+      /** Sa propre chute porte l'heure de sa relève ; celle qu'il apprend d'un autre, non. */
+      if (notice.kind === 'hqFallen' && notice.raiseAt !== undefined)
+        facts.falls = [
+          ...(facts.falls ?? []),
+          { at: notice.at, by: notice.by ?? null, regionId: null },
+        ];
       if (notice.kind !== 'captureSucceeded') continue;
       if (notice.site.kind === 'outpost') {
         if (notice.side === 'capturer') facts.outpostsCaptured += 1;
@@ -189,11 +197,17 @@ export const readJournal = internalMutation({
       if (
         notice.site.kind === 'building' &&
         notice.site.building === 'hq' &&
-        notice.side === 'defender' &&
-        notice.at === player.eliminatedAt
-      )
-        facts.hqRegionId = notice.site.regionId;
+        notice.side === 'defender'
+      ) {
+        if (notice.at === player.eliminatedAt) facts.hqRegionId = notice.site.regionId;
+        lostHqs.set(notice.at, notice.site.regionId);
+      }
     }
+    if (facts.falls !== undefined)
+      facts.falls = facts.falls.map((fall) => ({
+        ...fall,
+        regionId: fall.regionId ?? lostHqs.get(fall.at) ?? null,
+      }));
     await ctx.scheduler.runAfter(0, internal.finalEdition.readJournal, {
       seasonId,
       seat: page.isDone ? seat + 1 : seat,
@@ -353,10 +367,10 @@ export const publish = internalMutation({
               : seat.defeated === true
                 ? { kind: 'surrendered' as const, at: facts.surrenderedAt }
                 : null,
-          hqLost:
+          hqLosses:
             eliminatedAt === null
-              ? null
-              : { at: eliminatedAt, regionId: facts.hqRegionId, by: facts.eliminatedBy },
+              ? (facts.falls ?? [])
+              : [{ at: eliminatedAt, regionId: facts.hqRegionId, by: facts.eliminatedBy }],
           outpostsCaptured: facts.outpostsCaptured,
           outpostsLost: facts.outpostsLost,
           dispatches: dispatches[seat._id] ?? 0,

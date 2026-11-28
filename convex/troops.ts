@@ -491,14 +491,17 @@ function dateQueue(
   let free = now;
   return queue.map((batch) => {
     const minutes = trainingMinutes(batch, building, blitz);
-    const finishesAt = batch.finishesAt ?? free + minutes * 60_000;
+    /** **Figé** (son site désactivé, son QG tombé) : il garde son reste, et ne s'annule plus. */
+    const frozen = batch.frozenMs !== undefined;
+    const finishesAt = batch.finishesAt ?? free + (batch.frozenMs ?? minutes * 60_000);
     free = finishesAt;
     return {
       id: batch._id,
       role: batch.role,
       tier: batch.tier,
       strength: nominalStrength(batch.role, batch.tier),
-      started: batch.finishesAt !== null,
+      started: batch.finishesAt !== null || frozen,
+      ...(frozen ? { frozen: true as const } : {}),
       minutes,
       minutesLeft: Math.max(0, (finishesAt - now) / 60_000),
     };

@@ -1,4 +1,6 @@
-import { fr } from '@/i18n/fr';
+import { countdownLabel, fr } from '@/i18n/fr';
+import { asClockTime } from './duration';
+import { raiseStandingOf } from './construction';
 import { capturingAt } from './capture';
 import { captureSaid } from './capture-said';
 import { captureSiteName } from './labels';
@@ -26,6 +28,8 @@ import { shownStepOf } from './first-steps';
 export type NextActionKind =
   /** Un de mes sites se fait capturer : la seule attente qui ait une heure de perte (14/10). */
   | 'siteUnderCapture'
+  /** Son QG tombé (ADR 0048 §3) : l'heure de la relève, puis la pose offerte. */
+  | 'hqRaise'
   | 'captureStopped'
   | 'foundation'
   | 'idleSite'
@@ -107,6 +111,8 @@ export function nextActionsOf(
    * file » mènerait à une surface où le joueur ne peut rien commander : une attente qu'on ne
    * peut pas lever n'est pas une attente, c'est un reproche.
    */
+  const raise = raiseStandingOf(view, now);
+  if (raise !== null) return raiseLine(raise, now);
   if (view.me.hqLevel === 0) return foundationLine(view);
   const names = stationNames(view);
   const marching = marchingTroopIds(view.arcs);
@@ -156,6 +162,23 @@ function captureLines(view: PlayerView, now: number): ReadonlyArray<NextAction> 
     ),
   ];
 }
+
+/** **La relève, seule attente sans QG** : rien d'autre ne se bâtit avant lui (`HQ_FIRST`). Elle
+ *  mène à la tuile du QG, au plateau personnel, où la pose se fait comme au lancement. */
+const raiseLine = (
+  raise: NonNullable<ReturnType<typeof raiseStandingOf>>,
+  now: number,
+): ReadonlyArray<NextAction> =>
+  lineOf(
+    'hqRaise',
+    raise.refusal?.code === 'HQ_RAISE_TOO_EARLY'
+      ? fr.nextActions.hqRaiseAt(asClockTime(raise.opensAt), countdownLabel(raise.opensAt - now))
+      : raise.refusal?.code === 'HQ_RAISE_HOME_HELD'
+        ? fr.nextActions.hqRaiseHomeHeld
+        : fr.nextActions.hqRaiseOpen,
+    1,
+    [{ kind: 'surface', surface: 'personalBoard' }],
+  );
 
 const foundationLine = (view: PlayerView): ReadonlyArray<NextAction> =>
   view.me.foundation.length === 0

@@ -27,7 +27,7 @@ const line = (
     { at: CONCLUDED, ...figures(territory) },
   ],
   exit: null,
-  hqLost: null,
+  hqLosses: [],
   outpostsCaptured: 0,
   outpostsLost: 0,
   dispatches: 4,
@@ -55,7 +55,7 @@ export function editionFixture(
       line('france', 9.4, { pointHeldMs: 30 * HOUR, outpostsCaptured: 2 }),
       line('italy', 1.3, {
         exit: { kind: 'eliminated', at: LAUNCHED + 116 * HOUR },
-        hqLost: { at: LAUNCHED + 116 * HOUR, regionId: 'ITA-1', by: 'france' },
+        hqLosses: [{ at: LAUNCHED + 116 * HOUR, regionId: 'ITA-1', by: 'france' }],
       }),
     ],
     points: [

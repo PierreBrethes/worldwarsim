@@ -1,3 +1,4 @@
+import { withoutHqAt } from './integrity';
 import { searcherLevel } from './research';
 import { loadCapacityOf, loadsAt, loopBaseOf } from './logistics';
 import type { PlayerView, TroopStation, TroopView } from './player-view';
@@ -119,9 +120,14 @@ export function stepsDoneIn(view: PlayerView): ReadonlyArray<FirstStep> {
 export const litStepOf = (done: ReadonlyArray<FirstStep>): FirstStep | null =>
   FIRST_STEPS.find((step) => !done.includes(step)) ?? null;
 
-/** Nothing to learn in a Blitz, for an observer, or in a concluded season. */
+/** Nothing to learn in a Blitz, for an observer, or in a concluded season. Nor while his
+ *  headquarters waits to be raised: the launch's steps would ask what `HQ_FIRST` refuses, and the
+ *  raise has its own line in « à faire » (ADR 0048 §3). */
 export const firstStepsApply = (view: PlayerView): boolean =>
-  view.mode !== 'blitz' && !view.me.defeated && view.season.outcome.concludedAt === null;
+  view.mode !== 'blitz' &&
+  !view.me.defeated &&
+  view.season.outcome.concludedAt === null &&
+  !withoutHqAt(view.me.hqFellAt, view.me.buildings);
 
 /** **The step on show** — the one lit, while the list is neither passed nor finished. */
 export const shownStepOf = (view: PlayerView): FirstStep | null =>

@@ -3730,6 +3730,10 @@ export const fr = {
     foundation: (count: number) =>
       `${count} pose${plural(count, '', 's')} de fondation offerte${plural(count, '', 's')}`,
     idleSite: 'chantier libre — rien en file',
+    /** **La relève du QG tombé** (ADR 0048 §3) : son heure et ce qu'il en reste, puis le geste. */
+    hqRaiseAt: (hour: string, left: string) => `Relève du QG à ${hour} — dans ${left}`,
+    hqRaiseOpen: 'Relevez votre QG : sa tuile, sur une région libre de votre sol, sans frais',
+    hqRaiseHomeHeld: 'Relève du QG : tout votre sol est tenu — reprenez-en une région',
     siteUnderCapture: (site: string, hour: string) =>
       `${site} : capture en cours, perdue vers ${hour}`,
     siteConcluding: (site: string) => `${site} : capture en cours de conclusion`,
@@ -3759,6 +3763,7 @@ export const fr = {
       foundation: (count: number) =>
         `pose${plural(count, '', 's')} offerte${plural(count, '', 's')}`,
       idleSite: () => 'chantier libre',
+      hqRaise: () => 'relève du QG',
       idleProjection: (count: number) => `bâtiment${plural(count, '', 's')} sans recrutement`,
       unlinkedSites: (count: number) => `site${plural(count, '', 's')} hors réseau`,
       unharvested: () => 'tas sans tournée',
@@ -4410,6 +4415,8 @@ export const fr = {
     enqueueTitle: (role: string, tier: string, site: string) => `enfiler ${role} ${tier} — ${site}`,
     enqueue: '+ 1 troupe',
     inChain: 'en chaîne',
+    /** Son site désactivé ou son QG tombé (ADR 0046 §8, 0048 §2) : le lot garde son reste. */
+    frozen: 'figé — reprend avec son site et son QG',
     pending: 'en attente',
     cancelStarted: 'une troupe commencée ne s’annule plus',
     cancelRefund: 'annuler et rembourser',
@@ -4791,6 +4798,13 @@ export const fr = {
     hqLine: (level: number, maximum: number) =>
       `${fr.common.levelSpeed(level)} sur les chantiers · niveau maximal ${maximum}`,
     hqMissing: 'Aucun quartier général debout — rien d’autre ne peut se bâtir.',
+    /** **Son QG tombé** (ADR 0048 §3) : l'heure de la relève, puis la pose offerte, ou le sol tenu. */
+    hqRaiseAt: (hour: string, left: string) =>
+      `Quartier général tombé — relève à ${hour}, dans ${left}. Rien d’autre ne se bâtit d’ici là.`,
+    hqRaiseOpen:
+      'Quartier général tombé — relevez-le sur une région libre de votre sol, sans frais : sa tuile, au plateau.',
+    hqRaiseHomeHeld:
+      'Quartier général tombé — tout votre sol est tenu : reprenez-en une région pour le relever.',
     listeningUnfigured: 'rayon de révélation non chiffré',
     listeningTemporary:
       'La station d’écoute est ici en attendant l’espionnage : un jalon inerte serait pire.',

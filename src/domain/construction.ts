@@ -37,7 +37,7 @@ import { DEPOSIT_POINTS, depositAt, type DepositPoint } from './world';
 import type { Asset } from './nation-assets';
 import { ADM0_BY_NATION, isNation } from './nations';
 import { hqDisabledAt, servedBuildings, withoutHqAt } from './integrity';
-import { hqRaiseRefusalOf, type HqRaiseRefusal } from './hq-raise';
+import { HQ_RAISE_DELAY_MS, hqRaiseRefusalOf, type HqRaiseRefusal } from './hq-raise';
 
 /**
  * **The whole construction queue as one list**, head first — the running site and everything
@@ -539,19 +539,39 @@ export const hqDisabledOf = (view: PlayerView, now: number): boolean =>
  *  quand elle porte sa couleur. */
 function raiseRefusalOfView(
   view: PlayerView,
-  region: { readonly id: string; readonly country: string },
+  region: { readonly id: string; readonly country: string } | null,
+  now = view.loadedAt,
 ): HqRaiseRefusal | null {
   const homeCountry = isNation(view.me.nation) ? ADM0_BY_NATION[view.me.nation] : '';
+  const homeRegions = view.me.regions.filter((one) => one.site === null);
   const linked = (id: string) => view.me.regions.find((one) => one.id === id)?.linked === true;
   return hqRaiseRefusalOf({
-    now: view.loadedAt,
+    now,
     hqFellAt: view.me.hqFellAt!,
     homeCountry,
-    region: { country: region.country, linked: linked(region.id) },
-    homeRegions: view.me.regions
-      .filter((one) => one.site === null)
-      .map((one) => ({ country: homeCountry, linked: one.linked })),
+    /** Sans visée, une région libre de son sol : il ne reste que ce qui tient sans lieu. */
+    region:
+      region === null
+        ? { country: homeCountry, linked: true }
+        : { country: region.country, linked: linked(region.id) },
+    homeRegions: homeRegions.map((one) => ({ country: homeCountry, linked: one.linked })),
   });
+}
+
+/**
+ * **Où en est la relève, avant toute visée** (ADR 0048 §3-4) : `null` s'il a son QG ; sinon
+ * l'heure d'ouverture, et ce qui la retient sans lieu (trop tôt, sol tenu), à l'horloge de l'écran.
+ * La fiche nation, la ligne « à faire » et la tuile du QG le disent.
+ */
+export function raiseStandingOf(
+  view: PlayerView,
+  now: number,
+): { readonly opensAt: number; readonly refusal: HqRaiseRefusal | null } | null {
+  if (!withoutHqOf(view)) return null;
+  return {
+    opensAt: view.me.hqFellAt! + HQ_RAISE_DELAY_MS,
+    refusal: raiseRefusalOfView(view, null, now),
+  };
 }
 
 /** **Il est sans QG** (ADR 0048 §2), lu sur sa vue par la fonction même du serveur (`withoutHqAt`). */

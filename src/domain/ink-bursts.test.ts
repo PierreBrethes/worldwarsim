@@ -154,8 +154,8 @@ describe('inkBursts', () => {
     });
   });
 
-  /** **Un QG tombé en Mondiale** (ADR 0048) : les mêmes tampons, et chez qui le perd « QG tombé »
-   *  en noir à la place de « capturé » — il reste en guerre, sans scène de chute. */
+  /** **Un QG tombé en Mondiale** (ADR 0048) : les mêmes tampons ; chez qui le perd, rien — sa
+   *  scène de chute le dit (`fallMomentOf`, #739). */
   describe('a Mondiale headquarters that falls without eliminating', () => {
     const rome = { lon: 12.5, lat: 41.9 };
     const fall = { ...dispatch(20, 'hqFallen'), place: rome };
@@ -179,8 +179,8 @@ describe('inkBursts', () => {
       ]);
     });
 
-    it('stamps « QG tombé » in black for the one who lost it, and for a third who knew it', () => {
-      expect(inkBursts([fall, twin('siteLost')], 10, [])).toEqual([fallen]);
+    it('stamps « QG tombé » in black for a third who knew it, and nothing for its scene', () => {
+      expect(inkBursts([fall, twin('siteLost')], 10, [])).toEqual([]);
       expect(inkBursts([fall], 10, [])).toEqual([fallen]);
     });
   });

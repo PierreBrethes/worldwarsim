@@ -332,6 +332,46 @@ describe('the final edition of a Mondiale', () => {
     expect(exitOf('france')).toBeNull();
   });
 
+  /** **Un QG tombé en Mondiale** (ADR 0048, #739) : la chute n'élimine plus, et chacune se raconte
+   *  — son heure, sa région, son preneur — sans sortie de la guerre. */
+  it('tells each fall of a headquarters that did not eliminate, with its region and its taker', async () => {
+    const t = boot();
+    const { seat, guest } = await launchedSeason(t);
+    const ussr = (await seatDoc(t, guest))._id;
+    const fallAt = (hours: number, regionId: string) =>
+      t.run(async (ctx) => {
+        const at = MIDDAY.getTime() + hours * 3_600_000;
+        await ctx.db.insert('notices', {
+          playerId: ussr,
+          at,
+          kind: 'captureSucceeded',
+          side: 'defender',
+          site: { kind: 'building', building: 'hq', regionId },
+          point: { lon: 37, lat: 55 },
+        });
+        await ctx.db.insert('notices', {
+          playerId: ussr,
+          at,
+          kind: 'hqFallen',
+          nation: 'ussr',
+          point: { lon: 37, lat: 55 },
+          by: 'france',
+          raiseAt: at + 12 * 3_600_000,
+        });
+      });
+    await fallAt(2, 'RUS-1');
+    await fallAt(30, 'RUS-2');
+    await t.mutation(api.seasons.conclude, seat);
+    await closeTheSeason(t);
+
+    const page = (await editionOf(t, seat)).nations.find((one) => one.nation === 'ussr')!;
+    expect(page.exit).toBeNull();
+    expect(page.losses.hqs).toEqual([
+      { at: MIDDAY.getTime() + 2 * 3_600_000, regionId: 'RUS-1', by: 'france' },
+      { at: MIDDAY.getTime() + 30 * 3_600_000, regionId: 'RUS-2', by: 'france' },
+    ]);
+  });
+
   /** Un point pris avant le journal des mains (#443) n'a que son teneur et l'heure de sa prise. */
   it('starts a point held before the hands were kept at its holding', async () => {
     const t = boot();

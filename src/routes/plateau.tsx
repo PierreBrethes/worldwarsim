@@ -48,7 +48,7 @@ import { aimPlaceOf, cargoOpenUnder, handAimOf } from './-plateau/hand-aim';
 import { useHandAim } from './-plateau/useHandAim';
 import { endingOf } from '@/domain/ending';
 import { useOpenedOnce } from './-plateau/useOpenedOnce';
-import { momentOf, type Moment } from '@/domain/moments';
+import { fallMomentOf, momentOf, type Moment } from '@/domain/moments';
 import { useRaceRings } from './-plateau/useRaceRings';
 import { raceLeadOf } from '@/domain/race-rings';
 import { useHeldRegions } from './-plateau/useHeldRegions';
@@ -2916,6 +2916,20 @@ function BoardContent({
       openWindow('press');
     },
   );
+  /** **Mon QG tombé en Mondiale** (ADR 0048, #739) : sa chute se joue une fois, sans feuille. */
+  const fall =
+    ending.key === null
+      ? fallMomentOf({
+          mode: view.mode,
+          hqFellAt: view.me.hqFellAt,
+          buildings: view.me.buildings,
+          journal: view.journal,
+        })
+      : null;
+  const markFallen = useOpenedOnce(
+    fall === null ? null : `wws-fall-${seat.seasonId}-${view.me.hqFellAt}`,
+    () => setMoment(fall),
+  );
 
   /**
    * **Une pile composée, mise en main** — depuis le panneau d'une garnison ou depuis la modale
@@ -3053,12 +3067,13 @@ function BoardContent({
             moment,
             lift: narrow ? sheetLift('peek') : 0,
             onEnd: () => {
-              markEnded();
               setMoment(null);
+              if (moment.kind === 'fall' && ending.key === null) return markFallen();
+              markEnded();
               openWindow('press');
             },
           },
-    [moment, narrow, openWindow, markEnded],
+    [moment, narrow, openWindow, markEnded, markFallen, ending.key],
   );
 
   const editionServed = useRef(false);

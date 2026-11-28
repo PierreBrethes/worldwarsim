@@ -1258,6 +1258,17 @@ export const SEAT_JOURNAL = v.object({
   surrenderedAt: v.union(v.number(), v.null()),
   eliminatedBy: v.union(v.string(), v.null()),
   hqRegionId: v.union(v.string(), v.null()),
+  /** **Ses chutes de Mondiale** (ADR 0048), qui n'éliminent plus : l'heure, le preneur, et la
+   *  région de son QG, que la capture du même instant nomme. */
+  falls: v.optional(
+    v.array(
+      v.object({
+        at: v.number(),
+        by: v.union(v.string(), v.null()),
+        regionId: v.union(v.string(), v.null()),
+      }),
+    ),
+  ),
   outpostsCaptured: v.number(),
   outpostsLost: v.number(),
 });
@@ -1347,6 +1358,17 @@ export const NATION_PAGE = v.object({
         by: v.union(v.string(), v.null()),
       }),
       v.null(),
+    ),
+    /** **Chaque chute**, la première comprise (`hq`) : une Mondiale les répète (ADR 0048 §5). Absent
+     *  d'une archive écrite avant #739, lue alors par `hq` seul. */
+    hqs: v.optional(
+      v.array(
+        v.object({
+          at: v.number(),
+          regionId: v.union(v.string(), v.null()),
+          by: v.union(v.string(), v.null()),
+        }),
+      ),
     ),
     outposts: v.number(),
     worstPass: v.union(FINAL_PASS, v.null()),

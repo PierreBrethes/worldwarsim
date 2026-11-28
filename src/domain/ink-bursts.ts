@@ -252,14 +252,14 @@ export function placedBursts(
     ];
   }
   /** **Un QG tombé, servi avec son lieu** à qui le connaît : son preneur (sa capture l'escorte),
-   *  et qui l'avait relevé. Chez l'éliminé, que sa perte escorte, la scène de sa chute le dit ;
-   *  en Mondiale (`hqFallen`), qui le perd n'a pas de scène et lit le tampon. */
+   *  et qui l'avait relevé. Chez qui le perd, que sa perte escorte, la scène de sa chute le dit
+   *  (`momentOf`, et `fallMomentOf` en Mondiale). */
   if (dispatch.kind === 'elimination' || dispatch.kind === 'hqFallen') {
     // Not any twin: the camps the fallen's territory sights as it falls share its hour and place.
     const escort = journal.find(
       (other) => (other.kind === 'captured' || other.kind === 'siteLost') && twins(dispatch, other),
     );
-    if (escort?.kind === 'siteLost' && dispatch.kind === 'elimination') return [];
+    if (escort?.kind === 'siteLost') return [];
     const taken = escort?.kind === 'captured';
     const words = stamped(taken ? fr.stamps.hqTaken : fr.stamps.hqFallen, dispatch.at);
     return [

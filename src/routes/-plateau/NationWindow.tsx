@@ -1,6 +1,8 @@
 import { useMemo, type ReactNode } from 'react';
-import { fr, nationLabel, roleLabel, stackLabel } from '@/i18n/fr';
-import { asDayAndTime, asDuration, asLocalTime } from '@/domain/duration';
+import { countdownLabel, fr, nationLabel, roleLabel, stackLabel } from '@/i18n/fr';
+import { raiseStandingOf } from '@/domain/construction';
+import { useClock } from '@/shell/clock';
+import { asClockTime, asDayAndTime, asDuration, asLocalTime } from '@/domain/duration';
 import { DEPOSITS, type BuildingKey } from '@/domain/ids';
 import { MAX_HQ_LEVEL } from '../../../convex/constants';
 import { ADM0_BY_NATION, isNation } from '@/domain/nations';
@@ -244,6 +246,8 @@ function FounderLine({ absence }: { absence: FounderAbsence }) {
  * quitté le pied du plateau personnel quand celui-ci est devenu une bande (#122).
  */
 function Census({ view }: { view: PlayerView }) {
+  const now = useClock();
+  const raise = raiseStandingOf(view, now);
   const hq = view.me.buildings.find((building) => building.key === 'hq') ?? null;
   const others = view.me.buildings.filter((building) => building.key !== 'hq');
   const region = (regionId: string) =>
@@ -253,7 +257,7 @@ function Census({ view }: { view: PlayerView }) {
     <Entry header={fr.nationSheet.censusHeader}>
       {hq === null ? (
         <p className="text-[12.5px] leading-[1.4] text-[var(--critical)]">
-          {fr.nationSheet.hqMissing}
+          {raise === null ? fr.nationSheet.hqMissing : raiseText(raise, now)}
         </p>
       ) : (
         <p className="text-[12.5px] leading-[1.4]">
@@ -290,6 +294,13 @@ function Census({ view }: { view: PlayerView }) {
     </Entry>
   );
 }
+
+const raiseText = (raise: NonNullable<ReturnType<typeof raiseStandingOf>>, now: number) =>
+  raise.refusal?.code === 'HQ_RAISE_TOO_EARLY'
+    ? fr.nationSheet.hqRaiseAt(asClockTime(raise.opensAt), countdownLabel(raise.opensAt - now))
+    : raise.refusal?.code === 'HQ_RAISE_HOME_HELD'
+      ? fr.nationSheet.hqRaiseHomeHeld
+      : fr.nationSheet.hqRaiseOpen;
 
 function Entry({ header, children }: { header: string; children: ReactNode }) {
   return (

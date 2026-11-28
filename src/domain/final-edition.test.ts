@@ -31,7 +31,7 @@ const nationLine = (nation: string, over: Partial<FinalEditionInput['nations'][n
   final: figures,
   series: [{ at: END, ...figures }],
   exit: null,
-  hqLost: null,
+  hqLosses: [],
   outpostsCaptured: 0,
   outpostsLost: 0,
   dispatches: 0,
@@ -120,7 +120,7 @@ describe('the final edition', () => {
   it('tells the moments in the order of the season, verdict always, at most nine', () => {
     const fallen = Array.from({ length: 12 }, (_, rank) =>
       nationLine(`n${String(rank)}`, {
-        hqLost: { at: (20 + rank) * HOUR, regionId: `HQ-${String(rank)}`, by: 'germany' },
+        hqLosses: [{ at: (20 + rank) * HOUR, regionId: `HQ-${String(rank)}`, by: 'germany' }],
       }),
     );
     const tally = [pass({ at: 2 * HOUR, engaged: 4 }), pass({ at: 30 * HOUR, engaged: 20 })].reduce(
@@ -150,6 +150,32 @@ describe('the final edition', () => {
     });
   });
 
+  /** **Un QG tombe plusieurs fois en Mondiale** (ADR 0048 §5, #739) : chaque chute est un moment, et
+   *  une perte de la page ; chacun de ses preneurs la compte à son gain. */
+  it('tells each fall of a headquarters that fell twice, to each of its takers', () => {
+    const edition = finalEditionOf(
+      input({
+        nations: [
+          nationLine('germany'),
+          nationLine('italy'),
+          nationLine('france', {
+            hqLosses: [
+              { at: 9 * HOUR, regionId: 'FRA-1', by: 'germany' },
+              { at: 40 * HOUR, regionId: 'FRA-2', by: 'italy' },
+            ],
+          }),
+        ],
+      }),
+    );
+    expect(edition.moments.filter((moment) => moment.kind === 'hqTaken')).toHaveLength(2);
+    const page = (nation: string) => edition.nations.find((one) => one.nation === nation)!;
+    expect(page('france').losses.hqs.map((hq) => hq.at)).toEqual([9 * HOUR, 40 * HOUR]);
+    expect(page('germany').gains.hqs).toEqual([
+      { at: 9 * HOUR, regionId: 'FRA-1', nation: 'france' },
+    ]);
+    expect(page('italy').gains.hqs).toHaveLength(1);
+  });
+
   /** Le pli voyage d'un maillon à l'autre, sérialisé : la même passe n'y est plus le même objet. */
   it('does not tell the same pass twice as contact and as the biggest', () => {
     const folded = [pass({ engaged: 12 })].reduce(tallyPass, EMPTY_TALLY);
@@ -176,7 +202,7 @@ describe('the final edition', () => {
         nations: [
           nationLine('germany'),
           nationLine('france'),
-          nationLine('italy', { hqLost: { at: 9 * HOUR, regionId: 'ITA-1', by: 'germany' } }),
+          nationLine('italy', { hqLosses: [{ at: 9 * HOUR, regionId: 'ITA-1', by: 'germany' }] }),
           nationLine('japan'),
         ],
         points,

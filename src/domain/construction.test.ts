@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   aimVerdict,
+  raiseStandingOf,
   availabilityOf,
   cancelWorkRefusalOf,
   depositCalls,
@@ -336,6 +337,22 @@ describe('the point aimed at', () => {
         code: 'HQ_RAISE_OFF_HOME',
       });
       expect(refusalOf(fallen(12 * HOUR, false), 'hq', aim(PARIS))).toMatchObject({
+        code: 'HQ_RAISE_HOME_HELD',
+      });
+    });
+
+    /** Ce que la fiche, la ligne « à faire » et la tuile disent avant toute visée. */
+    it('tells where the raise stands before any aim, on the clock it is read at', () => {
+      expect(raiseStandingOf(view({}), 0)).toBeNull();
+      expect(raiseStandingOf(fallen(HOUR), HOUR)).toEqual({
+        opensAt: 12 * HOUR,
+        refusal: { code: 'HQ_RAISE_TOO_EARLY', details: { at: 12 * HOUR } },
+      });
+      expect(raiseStandingOf(fallen(HOUR), 12 * HOUR)).toEqual({
+        opensAt: 12 * HOUR,
+        refusal: null,
+      });
+      expect(raiseStandingOf(fallen(12 * HOUR, false), 12 * HOUR)?.refusal).toMatchObject({
         code: 'HQ_RAISE_HOME_HELD',
       });
     });

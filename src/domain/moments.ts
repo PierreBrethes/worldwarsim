@@ -1,5 +1,7 @@
 import { fr, nationLabel } from '@/i18n/fr';
 import { asClockTime } from './duration';
+import type { BuildingKey } from './ids';
+import { withoutHqAt } from './integrity';
 import type { LonLat } from './geo';
 import type { MapMotion } from './map-motion';
 import { nationInk } from './nations';
@@ -81,6 +83,30 @@ export function momentOf(ending: 'final' | 'out' | null, facts: MomentFacts): Mo
     seven: byPoints ? facts.strategicPoints.map((point) => point.point) : null,
     fall: facts.eliminatedAt === facts.concludedAt ? fall : null,
   };
+}
+
+/**
+ * **Mon QG tombé en Mondiale** (ADR 0048, #739) : la chute n'élimine plus, donc aucune fin ne
+ * l'amène. La carte joue la même chute — le vol, le tampon — tant qu'il n'est pas relevé, au lieu
+ * de sa dépêche ; aucune feuille ne s'ouvre après, la relève se lit dans « à faire ».
+ */
+export function fallMomentOf(facts: {
+  readonly mode: SeasonMode;
+  readonly hqFellAt: number | null;
+  readonly buildings: ReadonlyArray<{ readonly key: BuildingKey; readonly captured?: boolean }>;
+  readonly journal: ReadonlyArray<JournalDispatch>;
+}): Fall | null {
+  if (facts.mode === 'blitz' || !withoutHqAt(facts.hqFellAt, facts.buildings)) return null;
+  const dispatch = facts.journal.find(
+    (one) => one.kind === 'hqFallen' && one.at === facts.hqFellAt,
+  );
+  return dispatch?.place == null
+    ? null
+    : {
+        kind: 'fall',
+        at: [dispatch.place.lon, dispatch.place.lat],
+        hour: asClockTime(dispatch.at),
+      };
 }
 
 export type MomentBeat = {

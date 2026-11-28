@@ -430,3 +430,32 @@ describe('a Blitz', () => {
     });
   });
 });
+
+/** **La relève attend le tombé** (ADR 0048 §3, #739) : seule attente sans QG, comptée à l'horloge. */
+describe('a fallen headquarters', () => {
+  const HOUR = 3_600_000;
+  const fallen = (linked = true) =>
+    board({
+      nation: 'france',
+      hqLevel: 0,
+      hqFellAt: 0,
+      buildings: [],
+      regions: [{ id: 'FRA-1', name: 'Rhône', point: [4.8, 45.7], linked, site: null }],
+    } as unknown as Partial<PlayerView['me']>);
+
+  it('counts down to the raise, then offers it on the personal board', () => {
+    const [waiting] = nextActionsOf(fallen(), 9 * HOUR);
+    expect(waiting).toMatchObject({ kind: 'hqRaise', count: 1 });
+    expect(waiting!.label).toContain('3 h');
+    expect(nextActionsOf(fallen(), 12 * HOUR)).toMatchObject([
+      { kind: 'hqRaise', targets: [{ kind: 'surface', surface: 'personalBoard' }] },
+    ]);
+    expect(nextActionsOf(fallen(), 12 * HOUR)[0]!.label).not.toBe(waiting!.label);
+  });
+
+  it('says his soil is all held, rather than offering a raise nothing takes', () => {
+    expect(nextActionsOf(fallen(false), 12 * HOUR)[0]!.label).not.toBe(
+      nextActionsOf(fallen(), 12 * HOUR)[0]!.label,
+    );
+  });
+});

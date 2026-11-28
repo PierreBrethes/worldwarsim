@@ -1693,7 +1693,11 @@ function QueueRow({
           </span>
         </div>
         <div className="text-[10px] tracking-[.14em] text-[var(--ink-soft)] uppercase">
-          {batch.started ? fr.production.inChain : fr.production.pending}
+          {batch.frozen === true
+            ? fr.production.frozen
+            : batch.started
+              ? fr.production.inChain
+              : fr.production.pending}
         </div>
         {batch.started && (
           <div className="text-[11px] leading-[1.4] text-[var(--ink-quiet)] italic">
@@ -1702,7 +1706,11 @@ function QueueRow({
         )}
       </div>
       <span className="shrink-0 font-(family-name:--font-mono) text-[12.5px] text-[var(--ink)]">
-        {asDuration(currentMinutes(batch.minutesLeft, loadedAt, now))}
+        {asDuration(
+          batch.frozen === true
+            ? batch.minutesLeft
+            : currentMinutes(batch.minutesLeft, loadedAt, now),
+        )}
       </span>
       {onCancel !== null && !batch.started && (
         <button

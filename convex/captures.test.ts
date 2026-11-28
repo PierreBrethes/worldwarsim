@@ -1433,8 +1433,8 @@ describe('a Mondiale headquarters', () => {
     expect(season!.verdict).toBeUndefined();
   });
 
-  /** **L'édition finale ne compte pas d'éliminé** : le tombé finit la saison debout. Ce que la une
-   *  raconte d'un QG tombé en Mondiale se tranche à #739. */
+  /** **L'édition finale ne compte pas d'éliminé** : le tombé finit la saison debout, et sa chute
+   *  se raconte comme un QG pris, au preneur et au tombé (#739). */
   it('writes no elimination into the final edition: the fallen ends the season standing', async () => {
     const t = boot();
     const { seat, guest } = await launchedSeason(t);
@@ -1450,8 +1450,10 @@ describe('a Mondiale headquarters', () => {
     if (read.state !== 'ready') throw new Error(read.state);
     const ussr = read.edition.nations.find((page) => page.nation === 'ussr')!;
     expect(ussr.exit).toBeNull();
-    expect(ussr.losses.hq).toBeNull();
-    expect(read.edition.moments.filter((moment) => moment.kind === 'hqTaken')).toEqual([]);
+    expect(ussr.losses.hqs).toMatchObject([{ by: 'france' }]);
+    expect(read.edition.moments.filter((moment) => moment.kind === 'hqTaken')).toMatchObject([
+      { nations: ['france', 'ussr'] },
+    ]);
   });
 
   it('does not eliminate a capturer who loses a headquarters he had taken', async () => {
@@ -1654,6 +1656,13 @@ describe('a Mondiale headquarters', () => {
       ]);
       expect(after[0]).toMatchObject({ finishesAt: null, frozenMs: MIDDAY + 30 * HOUR - fellAt });
       expect(after[1]).toMatchObject({ finishesAt: null });
+      /** L'atelier le dit figé, son reste fixe, et ne l'offre pas à l'annulation (#739). */
+      const { facilities } = await t.query(api.troops.workshop, guest);
+      expect(facilities.find((site) => site.id === barracks)?.queue[0]).toMatchObject({
+        started: true,
+        frozen: true,
+        minutesLeft: (MIDDAY + 30 * HOUR - fellAt) / 60_000,
+      });
     });
 
     it('lets the card that ran finish, starts none after it, and refuses a new one', async () => {

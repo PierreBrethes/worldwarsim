@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { momentBeatsOf, momentOf, type MomentFacts } from './moments';
+import { fallMomentOf, momentBeatsOf, momentOf, type MomentFacts } from './moments';
 import type { JournalDispatch, StrategicPointView } from './player-view';
 
 const NOON = Date.UTC(2026, 10, 5, 12);
@@ -156,5 +156,33 @@ describe('momentBeatsOf', () => {
     const fallen = { kind: 'fall', at: [12.5, 41.9], hour: '14:32' } as const;
     expect(does(momentBeatsOf(fallen, 'full'))).toEqual(['fly@0', 'stamp@1000', 'open@4200']);
     expect(does(momentBeatsOf(fallen, 'off'))).toEqual(['fly@0', 'open@0']);
+  });
+});
+
+/** **Le QG tombé en Mondiale** (ADR 0048, #739) : sans élimination, la carte joue sa chute — le vol
+ *  et le tampon — tant qu'il n'est pas relevé, et n'ouvre aucune feuille après. */
+describe('fallMomentOf', () => {
+  const fallen = {
+    at: NOON,
+    kind: 'hqFallen',
+    place: { lon: 2, lat: 49 },
+    text: '',
+  } as JournalDispatch;
+  const seat = {
+    mode: 'mondiale' as const,
+    hqFellAt: NOON,
+    buildings: [],
+    journal: [fallen],
+  };
+
+  it('plays his fall where his headquarters stood', () => {
+    expect(fallMomentOf(seat)).toEqual({ kind: 'fall', at: [2, 49], hour: hour(NOON) });
+  });
+
+  it('plays nothing once raised, for an older fall, or in a Blitz', () => {
+    expect(fallMomentOf({ ...seat, buildings: [{ key: 'hq' as const }] })).toBeNull();
+    expect(fallMomentOf({ ...seat, hqFellAt: NOON + 1 })).toBeNull();
+    expect(fallMomentOf({ ...seat, hqFellAt: null })).toBeNull();
+    expect(fallMomentOf({ ...seat, mode: 'blitz' })).toBeNull();
   });
 });

@@ -422,7 +422,7 @@ function LineBlock({
   ];
   const worst = losses.worstPass;
   const lost = [
-    ...(losses.hq === null ? [] : [said.line.hqLost(losses.hq.at)]),
+    ...(losses.hqs ?? (losses.hq === null ? [] : [losses.hq])).map((hq) => said.line.hqLost(hq.at)),
     ...losses.points.map((point) => said.line.pointLost(point.key, point.to, point.at)),
     ...(losses.outposts > 0 ? [said.line.outpostsLost(losses.outposts)] : []),
     ...(figures.lost > 0 ? [said.line.lost(figures.lost)] : []),
