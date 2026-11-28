@@ -844,6 +844,9 @@ export type DispatchKind =
   | 'elimination'
   /** **Un QG tombé en Mondiale** (ADR 0048), sans élimination. */
   | 'hqFallen'
+  /** **Sa relève** (ADR 0048 §3) : posée, ou ouverte. */
+  | 'hqRaised'
+  | 'hqRaiseOpen'
   | 'command'
   /** L'édition du classement : le seul rendez-vous que tout le monde reçoit à la même heure. */
   | 'edition'
@@ -1213,6 +1216,9 @@ type NoticeBody =
       readonly by?: string;
       readonly raiseAt?: number;
     }
+  /** **Son QG relevé** (ADR 0048 §3), et l'heure où la relève s'ouvre (`homeHeld` : sol tenu). */
+  | { readonly kind: 'hqRaised'; readonly at: number; readonly nation: string }
+  | { readonly kind: 'hqRaiseOpen'; readonly at: number; readonly homeHeld?: true }
   | { readonly kind: 'commandTransferred'; readonly at: number; readonly nation: string }
   /** Un point stratégique change de teneur (P2) : public, chez toute la table. */
   | {

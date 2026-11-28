@@ -744,6 +744,10 @@ async function tellTheFall(
   now: number,
 ): Promise<void> {
   await ctx.db.patch(loser._id, { hqFellAt: now });
+  await ctx.scheduler.runAt(now + HQ_RAISE_DELAY_MS, internal.constructions.raiseOpens, {
+    playerId: loser._id,
+    fellAt: now,
+  });
   const nameOf = (seat: Doc<'players'>) => seat.nation ?? seat.nickname;
   /** Le lieu ne lève aucun brouillard : le tombé, le preneur, et qui a déjà ce QG à son relevé. */
   const knowsTheHq = async (seat: Doc<'players'>) => {

@@ -2833,6 +2833,8 @@ export const fr = {
       elimination: 'QG tombé',
       /** Distinct de l'élimination : le QG est perdu, la guerre continue. */
       hqFallen: 'QG perdu',
+      hqRaised: 'QG relevé',
+      hqRaiseOpen: 'relève ouverte',
       command: 'commandement',
       edition: 'édition',
       productionCut: 'production coupée',
@@ -2995,6 +2997,12 @@ export const fr = {
           : by !== null
             ? `${nation.toUpperCase()} PERD SON QUARTIER GÉNÉRAL — pris par ${by}, avec ses réserves au-dessus du seuil scellé. Ses troupes tiennent : il le relèvera.`
             : `${nation.toUpperCase()} PERD SON QUARTIER GÉNÉRAL — ses troupes tiennent : il le relèvera.`,
+      hqRaised:
+        'VOTRE QUARTIER GÉNÉRAL EST RELEVÉ — au niveau 1. Vos chantiers, vos lots et votre recherche reprennent.',
+      hqRaiseOpen: (homeHeld: boolean) =>
+        homeHeld
+          ? 'La relève de votre quartier général est ouverte, mais tout votre sol est tenu par d’autres : reprenez-en une région.'
+          : 'La relève de votre quartier général est ouverte : posez-le sur une région libre de votre sol, sans frais.',
       /** Le rendez-vous de la table, à l'heure dite. Le rang, jamais un score : la page de
        *  presse est la lecture, cette ligne n'est que la convocation. */
       editionPublished: (time: string, rank: number) =>
@@ -5913,6 +5921,11 @@ export function aimRefusalText(
       return key === 'hq' ? fr.placing.hqUnique : errors.ALREADY_BUILT({ building: key });
     case 'BUILDING_DISABLED':
       return errors.BUILDING_DISABLED({ building: 'hq' });
+    case 'HQ_RAISE_TOO_EARLY':
+    case 'HQ_RAISE_HOME_HELD':
+    case 'HQ_RAISE_OFF_HOME':
+    case 'HQ_RAISE_REGION_HELD':
+      return errors[refusal.code](refusal.details);
     case 'HQ_FIRST':
     case 'DEPOSIT_TAKEN':
     case 'NOT_ON_LAND':
@@ -5942,6 +5955,13 @@ export function aimRefusalShort(refusal: NonNullable<AimVerdict['refusal']>): st
       return 'QG désactivé';
     case 'ALREADY_BUILT':
       return 'déjà bâti';
+    case 'HQ_RAISE_TOO_EARLY':
+      return 'relève pas encore ouverte';
+    case 'HQ_RAISE_OFF_HOME':
+      return 'hors de votre sol';
+    case 'HQ_RAISE_HOME_HELD':
+    case 'HQ_RAISE_REGION_HELD':
+      return 'sol tenu';
     default:
       return 'refusé ici';
   }

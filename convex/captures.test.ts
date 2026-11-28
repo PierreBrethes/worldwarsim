@@ -1726,6 +1726,197 @@ describe('a Mondiale headquarters', () => {
       else expect(after.tour?.base).toBe(warehouse);
       expect(after.playerId).toBe(loser._id);
     });
+
+    /** **La relève** (ADR 0048 §3-4, #738) : douze heures après la chute, sur une région libre de
+     *  son pays, gratuite, au niveau 1, sans troupes offertes, à l'instant. */
+    describe('raising it again', () => {
+      const HOME = 'RUS-2371';
+      const raise = (t: Bench, seat: Seat, regionId = HOME) =>
+        t.mutation(api.constructions.start, {
+          ...seat,
+          building: 'hq',
+          regionId,
+          point: pointOfRegion(regionId),
+        });
+      const stocksOf = async (t: Bench, seat: Seat) => {
+        const player = await playerOf(t, seat);
+        return t.run(async (ctx) =>
+          (
+            await ctx.db
+              .query('resources')
+              .withIndex('byPlayer', (q) => q.eq('playerId', player._id))
+              .collect()
+          )
+            .map((row) => [row.key, row.stock] as const)
+            .sort(),
+        );
+      };
+
+      it('refuses it before twelve hours, and says when it opens', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        await expect(raise(t, guest)).rejects.toThrow('HQ_RAISE_TOO_EARLY');
+        await expect(raise(t, guest)).rejects.toMatchObject({
+          data: { code: 'HQ_RAISE_TOO_EARLY', at: fellAt + 12 * HOUR },
+        });
+      });
+
+      it('refuses it before twelve hours to one who took his old headquarters back', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const old = await headquartersOf(t, guest);
+        await fallOf(t, seat, old);
+        const loser = await playerOf(t, guest);
+        await t.run((ctx) =>
+          ctx.db.patch(old._id, { playerId: loser._id, capturedAt: Date.now() }),
+        );
+        await expect(raise(t, guest)).rejects.toThrow('HQ_RAISE_TOO_EARLY');
+      });
+
+      it('refuses it off his soil, once open', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        await expect(raise(t, guest, PRAHOVA)).rejects.toThrow('HQ_RAISE_OFF_HOME');
+      });
+
+      it('raises it free, at level one, at once, without the troops of the first', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        const loser = await playerOf(t, guest);
+        const before = {
+          stocks: await stocksOf(t, guest),
+          troops: (await t.run((ctx) => ctx.db.query('troops').collect())).filter(
+            (troop) => troop.playerId === loser._id,
+          ).length,
+        };
+
+        expect(await raise(t, guest)).toMatchObject({ level: 1, finishesAt: Date.now() });
+
+        const raised = await t.run(async (ctx) =>
+          (
+            await ctx.db
+              .query('buildings')
+              .withIndex('byPlayer', (q) => q.eq('playerId', loser._id))
+              .collect()
+          ).filter((held) => held.key === 'hq'),
+        );
+        expect(raised).toMatchObject([{ regionId: HOME, level: 1, homeOf: loser._id }]);
+        expect(raised[0]!.capturedAt).toBeUndefined();
+        expect(await stocksOf(t, guest)).toEqual(before.stocks);
+        expect(
+          (await t.run((ctx) => ctx.db.query('troops').collect())).filter(
+            (troop) => troop.playerId === loser._id,
+          ),
+        ).toHaveLength(before.troops);
+        expect((await playerOf(t, guest)).hqFellAt).toBeUndefined();
+        expect(await noticesOf(t, guest, 'hqRaised')).toMatchObject([
+          { at: Date.now(), nation: 'ussr' },
+        ]);
+      });
+
+      it('tells him when it opens, unless a later fall moved the hour', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        expect(await noticesOf(t, guest, 'hqRaiseOpen')).toEqual([]);
+        const planned = await t.run((ctx) => ctx.db.system.query('_scheduled_functions').collect());
+        expect(
+          planned.filter((job) => job.name.includes('raiseOpens')).map((job) => job.scheduledTime),
+        ).toEqual([fellAt + 12 * HOUR]);
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        await t.mutation(internal.constructions.raiseOpens, {
+          playerId: (await playerOf(t, guest))._id,
+          fellAt,
+        });
+        expect(await noticesOf(t, guest, 'hqRaiseOpen')).toMatchObject([
+          { at: fellAt + 12 * HOUR },
+        ]);
+
+        await t.mutation(internal.constructions.raiseOpens, {
+          playerId: (await playerOf(t, guest))._id,
+          fellAt: fellAt - HOUR,
+        });
+        expect(await noticesOf(t, guest, 'hqRaiseOpen')).toHaveLength(1);
+      });
+
+      it('thaws all that waited: the works head, the batches, the card', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const hq = await headquartersOf(t, guest);
+        const loser = await playerOf(t, guest);
+        const barracks = await building(t, guest, PSKOV);
+        await building(t, guest, 'RUS-2372', 1, 'researchCenter');
+        const { works, batch } = await t.run(async (ctx) => {
+          await ctx.db.patch(loser._id, {
+            research: { card: 'carrier', totalMs: 36 * HOUR, remainingMs: 36 * HOUR, since: null },
+          });
+          return {
+            works: await ctx.db.insert('constructions', {
+              playerId: loser._id,
+              building: 'barracks',
+              regionId: 'RUS-2370',
+              point: pointOfRegion('RUS-2370'),
+              level: 1,
+              rank: 0,
+              finishesAt: MIDDAY + 99 * HOUR,
+            }),
+            batch: await ctx.db.insert('recruitments', {
+              playerId: loser._id,
+              buildingId: barracks,
+              role: 'infantry',
+              tier: 1,
+              rank: 0,
+              finishesAt: MIDDAY + 30 * HOUR,
+            }),
+          };
+        });
+        const fellAt = await fallOf(t, seat, hq);
+        vi.setSystemTime(fellAt + 12 * HOUR);
+
+        await raise(t, guest);
+
+        const after = await t.run(async (ctx) => ({
+          works: (await ctx.db.get(works))!,
+          batch: (await ctx.db.get(batch))!,
+          research: (await ctx.db.get(loser._id))!.research,
+        }));
+        expect(after.works.finishesAt).toBe(Date.now() + (MIDDAY + 99 * HOUR - fellAt));
+        expect(after.batch.finishesAt).toBe(Date.now() + (MIDDAY + 30 * HOUR - fellAt));
+        expect(after.research).toMatchObject({ card: 'carrier', since: Date.now() });
+      });
+
+      it('falls a second time, and raises a second time', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const firstFall = await fallOf(t, seat, await headquartersOf(t, guest));
+        vi.setSystemTime(firstFall + 12 * HOUR);
+        await raise(t, guest);
+        const raised = (await headquartersOf(t, guest))!;
+        await restWindow(t, seat, NO_REST);
+        /** Nourri : une capture d'un capteur affamé n'aboutit pas (ADR 0044). */
+        const capturer = await playerOf(t, seat);
+        await t.run(async (ctx) => {
+          for (const row of await ctx.db
+            .query('resources')
+            .withIndex('byPlayer', (q) => q.eq('playerId', capturer._id))
+            .collect())
+            if (row.key === 'food')
+              await ctx.db.patch(row._id, { stock: 5000, updatedAt: Date.now() });
+        });
+
+        const secondFall = await fallOf(t, seat, raised);
+        expect((await playerOf(t, guest)).hqFellAt).toBe(secondFall);
+        await expect(raise(t, guest, 'RUS-2372')).rejects.toThrow('HQ_RAISE_TOO_EARLY');
+        vi.setSystemTime(secondFall + 12 * HOUR);
+        expect(await raise(t, guest, 'RUS-2372')).toMatchObject({ level: 1 });
+        expect((await playerOf(t, guest)).hqFellAt).toBeUndefined();
+      });
+    });
   });
 
   /** **Qui a capitulé ne relève rien** : son QG tombe sans date ni dépêche de chute. */

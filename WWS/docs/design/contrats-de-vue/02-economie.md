@@ -20,6 +20,7 @@ jamais **combien** on possède (les stocks vivent au bandeau des ressources, pas
 | Armée affamée | `view.ts:me.starving` |
 | Stocks (pour les « 40 / 120 » et le solde) | `view.ts:me.resources` |
 | Niveau de QG, seuil MK2 | `view.ts:me.hqLevel`, `me.tier2HqLevel` |
+| QG tombé, heure de la relève (+ 12 h) ; le pays se lit sur `me.nation` | `view.ts:me.hqFellAt` |
 
 ## P1 — d'un coup d'œil (liste fermée)
 

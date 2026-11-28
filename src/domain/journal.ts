@@ -671,6 +671,16 @@ function written(notice: Notice, viewerNation: string | null): Written {
           notice.raiseAt ?? null,
         ),
       };
+    case 'hqRaised':
+      return { at: notice.at, severity: 'notable', kind: 'hqRaised', text: said.hqRaised };
+    /** **L'heure dite** : une nouvelle, pas une alarme — rien ne presse que lui. */
+    case 'hqRaiseOpen':
+      return {
+        at: notice.at,
+        severity: 'notable',
+        kind: 'hqRaiseOpen',
+        text: said.hqRaiseOpen(notice.homeHeld === true),
+      };
     /** Sobre, et pas critique : le titre a changé de main, la guerre n'a pas bougé. */
     case 'commandTransferred':
       return {

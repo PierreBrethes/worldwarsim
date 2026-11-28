@@ -112,7 +112,7 @@ export const withoutHqAt = (
   hqFellAt: number | null,
   buildings: ReadonlyArray<{ readonly key: BuildingKey; readonly captured?: boolean | undefined }>,
 ): boolean =>
-  hqFellAt !== null &&
+  (hqFellAt ?? null) !== null &&
   !buildings.some((building) => building.key === 'hq' && building.captured !== true);
 
 /**

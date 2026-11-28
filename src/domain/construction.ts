@@ -37,6 +37,7 @@ import { DEPOSIT_POINTS, depositAt, type DepositPoint } from './world';
 import type { Asset } from './nation-assets';
 import { ADM0_BY_NATION, isNation } from './nations';
 import { hqDisabledAt, servedBuildings, withoutHqAt } from './integrity';
+import { hqRaiseRefusalOf, type HqRaiseRefusal } from './hq-raise';
 
 /**
  * **The whole construction queue as one list**, head first — the running site and everything
@@ -96,6 +97,7 @@ export type Aim = {
 export type AimVerdict = {
   readonly refusal:
     | { readonly code: 'NO_GROUND' | 'COAST_PENDING' }
+    | HqRaiseRefusal
     | { readonly code: Exclude<PlacementRefusal, 'TOO_CLOSE'> }
     | { readonly code: 'TOO_CLOSE'; readonly near: BuildingKey; readonly km: number }
     | null;
@@ -203,6 +205,12 @@ function verdictAmong(
     settlesDebt(due, { key, deposit: deposit?.deposit ?? null }),
   );
   if (aim.region === null) return { refusal: { code: 'NO_GROUND' }, free };
+  /** **La relève** (ADR 0048 §3-4) : sans QG, un QG se pose gratis, à son heure, sur son sol libre
+   *  — la fonction même du serveur (`hqRaiseRefusalOf`), sur la couleur que la vue sert. */
+  if (key === 'hq' && withoutHqOf(view)) {
+    const raise = raiseRefusalOfView(view, aim.region);
+    if (raise !== null) return { refusal: raise, free: true };
+  }
   if (aim.coastal === null && (key === 'port' || !aim.onLand))
     return { refusal: { code: 'COAST_PENDING' }, free };
   const around = aroundOf(view);
@@ -223,7 +231,8 @@ function verdictAmong(
     view.buildCatalog[key].lockedBy,
     hqDisabledOf(view, view.loadedAt),
   );
-  if (refusal === null) return { refusal: null, free };
+  const raising = key === 'hq' && withoutHqOf(view);
+  if (refusal === null) return { refusal: null, free: free || raising };
   if (refusal === 'TOO_CLOSE' && spot.nearest !== null) {
     return {
       refusal: { code: 'TOO_CLOSE', near: spot.nearest.key, km: BUILDING_SPACING_KM },
@@ -525,6 +534,25 @@ export function raiseRefusalOf(facts: RaiseFacts): RaiseRefusal | null {
 /** **Son QG est désactivé**, lu sur sa vue par la fonction même du serveur (`hqDisabledAt`). */
 export const hqDisabledOf = (view: PlayerView, now: number): boolean =>
   hqDisabledAt(servedBuildings(view.me.buildings), now);
+
+/** **La relève lue sur sa vue** : son sol est la région servie sans site (`site: null`), libre
+ *  quand elle porte sa couleur. */
+function raiseRefusalOfView(
+  view: PlayerView,
+  region: { readonly id: string; readonly country: string },
+): HqRaiseRefusal | null {
+  const homeCountry = isNation(view.me.nation) ? ADM0_BY_NATION[view.me.nation] : '';
+  const linked = (id: string) => view.me.regions.find((one) => one.id === id)?.linked === true;
+  return hqRaiseRefusalOf({
+    now: view.loadedAt,
+    hqFellAt: view.me.hqFellAt!,
+    homeCountry,
+    region: { country: region.country, linked: linked(region.id) },
+    homeRegions: view.me.regions
+      .filter((one) => one.site === null)
+      .map((one) => ({ country: homeCountry, linked: one.linked })),
+  });
+}
 
 /** **Il est sans QG** (ADR 0048 §2), lu sur sa vue par la fonction même du serveur (`withoutHqAt`). */
 export const withoutHqOf = (view: PlayerView): boolean =>

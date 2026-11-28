@@ -405,6 +405,16 @@ describe('the journal', () => {
 
   /** **Un QG tombé en Mondiale** (ADR 0048) : critique, il n'élimine pas ; le tombé lit l'heure
    *  de sa relève, le preneur ce qu'il a pris, la table le fait seul. */
+  /** ADR 0048 §3 (#738) : la relève posée, et l'heure où elle s'ouvre, sol tenu ou non. */
+  it('tells the raise, and its opening, held soil included', () => {
+    const [raised] = journalDispatches([], null, [{ kind: 'hqRaised', at: NOON, nation: 'ussr' }]);
+    const [open] = journalDispatches([], null, [{ kind: 'hqRaiseOpen', at: NOON }]);
+    const [held] = journalDispatches([], null, [{ kind: 'hqRaiseOpen', at: NOON, homeHeld: true }]);
+    expect(raised).toMatchObject({ kind: 'hqRaised', text: fr.journal.notices.hqRaised });
+    expect(open!.text).toMatch(/région libre/);
+    expect(held!.text).toMatch(/tenu par d’autres/);
+  });
+
   it('tells a Mondiale fall: the hour of the raise to the fallen, the taker to the two sides', () => {
     const fall = { kind: 'hqFallen', at: NOON, nation: 'ussr' } as const;
     const raiseAt = NOON + 12 * 3_600_000;

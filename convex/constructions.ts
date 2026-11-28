@@ -62,10 +62,13 @@ import { buildableAtPoint, pointInRegion } from './routes';
 import { isOnRegionCoast } from './coast';
 import { fail, type ErrorCode } from './errors';
 import { foundationOwedBy, pointOfBuilding, regionFacts, regionOfOutpost } from './regions';
+import { groundOf, linkedOn } from './holding';
+import { hqRaiseRefusalOf } from '../src/domain/hq-raise';
+import { startLanes } from './troops';
 import { anchorAt, anchored, isReached, sitesOf } from './sites';
 import { credit, debit, economyOf, rearmDryWakeUp, settle } from './resources';
 import { fileSurvey, surveyFoundation } from './surveys';
-import { playerOf, playingSeason, requirePlayable } from './seats';
+import { playerOf, playingSeason, requirePlayable, seasonStillPlays } from './seats';
 import { BUILDING_KEY, CHOSEN_SPECIALTY, LON_LAT } from './validators';
 import { reportChange, settleBeforeChange } from './production';
 import { bearHeap, stampHeap } from './heaps';
@@ -152,6 +155,36 @@ export const start = mutation({
      * no rank, no refund and no turn — a playtest lost three free placements behind a paid
      * mill the day it did (19/08).
      */
+    /**
+     * **La relève** (ADR 0048 §3) : la dette du QG est réglée à sa chute (`settledFoundation`),
+     * donc elle n'est pas une pose du socle, et elle n'entre pas non plus dans la file payée.
+     * Gratuite, au niveau 1, sans les troupes offertes du premier QG, posée à l'instant — la
+     * règle a dit son mot plus haut (`hqRaiseRefusalOf`, dans `refusalFor`).
+     */
+    if (building === 'hq' && standing === undefined && withoutHqIn(player, buildings)) {
+      await ctx.db.insert('buildings', {
+        seasonId: season._id,
+        playerId: player._id,
+        key: 'hq',
+        regionId,
+        point,
+        level: HQ_LEVEL_AT_LAUNCH,
+        ...anchored(await anchorAt(ctx, player, regionId, point)),
+        homeOf: player._id,
+      });
+      await ctx.db.patch(player._id, { hqFellAt: undefined });
+      await ctx.db.insert('notices', {
+        playerId: player._id,
+        at: now,
+        kind: 'hqRaised',
+        nation: player.nation ?? player.nickname,
+        point,
+      });
+      await thawAfterRaise(ctx, player._id, now);
+      await reassessDetection(ctx, season._id, now, player._id);
+      return { finishesAt: now, cost: {}, level: HQ_LEVEL_AT_LAUNCH, rank: null };
+    }
+
     if (owedFreely(player, buildings, building, point)) {
       /** **Une pose offerte se tient à l'instant** : c'est sa fin de chantier, et la course sur le
        *  gisement s'y tranche comme à `finish` — rien n'est posé, rien n'était dû, le tenant est
@@ -866,6 +899,13 @@ async function refusalFor(
     return { code: 'HQ_ALREADY_BUILT' };
   }
 
+  /** **Sans QG, une pose de QG est une relève** (ADR 0048 §3-4) : son heure et son sol sont ceux
+   *  de `hqRaiseRefusalOf`, la fonction que lit l'écran ; la couleur, celle que la vue sert. */
+  if (building === 'hq' && standing === undefined && withoutHqIn(player, buildings)) {
+    const refusal = await raiseRefusalFor(ctx, player, sites, region);
+    if (refusal !== null) return refusal;
+  }
+
   /**
    * **A raise is `raiseRefusalOf`'s**, the very function the tile in hand and the site sheet read:
    * ground no living site reaches carries nothing more, the headquarters comes first (decision 1b
@@ -920,6 +960,75 @@ async function refusalFor(
   if (cappedByHq(building, level - 1, hqLevel)) return { code: 'CAPPED_BY_HQ' };
   return null;
 }
+
+/**
+ * **La relève lue sur la couleur retenue** (`linkedOn`, comme la vue) : le sol de son pays, et la
+ * région visée, libres si elles portent sa couleur.
+ */
+async function raiseRefusalFor(
+  ctx: QueryCtx,
+  player: Doc<'players'>,
+  sites: Awaited<ReturnType<typeof sitesOf>>,
+  region: NonNullable<ReturnType<typeof regionFacts>>,
+): Promise<Refusal | null> {
+  const now = Date.now();
+  const homeCountry = sites.homeCountry ?? '';
+  const ground = groundOf(player, false, sites.buildings, sites.outposts, now);
+  const held = await linkedOn(ctx, player, ground, now);
+  const mine = (regionId: string) => held.get(regionId) === player._id;
+  return hqRaiseRefusalOf({
+    now,
+    hqFellAt: player.hqFellAt!,
+    homeCountry,
+    region: { country: region.country, linked: mine(region.id) },
+    homeRegions: [...ground.values()]
+      .filter((home) => home.country === homeCountry)
+      .map((home) => ({ country: home.country, linked: mine(home.id) })),
+  });
+}
+
+/**
+ * **Ce qui attendait le QG repart à sa relève** (ADR 0048 §3, #744) : la file de chantiers, les lots
+ * de chaque bâtiment, la carte de recherche. Chacun relit sa règle en repartant.
+ */
+async function thawAfterRaise(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  now: number,
+): Promise<void> {
+  await startHead(ctx, playerId, now);
+  for (const building of await playerBuildings(ctx, playerId))
+    await startLanes(ctx, building._id, now);
+  await followCenter(ctx, playerId, now);
+}
+
+/**
+ * **L'heure de la relève, dite au tombé** (ADR 0048 §3) : planifiée à la chute, elle relit sa
+ * règle à son heure (invariant « Échéance ») — une chute plus tard a déplacé l'heure, une relève
+ * l'a rendue sans objet. Sur un sol tenu tout entier, elle le dit aussi.
+ */
+export const raiseOpens = internalMutation({
+  args: { playerId: v.id('players'), fellAt: v.number() },
+  handler: async (ctx, { playerId, fellAt }) => {
+    const player = await ctx.db.get(playerId);
+    if (player === null || player.hqFellAt !== fellAt) return;
+    const buildings = await playerBuildings(ctx, playerId);
+    if (!withoutHqIn(player, buildings) || !(await seasonStillPlays(ctx, playerId))) return;
+    const sites = await sitesOf(ctx, player, { buildings });
+    const now = Date.now();
+    const ground = groundOf(player, false, buildings, sites.outposts, now);
+    const held = await linkedOn(ctx, player, ground, now);
+    const free = [...ground.values()].some(
+      (region) => region.country === sites.homeCountry && held.get(region.id) === playerId,
+    );
+    await ctx.db.insert('notices', {
+      playerId,
+      at: now,
+      kind: 'hqRaiseOpen',
+      ...(free ? {} : { homeHeld: true as const }),
+    });
+  },
+});
 
 /** The player's buildings and pledges as the spacing reads them: a key and a point. */
 const aroundOf = (

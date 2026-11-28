@@ -800,6 +800,19 @@ export const NOTICE = v.union(
     /** **L'heure où la relève s'ouvre**, au tombé seul. */
     raiseAt: v.optional(v.number()),
   }),
+  /** **Son QG relevé** (ADR 0048 §3), à lui seul : personne d'autre ne connaît encore ce lieu. */
+  v.object({
+    ...NOTICE_HEAD,
+    kind: v.literal('hqRaised'),
+    nation: v.string(),
+    point: LON_LAT,
+  }),
+  /** **La relève s'ouvre** (ADR 0048 §3), relue à son heure ; `homeHeld` : tout son sol est tenu. */
+  v.object({
+    ...NOTICE_HEAD,
+    kind: v.literal('hqRaiseOpen'),
+    homeHeld: v.optional(v.literal(true)),
+  }),
   /** **Un point stratégique change de teneur** (P2) : public, déposé chez toute la table. */
   v.object({
     ...NOTICE_HEAD,

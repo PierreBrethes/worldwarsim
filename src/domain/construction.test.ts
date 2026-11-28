@@ -304,6 +304,43 @@ describe('the point aimed at', () => {
     expect(refusalOf(struck, 'barracks', aim(PARIS))).toEqual({ code: 'BUILDING_DISABLED' });
   });
 
+  /** ADR 0048 §3-4 (#738) : sans QG, le fantôme du QG dit l'heure, le sol, et que la pose est gratuite. */
+  describe('raising a fallen headquarters', () => {
+    const HOUR = 3_600_000;
+    const fallen = (at: number, linked = true) =>
+      ({
+        ...view({}),
+        me: {
+          ...view({}).me,
+          hqLevel: 0,
+          hqFellAt: 0,
+          regions: [{ id: FRANCE.id, site: null, linked }],
+        },
+        loadedAt: at,
+      }) as unknown as PlayerView;
+
+    it('says the hour before twelve hours, and offers it free after', () => {
+      expect(aimVerdict(fallen(HOUR), 'hq', aim(PARIS), [])).toEqual({
+        refusal: { code: 'HQ_RAISE_TOO_EARLY', details: { at: 12 * HOUR } },
+        free: true,
+      });
+      expect(aimVerdict(fallen(12 * HOUR), 'hq', aim(PARIS), [])).toEqual({
+        refusal: null,
+        free: true,
+      });
+    });
+
+    it('refuses it off his soil, and on his soil held by another', () => {
+      const abroad = aim([7, 51], { region: { id: 'DEU-1572', name: 'Ruhr', country: 'DEU' } });
+      expect(refusalOf(fallen(12 * HOUR), 'hq', abroad)).toMatchObject({
+        code: 'HQ_RAISE_OFF_HOME',
+      });
+      expect(refusalOf(fallen(12 * HOUR, false), 'hq', aim(PARIS))).toMatchObject({
+        code: 'HQ_RAISE_HOME_HELD',
+      });
+    });
+  });
+
   it('says the sea, or a map not yet drawn, is no ground', () => {
     expect(refusalOf(view({}), 'barracks', aim(PARIS, { region: null }))).toEqual({
       code: 'NO_GROUND',
