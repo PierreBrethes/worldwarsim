@@ -440,7 +440,9 @@ describe('a fallen headquarters', () => {
       hqLevel: 0,
       hqFellAt: 0,
       buildings: [],
-      regions: [{ id: 'FRA-1', name: 'Rhône', point: [4.8, 45.7], linked, site: { outpostId: null } }],
+      regions: [
+        { id: 'FRA-1', name: 'Rhône', point: [4.8, 45.7], linked, site: { outpostId: null } },
+      ],
     } as unknown as Partial<PlayerView['me']>);
 
   it('counts down to the raise, then offers it on the personal board', () => {
