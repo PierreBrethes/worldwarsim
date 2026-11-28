@@ -1,7 +1,7 @@
 import { v } from 'convex/values';
 import { followCenter } from './research';
 import { freezeWorks } from './constructions';
-import { freezeQueue } from './troops';
+import { freezeQueues } from './troops';
 import { rebaseTours } from './tours';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
@@ -724,10 +724,9 @@ async function holdWithoutHq(
   now: number,
 ): Promise<void> {
   await freezeWorks(ctx, playerId, now);
-  for (const building of await playerBuildings(ctx, playerId))
-    await freezeQueue(ctx, building._id, now);
+  await freezeQueues(ctx, playerId, now);
   await followCenter(ctx, playerId, now);
-  await rebaseTours(ctx, playerId, hq, now);
+  await rebaseTours(ctx, playerId, hq, await playerBuildings(ctx, playerId), now);
 }
 
 /**

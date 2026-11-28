@@ -809,8 +809,6 @@ async function refundHead(
   await ctx.db.delete(head._id);
 }
 
-/** **Le rendez-vous qu'une élévation en attente prend pour elle-même** : la désactivation finie,
- *  la file repart. Idempotent comme `startHead`, donc un second réveil ne coûte rien. */
 /**
  * **Les chantiers d'un QG désactivé attendent son retour** (ADR 0046 §8) : la tête qui court perd sa
  * date et garde ce qu'il lui restait, comme la file d'une caserne (`freezeQueue`). Son rendez-vous,
@@ -827,6 +825,8 @@ export async function freezeWorks(
   await ctx.db.patch(head._id, { finishesAt: null, frozenMs: Math.max(0, head.finishesAt - now) });
 }
 
+/** **Le rendez-vous qu'une élévation en attente prend pour elle-même** : la désactivation finie,
+ *  la file repart. Idempotent comme `startHead`, donc un second réveil ne coûte rien. */
 export const resume = internalMutation({
   args: { playerId: v.id('players') },
   handler: async (ctx, { playerId }) => {

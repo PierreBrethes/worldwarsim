@@ -4611,6 +4611,8 @@ export const fr = {
     /** Son Centre désactivé (ADR 0046 §8) : la carte reprend à son retour. */
     waitingBack: (percent: number, back: string) =>
       `${percent} % · Centre désactivé, reprend vers ${back}`,
+    /** QG tombé (ADR 0048 §2) : la carte suivante attend qu'il soit relevé. */
+    waitingRaise: (percent: number) => `${percent} % · attend la relève du QG`,
     left: (time: string) => `reste ${time}`,
     missing: (cards: string) => `il manque ${cards}`,
     inProgress: ' (en cours)',

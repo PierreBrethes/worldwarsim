@@ -1727,6 +1727,65 @@ describe('a Mondiale headquarters', () => {
       expect(after.playerId).toBe(loser._id);
     });
 
+    /** Celle qui rentrait au QG tombé y trouve le preneur : coupée, le camion rentre seul. */
+    it('cuts the tour marching back to the fallen headquarters, and walks its truck home', async () => {
+      const t = boot();
+      const { seat, guest } = await threeAtTable(t);
+      const hq = await headquartersOf(t, guest);
+      const loser = await playerOf(t, guest);
+      const warehouse = await building(t, guest, PSKOV, 1, 'warehouse');
+      const truck = await troop(t, guest, 'landTransport', null);
+      const load = { ammunition: 0, oil: 0, coal: 3 };
+      const back = await t.run(async (ctx) => {
+        const depot = await ctx.db.insert('outposts', {
+          seasonId: loser.seasonId,
+          playerId: loser._id,
+          point: { lon: 37, lat: 55 },
+          hostCountry: 'RUS',
+          level: 1,
+          foundedAt: MIDDAY - 1,
+          disabledUntil: null,
+          immuneUntil: null,
+        });
+        await ctx.db.patch(truck, {
+          load,
+          tour: { base: hq._id, stops: [depot], consigne: load, next: 1 },
+        });
+        const movementId = await insertMovement(ctx, {
+          seasonId: loser.seasonId,
+          playerId: loser._id,
+          type: 'march',
+          fromBuildingId: null,
+          target: { kind: 'building', buildingId: hq._id },
+          from: { lon: 37, lat: 55 },
+          to: hq.point,
+          hostCountry: 'RUS',
+          points: [{ lon: 37, lat: 55 }, hq.point],
+          legs: [{ medium: 'land', distanceUnits: 1 }],
+          distanceUnits: 1,
+          costUnits: 1,
+          troopIds: [truck],
+          departedAt: MIDDAY,
+          arrivesAt: MIDDAY + 300 * HOUR,
+        });
+        await ctx.db.patch(movementId, { tourLeg: 'base' });
+        return movementId;
+      });
+
+      await fallOf(t, seat, hq);
+      vi.setSystemTime(MIDDAY + 300 * HOUR);
+      await t.mutation(internal.movements.arrive, { movementId: back });
+
+      const after = (await t.run((ctx) => ctx.db.get(truck)))!;
+      expect(after.tour).toBeUndefined();
+      expect(after.load).toEqual(load);
+      expect(await noticesOf(t, guest, 'tourEnded')).toMatchObject([{ why: 'cut' }]);
+      const home = (await t.run((ctx) => ctx.db.query('movements').collect())).filter((one) =>
+        one.troopIds.includes(truck),
+      );
+      expect(home).toMatchObject([{ target: { kind: 'home' }, fromBuildingId: warehouse }]);
+    });
+
     /** **La relève** (ADR 0048 §3-4, #738) : douze heures après la chute, sur une région libre de
      *  son pays, gratuite, au niveau 1, sans troupes offertes, à l'instant. */
     describe('raising it again', () => {

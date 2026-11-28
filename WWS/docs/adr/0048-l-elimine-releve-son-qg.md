@@ -57,8 +57,10 @@ la production et le stock continuent, mais ce qui passe par le QG attend.
   (`frozenMs`, sur le patron de la frappe) et reprend à la relève ; les lots de troupes de même.
 - **Recherche** (recommandation retenue par défaut) : la carte commencée **finit**, aucune
   nouvelle ne démarre sans QG.
-- Une tournée basée au QG perd sa base : elle bascule sur l'entrepôt, sinon elle attend. Les
-  troupes postées au QG sont déjà au sol (`groundGarrison`) : rien à déplacer.
+- Une tournée basée au QG perd sa base : elle bascule sur l'entrepôt ; sans point de chargement,
+  la tournée s'arrête. Celle qui rentrait au QG tombé finit coupée à l'arrivée, et le camion rentre
+  seul à l'entrepôt avec sa charge. Les troupes postées au QG sont déjà au sol (`groundGarrison`) :
+  rien à déplacer.
 - Un joueur sans QG se **voit** : la dépêche de chute le dit à lui et, comme l'élimination
   aujourd'hui, à qui connaît le QG ; la vue sert la date de chute (`players.hqFellAt`, optionnel)
   et le décompte de la relève.

@@ -195,14 +195,16 @@ async function loopBaseFor(ctx: QueryCtx, troop: Doc<'troops'>): Promise<Doc<'bu
 
 /**
  * **Les tournées basées au QG tombé repartent de l'entrepôt** (ADR 0048 §2, #744) : du point de
- * chargement le plus proche du QG perdu (`nearestLoadingOf`). Celle qui roule garde son pas et y
- * reviendra ; celle qui attendait au QG gagne sa nouvelle base. Sans point de chargement, la
- * tournée s'arrête où elle est.
+ * chargement le plus proche du QG perdu (`nearestLoadingOf`). Celle qui roule vers un arrêt garde
+ * son pas et reviendra à la nouvelle base ; celle qui rentrait au QG tombé y finit coupée à
+ * l'arrivée (`atBase`), et le camion rentre seul à l'entrepôt avec sa charge. Celle qui attendait
+ * au QG gagne sa nouvelle base. Sans point de chargement, la tournée s'arrête où elle est.
  */
 export async function rebaseTours(
   ctx: MutationCtx,
   playerId: Id<'players'>,
   fallen: Doc<'buildings'>,
+  buildings: ReadonlyArray<Doc<'buildings'>>,
   now: number,
 ): Promise<void> {
   const based = (
@@ -212,7 +214,7 @@ export async function rebaseTours(
       .collect()
   ).filter((troop) => troop.tour?.base === fallen._id);
   if (based.length === 0) return;
-  const mine = (await playerBuildings(ctx, playerId)).map((building) => ({
+  const mine = buildings.map((building) => ({
     id: building._id,
     key: canonicalBuildingKey(building.key),
     point: pointOfBuilding(building),
@@ -231,6 +233,8 @@ export async function rebaseTours(
     if (marching.has(troop._id)) continue;
     if (!(await leg(ctx, rebased, { kind: 'base' }))) await stopTour(ctx, rebased, now, 'road');
   }
+  /** Des camions partent pour l'entrepôt : la réévaluation de la chute les précédait. */
+  await reassessDetection(ctx, fallen.seasonId, now, playerId);
 }
 
 /**

@@ -414,6 +414,20 @@ export async function freezeQueue(
   await ctx.db.patch(head._id, { finishesAt: null, frozenMs: Math.max(0, head.finishesAt - now) });
 }
 
+/** Toutes les files d'un joueur d'un coup : seule une tête de file est datée, elle seule se fige. */
+export async function freezeQueues(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  now: number,
+): Promise<void> {
+  for (const batch of await recruitmentsOf(ctx, playerId))
+    if (batch.finishesAt !== null)
+      await ctx.db.patch(batch._id, {
+        finishesAt: null,
+        frozenMs: Math.max(0, batch.finishesAt - now),
+      });
+}
+
 /** **Un niveau accélère** (ADR 0031) : la durée du barème, raccourcie au niveau du site de
  *  projection du rôle ; l'infanterie levée ailleurs forme au niveau 1 (`formedMinutes`, ADR 0047).
  *  La Blitz forme en `BLITZ.recruitMinutes`, sans niveau. */
