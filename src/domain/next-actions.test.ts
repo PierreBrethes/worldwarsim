@@ -434,16 +434,20 @@ describe('a Blitz', () => {
 /** **La relève attend le tombé** (ADR 0048 §3, #739) : seule attente sans QG, comptée à l'horloge. */
 describe('a fallen headquarters', () => {
   const HOUR = 3_600_000;
-  const fallen = (linked = true) =>
-    board({
-      nation: 'france',
-      hqLevel: 0,
-      hqFellAt: 0,
-      buildings: [],
-      regions: [
-        { id: 'FRA-1', name: 'Rhône', point: [4.8, 45.7], linked, site: { outpostId: null } },
-      ],
-    } as unknown as Partial<PlayerView['me']>);
+  const fallen = (linked = true, captures: PlayerView['captures'] = []) =>
+    board(
+      {
+        nation: 'france',
+        hqLevel: 0,
+        hqFellAt: 0,
+        buildings: [],
+        regions: [
+          { id: 'FRA-1', name: 'Rhône', point: [4.8, 45.7], linked, site: { outpostId: null } },
+        ],
+      } as unknown as Partial<PlayerView['me']>,
+      [],
+      captures,
+    );
 
   it('counts down to the raise, then offers it on the personal board', () => {
     const [waiting] = nextActionsOf(fallen(), 9 * HOUR);
@@ -453,6 +457,12 @@ describe('a fallen headquarters', () => {
       { kind: 'hqRaise', targets: [{ kind: 'surface', surface: 'personalBoard' }] },
     ]);
     expect(nextActionsOf(fallen(), 12 * HOUR)[0]!.label).not.toBe(waiting!.label);
+  });
+
+  it('keeps the site he is losing first, above the raise', () => {
+    expect(
+      nextActionsOf(fallen(true, [capture('defender')]), 9 * HOUR).map((line) => line.kind),
+    ).toEqual(['siteUnderCapture', 'hqRaise']);
   });
 
   it('says his soil is all held, rather than offering a raise nothing takes', () => {

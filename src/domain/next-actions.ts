@@ -112,7 +112,8 @@ export function nextActionsOf(
    * peut pas lever n'est pas une attente, c'est un reproche.
    */
   const raise = raiseStandingOf(view, now);
-  if (raise !== null) return raiseLine(raise, now);
+  /** Le site qu'il est en train de perdre reste en tête : la relève n'efface pas une capture. */
+  if (raise !== null) return [...captureLines(view, now), ...raiseLine(raise, now)];
   if (view.me.hqLevel === 0) return foundationLine(view);
   const names = stationNames(view);
   const marching = marchingTroopIds(view.arcs);
