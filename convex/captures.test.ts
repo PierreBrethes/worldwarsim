@@ -1958,6 +1958,108 @@ describe('a Mondiale headquarters', () => {
         expect(after.research).toMatchObject({ card: 'carrier', since: Date.now() });
       });
 
+      /** Revue de #738 : le lot dégelé a une date neuve ; l'ancien rendez-vous, resté au
+       *  planning, ne le livre pas douze heures trop tôt. */
+      it('lets the old appointment of a thawed batch deliver nothing', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const loser = await playerOf(t, guest);
+        const barracks = await building(t, guest, PSKOV);
+        const batch = await t.run((ctx) =>
+          ctx.db.insert('recruitments', {
+            playerId: loser._id,
+            buildingId: barracks,
+            role: 'infantry',
+            tier: 1,
+            rank: 0,
+            finishesAt: MIDDAY + 30 * HOUR,
+          }),
+        );
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        await raise(t, guest);
+        const troops = async () =>
+          (await t.run((ctx) => ctx.db.query('troops').collect())).filter(
+            (troop) => troop.playerId === loser._id,
+          ).length;
+        const before = await troops();
+
+        vi.setSystemTime(MIDDAY + 30 * HOUR);
+        await t.mutation(internal.troops.deliver, { recruitmentId: batch });
+
+        expect(await troops()).toBe(before);
+        expect(await t.run((ctx) => ctx.db.get(batch))).not.toBeNull();
+      });
+
+      it('refuses a region of his soil another holds: his old headquarters', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const old = await headquartersOf(t, guest);
+        const fellAt = await fallOf(t, seat, old);
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        await expect(raise(t, guest, old.regionId)).rejects.toThrow('HQ_RAISE_REGION_HELD');
+      });
+
+      /** Tout son sol décoloré, lu sur la couleur retenue comme la vue la lit. */
+      const holdAllHisSoil = async (t: Bench, seat: Seat) => {
+        const loser = await playerOf(t, seat);
+        const russia = allRegions()
+          .filter((region) => region.country === 'RUS')
+          .map((region) => region.id);
+        await t.run((ctx) =>
+          ctx.db.patch(loser._id, { linkage: { ...loser.linkage!, unlinked: russia } }),
+        );
+      };
+
+      it('refuses it when all his soil is held, and says so when it opens', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        await holdAllHisSoil(t, guest);
+        await expect(raise(t, guest)).rejects.toThrow('HQ_RAISE_HOME_HELD');
+        await t.mutation(internal.constructions.raiseOpens, {
+          playerId: (await playerOf(t, guest))._id,
+          fellAt,
+        });
+        expect(await noticesOf(t, guest, 'hqRaiseOpen')).toMatchObject([{ homeHeld: true }]);
+      });
+
+      it('raises it on a region of his soil under an outpost of his', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const loser = await playerOf(t, guest);
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        const { lon, lat } = pointOfRegion(HOME);
+        await t.run((ctx) =>
+          ctx.db.insert('outposts', {
+            seasonId: loser.seasonId,
+            playerId: loser._id,
+            point: { lon: lon + 0.6, lat },
+            hostCountry: 'RUS',
+            level: 1,
+            foundedAt: MIDDAY - 1,
+            disabledUntil: null,
+            immuneUntil: null,
+          }),
+        );
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        expect(await raise(t, guest)).toMatchObject({ level: 1 });
+      });
+
+      it('writes no opening once he raised it first', async () => {
+        const t = boot();
+        const { seat, guest } = await threeAtTable(t);
+        const fellAt = await fallOf(t, seat, await headquartersOf(t, guest));
+        vi.setSystemTime(fellAt + 12 * HOUR);
+        await raise(t, guest);
+        await t.mutation(internal.constructions.raiseOpens, {
+          playerId: (await playerOf(t, guest))._id,
+          fellAt,
+        });
+        expect(await noticesOf(t, guest, 'hqRaiseOpen')).toEqual([]);
+      });
+
       it('falls a second time, and raises a second time', async () => {
         const t = boot();
         const { seat, guest } = await threeAtTable(t);

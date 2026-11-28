@@ -63,7 +63,7 @@ import { isOnRegionCoast } from './coast';
 import { fail, type ErrorCode } from './errors';
 import { foundationOwedBy, pointOfBuilding, regionFacts, regionOfOutpost } from './regions';
 import { groundOf, linkedOn } from './holding';
-import { hqRaiseRefusalOf } from '../src/domain/hq-raise';
+import { hqRaiseRefusalOf, type HqRaiseRefusal } from '../src/domain/hq-raise';
 import { startLanes } from './troops';
 import { anchorAt, anchored, isReached, sitesOf } from './sites';
 import { credit, debit, economyOf, rearmDryWakeUp, settle } from './resources';
@@ -145,17 +145,6 @@ export const start = mutation({
     const now = Date.now();
 
     /**
-     * **The foundation is placed, never offered.** Choosing the region is the one gesture of
-     * the opening that is a decision; the price and the wait on what is not one are what the
-     * season takes back. So as long as a key of the foundation is still owed, its first
-     * placement costs nothing and stands at once — every other rule above having already had
-     * its say: reach, deposit, spacing.
-     *
-     * It never enters the queue: there is nothing to wait for and nothing to bill, so it has
-     * no rank, no refund and no turn — a playtest lost three free placements behind a paid
-     * mill the day it did (19/08).
-     */
-    /**
      * **La relève** (ADR 0048 §3) : la dette du QG est réglée à sa chute (`settledFoundation`),
      * donc elle n'est pas une pose du socle, et elle n'entre pas non plus dans la file payée.
      * Gratuite, au niveau 1, sans les troupes offertes du premier QG, posée à l'instant — la
@@ -185,6 +174,17 @@ export const start = mutation({
       return { finishesAt: now, cost: {}, level: HQ_LEVEL_AT_LAUNCH, rank: null };
     }
 
+    /**
+     * **The foundation is placed, never offered.** Choosing the region is the one gesture of
+     * the opening that is a decision; the price and the wait on what is not one are what the
+     * season takes back. So as long as a key of the foundation is still owed, its first
+     * placement costs nothing and stands at once — every other rule above having already had
+     * its say: reach, deposit, spacing.
+     *
+     * It never enters the queue: there is nothing to wait for and nothing to bill, so it has
+     * no rank, no refund and no turn — a playtest lost three free placements behind a paid
+     * mill the day it did (19/08).
+     */
     if (owedFreely(player, buildings, building, point)) {
       /** **Une pose offerte se tient à l'instant** : c'est sa fin de chantier, et la course sur le
        *  gisement s'y tranche comme à `finish` — rien n'est posé, rien n'était dû, le tenant est
@@ -963,14 +963,15 @@ async function refusalFor(
 
 /**
  * **La relève lue sur la couleur retenue** (`linkedOn`, comme la vue) : le sol de son pays, et la
- * région visée, libres si elles portent sa couleur.
+ * région visée, libres si elles portent sa couleur. Sans région, ce qui la retient sans lieu (trop
+ * tôt, sol tout tenu) : ce que dit la dépêche de son ouverture.
  */
 async function raiseRefusalFor(
   ctx: QueryCtx,
   player: Doc<'players'>,
   sites: Awaited<ReturnType<typeof sitesOf>>,
-  region: NonNullable<ReturnType<typeof regionFacts>>,
-): Promise<Refusal | null> {
+  region: NonNullable<ReturnType<typeof regionFacts>> | null,
+): Promise<HqRaiseRefusal | null> {
   const now = Date.now();
   const homeCountry = sites.homeCountry ?? '';
   const ground = groundOf(player, false, sites.buildings, sites.outposts, now);
@@ -980,7 +981,10 @@ async function raiseRefusalFor(
     now,
     hqFellAt: player.hqFellAt!,
     homeCountry,
-    region: { country: region.country, linked: mine(region.id) },
+    region:
+      region === null
+        ? { country: homeCountry, linked: true }
+        : { country: region.country, linked: mine(region.id) },
     homeRegions: [...ground.values()]
       .filter((home) => home.country === homeCountry)
       .map((home) => ({ country: home.country, linked: mine(home.id) })),
@@ -1014,18 +1018,18 @@ export const raiseOpens = internalMutation({
     if (player === null || player.hqFellAt !== fellAt) return;
     const buildings = await playerBuildings(ctx, playerId);
     if (!withoutHqIn(player, buildings) || !(await seasonStillPlays(ctx, playerId))) return;
-    const sites = await sitesOf(ctx, player, { buildings });
-    const now = Date.now();
-    const ground = groundOf(player, false, buildings, sites.outposts, now);
-    const held = await linkedOn(ctx, player, ground, now);
-    const free = [...ground.values()].some(
-      (region) => region.country === sites.homeCountry && held.get(region.id) === playerId,
+    const refusal = await raiseRefusalFor(
+      ctx,
+      player,
+      await sitesOf(ctx, player, { buildings }),
+      null,
     );
+    if (refusal?.code === 'HQ_RAISE_TOO_EARLY') return;
     await ctx.db.insert('notices', {
       playerId,
-      at: now,
+      at: Date.now(),
       kind: 'hqRaiseOpen',
-      ...(free ? {} : { homeHeld: true as const }),
+      ...(refusal?.code === 'HQ_RAISE_HOME_HELD' ? { homeHeld: true as const } : {}),
     });
   },
 });

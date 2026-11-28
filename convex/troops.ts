@@ -272,8 +272,10 @@ export const deliver = internalMutation({
   handler: async (ctx, { recruitmentId }) => {
     const batch = await ctx.db.get(recruitmentId);
     if (!batch) return;
-    /** Un rendez-vous que la file a quitté : figée par une frappe, elle ne livre qu'à son réveil. */
+    /** Un rendez-vous que la file a quitté : figée (une frappe, son QG tombé), elle ne livre qu'à
+     *  son réveil ; réveillée, à sa date neuve, pas à l'ancienne restée au planning. */
     if (batch.frozenMs !== undefined) return;
+    if (batch.finishesAt === null || batch.finishesAt > Date.now()) return;
     const season = await playingSeason(ctx, batch.playerId);
     if (season === null) return;
 

@@ -955,10 +955,12 @@ export const finishRecruitments = internalMutation({
         .filter((q) => q.eq(q.field('playerId'), playerId))
         .collect()
     ).filter((batch) => batch.finishesAt !== null);
-    for (const batch of batches)
-      await ctx.scheduler.runAfter(afterMs ?? 0, internal.troops.deliver, {
-        recruitmentId: batch._id,
-      });
+    /** Avancée à l'instant du rendez-vous : `troops.deliver` ne livre rien avant sa date. */
+    const at = Date.now() + (afterMs ?? 0);
+    for (const batch of batches) {
+      await ctx.db.patch(batch._id, { finishesAt: at });
+      await ctx.scheduler.runAt(at, internal.troops.deliver, { recruitmentId: batch._id });
+    }
     return batches.length;
   },
 });

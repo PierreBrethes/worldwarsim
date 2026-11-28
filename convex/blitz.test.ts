@@ -380,6 +380,7 @@ describe('le recrutement de la Blitz', () => {
     const batch = await t.run((ctx) => ctx.db.get(recruitmentId));
     expect(batch!.finishesAt).toBe(MIDDAY + BLITZ.recruitMinutes * MINUTE);
 
+    vi.setSystemTime(batch!.finishesAt!);
     await t.mutation(internal.troops.deliver, { recruitmentId });
     expect((await troopsOf(t, me._id)).map((troop) => troop.stationedAt)).toContain(hq._id);
   });
@@ -409,6 +410,7 @@ describe('le recrutement de la Blitz', () => {
       tier: 1,
     });
     await t.run((ctx) => ctx.db.patch(guard!._id, { stationedAt: hq._id }));
+    vi.setSystemTime(MIDDAY + BLITZ.recruitMinutes * MINUTE);
     await t.mutation(internal.troops.deliver, { recruitmentId });
     const [lon, lat] = pointOfBuilding(hq)!;
     expect(
