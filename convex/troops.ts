@@ -13,7 +13,7 @@ import {
 } from '../src/domain/troops';
 import type { UnitDomain } from '../src/domain/troops';
 import type { BuildingKey, UnitRole } from '../src/domain/ids';
-import { levelOf, playerBuildings } from './buildingReads';
+import { levelOf, playerBuildings, withoutHqIn } from './buildingReads';
 import { blitzRecruitRefusalOf, fundsAt } from '../src/domain/blitz';
 import { modeOf } from '../src/domain/season-mode';
 import { integrityOf } from '../src/domain/integrity';
@@ -384,8 +384,10 @@ export async function startLanes(
    */
   if ((await economyOf(ctx, head.playerId, now)).starving) return;
   /** **Une caserne désactivée ne forme rien** (ADR 0046 §6), de la même façon : la file attend, et
-   *  `restoreAfterDisabling` la réveille à son retour. */
+   *  `restoreAfterDisabling` la réveille à son retour. Sans QG non plus (ADR 0048 §2), jusqu'à sa
+   *  relève. */
   if (building !== null && integrityOf(building, now) === 'disabled') return;
+  if (player !== null && withoutHqIn(player, await playerBuildings(ctx, player._id))) return;
 
   for (const batch of idle) {
     /** Daté au départ, au niveau du site d'alors : une élévation plus tard ne le redate pas, le

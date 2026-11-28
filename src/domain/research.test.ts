@@ -16,6 +16,7 @@ import {
   researchProgressOf,
   searcherLevel,
   researchRefusalOf,
+  researchHaltOf,
   researchRunsOf,
   roleLockOf,
   slotCardsOf,
@@ -142,6 +143,13 @@ describe('putting a card on the research centre', () => {
     expect(researchRefusalOf('escort', { ...ready, halted: 'hq', centerLevel: null })).toEqual({
       code: 'RESEARCH_NEEDS_CENTER',
     });
+  });
+
+  /** ADR 0048 §2 (#744) : sans QG, aucune carte ne se pose, et le refus le dit. */
+  it('refuses any card while the headquarters is fallen, before the price', () => {
+    expect(
+      researchRefusalOf('escort', { ...ready, halted: 'hqFallen', stocks: { ...stocks, coal: 0 } }),
+    ).toEqual({ code: 'HQ_FALLEN' });
   });
 
   it('names the card to research first', () => {
@@ -276,16 +284,24 @@ describe('researchRunsOf', () => {
   const out = { disabledUntil: NOW + 1 };
 
   it('runs a card on a centre in service, and on none without one', () => {
-    expect(researchRunsOf([center, hq], NOW, false)).toBe(true);
-    expect(researchRunsOf([hq], NOW, true)).toBe(false);
+    expect(researchRunsOf([center, hq], NOW, false, null)).toBe(true);
+    expect(researchRunsOf([hq], NOW, true, null)).toBe(false);
   });
 
   it('holds every card under a disabled centre', () => {
-    expect(researchRunsOf([{ ...center, ...out }, hq], NOW, true)).toBe(false);
+    expect(researchRunsOf([{ ...center, ...out }, hq], NOW, true, null)).toBe(false);
   });
 
   it('lets a begun card run under a disabled headquarters, and holds a fresh one', () => {
-    expect(researchRunsOf([center, { ...hq, ...out }], NOW, true)).toBe(true);
-    expect(researchRunsOf([center, { ...hq, ...out }], NOW, false)).toBe(false);
+    expect(researchRunsOf([center, { ...hq, ...out }], NOW, true, null)).toBe(true);
+    expect(researchRunsOf([center, { ...hq, ...out }], NOW, false, null)).toBe(false);
+  });
+
+  /** ADR 0048 §2 (#744) : sans QG, la carte commencée finit, aucune autre ne démarre. */
+  it('lets a begun card run without a headquarters, and holds a fresh one', () => {
+    expect(researchRunsOf([center], NOW, true, NOW - 1)).toBe(true);
+    expect(researchRunsOf([center], NOW, false, NOW - 1)).toBe(false);
+    expect(researchRunsOf([center, hq], NOW, false, NOW - 1)).toBe(true);
+    expect(researchHaltOf([center, { ...hq, captured: true }], NOW, NOW - 1)).toBe('hqFallen');
   });
 });

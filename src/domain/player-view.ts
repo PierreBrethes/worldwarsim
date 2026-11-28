@@ -1587,6 +1587,8 @@ export type PlayerView = {
     /** **Son QG de départ est tombé, à cette heure** (Blitz) ; `null` s'il n'est pas éliminé —
      *  une capitulation n'en écrit pas. */
     readonly eliminatedAt: number | null;
+    /** **L'heure où son QG est tombé** (Mondiale, ADR 0048), `null` s'il tient le sien. */
+    readonly hqFellAt: number | null;
     readonly homePosition: LonLat;
     /** **La capitale de 1940**, servie pour une seule chose : cadrer le plateau d'un joueur qui
      *  n'a pas encore posé son quartier général (décision 1b du 13/09) — sans lui, la carte

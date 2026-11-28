@@ -105,6 +105,8 @@ export type ErrorCode =
   | 'HQ_RAISE_HOME_HELD'
   | 'HQ_RAISE_OFF_HOME'
   | 'HQ_RAISE_REGION_HELD'
+  /** Sans QG (ADR 0048 §2, `withoutHqAt`) : aucune carte de recherche ne démarre avant sa relève. */
+  | 'HQ_FALLEN'
   | 'UNKNOWN_BUILDING'
   /** Raser (demande du 15/09) : le mât visé n'est pas à soi, ou c'est le quartier général. */
   | 'NOT_YOURS'

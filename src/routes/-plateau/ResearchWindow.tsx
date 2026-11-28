@@ -116,7 +116,7 @@ export function ResearchWindow({
     running: view.me.research.running?.card ?? null,
     queued: view.me.research.queue,
     centerLevel: level,
-    halted: researchHaltOf(servedBuildings(view.me.buildings), now),
+    halted: researchHaltOf(servedBuildings(view.me.buildings), now, view.me.hqFellAt),
     stocks: stocksOf(view, now),
   };
   const pose =
@@ -380,7 +380,7 @@ const progressText = (
     return fr.research.running(percent, fr.research.time(progress.finishesAt - now));
   /** **Son Centre désactivé** (ADR 0046 §8) : la carte attend son retour, à son heure. */
   const back =
-    researchHaltOf(servedBuildings(view.me.buildings), now) === 'researchCenter'
+    researchHaltOf(servedBuildings(view.me.buildings), now, view.me.hqFellAt) === 'researchCenter'
       ? searcherOf(view.me.buildings)?.restoresAt
       : undefined;
   return back === undefined

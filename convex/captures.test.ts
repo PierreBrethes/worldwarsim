@@ -4,6 +4,7 @@ import { api, internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import type { UnitRole } from '../src/domain/ids';
 import { nominalStrength } from './constants';
+import { startLanes } from './troops';
 import { push } from '../src/domain/push';
 import { heldOver } from './holding';
 import { reassessDetection } from './movement/detection';
@@ -1559,6 +1560,174 @@ describe('a Mondiale headquarters', () => {
     );
     expect((await t.run((ctx) => ctx.db.get(raised._id)))!.playerId).toBe(winner._id);
     expect(food).toBeLessThanOrEqual(400);
+  });
+
+  /** **Sans QG, ce qui en dépend se gèle** (ADR 0048 §2, #744). */
+  describe('without a headquarters', () => {
+    /** `posted` : ce qui se poste au QG une fois la capture engagée, sans la changer en combat. */
+    const fallOf = async (
+      t: Bench,
+      seat: Seat,
+      hq: Doc<'buildings'>,
+      posted: () => Promise<unknown> = async () => {},
+    ) => {
+      await take(t, seat, hq);
+      await posted();
+      const fall = (await capturesOf(t)).find(
+        (capture) => capture.target.kind === 'building' && capture.target.buildingId === hq._id,
+      )!;
+      vi.setSystemTime(fall.completesAt);
+      await t.mutation(internal.captures.complete, {
+        captureId: fall._id,
+        expectedAt: fall.completesAt,
+      });
+      await t.finishInProgressScheduledFunctions();
+      return fall.completesAt;
+    };
+
+    it('freezes the works head that runs, and starts no other, nor refunds them', async () => {
+      const t = boot();
+      const { seat, guest } = await threeAtTable(t);
+      const hq = await headquartersOf(t, guest);
+      const loser = await playerOf(t, guest);
+      const [running, next] = await t.run(async (ctx) => [
+        await ctx.db.insert('constructions', {
+          playerId: loser._id,
+          building: 'farm',
+          regionId: 'RUS-2371',
+          point: pointOfRegion('RUS-2371'),
+          level: 1,
+          rank: 0,
+          finishesAt: MIDDAY + 99 * HOUR,
+        }),
+        await ctx.db.insert('constructions', {
+          playerId: loser._id,
+          building: 'mine',
+          regionId: PSKOV,
+          point: pointOfRegion(PSKOV),
+          level: 1,
+          rank: 1,
+          finishesAt: null,
+        }),
+      ]);
+
+      const fellAt = await fallOf(t, seat, hq);
+      await t.mutation(internal.constructions.resume, { playerId: loser._id });
+
+      const after = await t.run(async (ctx) => [await ctx.db.get(running), await ctx.db.get(next)]);
+      expect(after[0]).toMatchObject({ finishesAt: null, frozenMs: MIDDAY + 99 * HOUR - fellAt });
+      expect(after[1]).toMatchObject({ finishesAt: null });
+      expect(after[1]!.frozenMs).toBeUndefined();
+    });
+
+    it('freezes the batches its barracks form, and starts none', async () => {
+      const t = boot();
+      const { seat, guest } = await threeAtTable(t);
+      const hq = await headquartersOf(t, guest);
+      const loser = await playerOf(t, guest);
+      const barracks = await building(t, guest, PSKOV);
+      const [formed, waiting] = await t.run(async (ctx) => [
+        await ctx.db.insert('recruitments', {
+          playerId: loser._id,
+          buildingId: barracks,
+          role: 'infantry',
+          tier: 1,
+          rank: 0,
+          finishesAt: MIDDAY + 30 * HOUR,
+        }),
+        await ctx.db.insert('recruitments', {
+          playerId: loser._id,
+          buildingId: barracks,
+          role: 'infantry',
+          tier: 1,
+          rank: 1,
+          finishesAt: null,
+        }),
+      ]);
+
+      const fellAt = await fallOf(t, seat, hq);
+      vi.setSystemTime(MIDDAY + 40 * HOUR);
+      // A delivery or the end of a famine wakes the queue: it stays frozen.
+      await t.run((ctx) => startLanes(ctx, barracks, Date.now()));
+
+      const after = await t.run(async (ctx) => [
+        await ctx.db.get(formed),
+        await ctx.db.get(waiting),
+      ]);
+      expect(after[0]).toMatchObject({ finishesAt: null, frozenMs: MIDDAY + 30 * HOUR - fellAt });
+      expect(after[1]).toMatchObject({ finishesAt: null });
+    });
+
+    it('lets the card that ran finish, starts none after it, and refuses a new one', async () => {
+      const t = boot();
+      const { seat, guest } = await threeAtTable(t);
+      const hq = await headquartersOf(t, guest);
+      await building(t, guest, PSKOV, 1, 'researchCenter');
+      const loser = await playerOf(t, guest);
+      await t.run((ctx) =>
+        ctx.db.patch(loser._id, {
+          research: { card: 'carrier', totalMs: 36 * HOUR, remainingMs: 36 * HOUR, since: MIDDAY },
+          researchQueue: ['escort'],
+        }),
+      );
+
+      await fallOf(t, seat, hq);
+      expect((await playerOf(t, guest)).research).toMatchObject({ card: 'carrier', since: MIDDAY });
+      await expect(t.mutation(api.research.start, { ...guest, card: 'artillery' })).rejects.toThrow(
+        'HQ_FALLEN',
+      );
+
+      vi.setSystemTime(MIDDAY + 36 * HOUR);
+      await t.mutation(internal.research.finish, {
+        playerId: loser._id,
+        finishesAt: MIDDAY + 36 * HOUR,
+      });
+      const after = await playerOf(t, guest);
+      expect(after.researched).toEqual(['carrier']);
+      expect(after.research).toMatchObject({ card: 'escort', since: null });
+    });
+
+    /** Une tournée basée au QG tombé repart de l'entrepôt ; sans entrepôt, elle s'arrête. */
+    it.each([
+      ['onto his warehouse', true],
+      ['to a halt without one', false],
+    ] as const)('moves the tour based at the fallen headquarters %s', async (_, stocked) => {
+      const t = boot();
+      const { seat, guest } = await threeAtTable(t);
+      const hq = await headquartersOf(t, guest);
+      const loser = await playerOf(t, guest);
+      const warehouse = stocked ? await building(t, guest, PSKOV, 1, 'warehouse') : null;
+      const truck = await troop(t, guest, 'landTransport', null);
+      const post = () =>
+        t.run(async (ctx) => {
+          const depot = await ctx.db.insert('outposts', {
+            seasonId: loser.seasonId,
+            playerId: loser._id,
+            point: { lon: 37, lat: 55 },
+            hostCountry: 'RUS',
+            level: 1,
+            foundedAt: MIDDAY - 1,
+            disabledUntil: null,
+            immuneUntil: null,
+          });
+          await ctx.db.patch(truck, {
+            stationedAt: hq._id,
+            tour: {
+              base: hq._id,
+              stops: [depot],
+              consigne: { ammunition: 0, oil: 0, coal: 1 },
+              next: 0,
+            },
+          });
+        });
+
+      await fallOf(t, seat, hq, post);
+
+      const after = (await t.run((ctx) => ctx.db.get(truck)))!;
+      if (warehouse === null) expect(after.tour).toBeUndefined();
+      else expect(after.tour?.base).toBe(warehouse);
+      expect(after.playerId).toBe(loser._id);
+    });
   });
 
   /** **Qui a capitulé ne relève rien** : son QG tombe sans date ni dépêche de chute. */

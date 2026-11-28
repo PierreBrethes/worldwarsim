@@ -1,5 +1,8 @@
 import { v } from 'convex/values';
 import { followCenter } from './research';
+import { freezeWorks } from './constructions';
+import { freezeQueue } from './troops';
+import { rebaseTours } from './tours';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import { internalMutation } from './_generated/server';
@@ -691,8 +694,10 @@ async function conclude(
    *  rien relever. */
   if (falls && loser.defeated !== true) {
     const capturer = (await ctx.db.get(capture.playerId))!;
-    if (mode === 'mondiale' && isBuilding(site)) await tellTheFall(ctx, loser, capturer, site, now);
-    else
+    if (mode === 'mondiale' && isBuilding(site)) {
+      await tellTheFall(ctx, loser, capturer, site, now);
+      await holdWithoutHq(ctx, loser._id, site, now);
+    } else
       await leaveTheWar(
         ctx,
         (await ctx.db.get(capture.seasonId))!,
@@ -705,6 +710,24 @@ async function conclude(
         },
       );
   }
+}
+
+/**
+ * **Sans QG, ce qui en dépend attend sa relève** (ADR 0048 §2, #744) : la tête de chantier et les
+ * lots en formation se figent sur ce qu'il leur restait, la carte de recherche suit son QG
+ * (`followCenter` : celle qui a couru finit), et les tournées basées au QG changent de base.
+ */
+async function holdWithoutHq(
+  ctx: MutationCtx,
+  playerId: Id<'players'>,
+  hq: Doc<'buildings'>,
+  now: number,
+): Promise<void> {
+  await freezeWorks(ctx, playerId, now);
+  for (const building of await playerBuildings(ctx, playerId))
+    await freezeQueue(ctx, building._id, now);
+  await followCenter(ctx, playerId, now);
+  await rebaseTours(ctx, playerId, hq, now);
 }
 
 /**

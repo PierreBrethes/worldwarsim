@@ -36,7 +36,7 @@ import { buildingLabelId } from './building-label-id';
 import { DEPOSIT_POINTS, depositAt, type DepositPoint } from './world';
 import type { Asset } from './nation-assets';
 import { ADM0_BY_NATION, isNation } from './nations';
-import { hqDisabledAt, servedBuildings } from './integrity';
+import { hqDisabledAt, servedBuildings, withoutHqAt } from './integrity';
 
 /**
  * **The whole construction queue as one list**, head first — the running site and everything
@@ -525,6 +525,10 @@ export function raiseRefusalOf(facts: RaiseFacts): RaiseRefusal | null {
 /** **Son QG est désactivé**, lu sur sa vue par la fonction même du serveur (`hqDisabledAt`). */
 export const hqDisabledOf = (view: PlayerView, now: number): boolean =>
   hqDisabledAt(servedBuildings(view.me.buildings), now);
+
+/** **Il est sans QG** (ADR 0048 §2), lu sur sa vue par la fonction même du serveur (`withoutHqAt`). */
+export const withoutHqOf = (view: PlayerView): boolean =>
+  withoutHqAt(view.me.hqFellAt, view.me.buildings);
 
 export function upgradeHold(building: Building, view: PlayerView, now: number): UpgradeHold | null {
   const refusal = raiseRefusalOf({

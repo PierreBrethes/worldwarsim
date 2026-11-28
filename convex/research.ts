@@ -34,7 +34,12 @@ const centerLevelOf = async (ctx: MutationCtx, playerId: Id<'players'>) =>
 
 /** **La carte court** (`researchRunsOf`) : `begun`, elle a déjà couru. */
 const runs = async (ctx: MutationCtx, playerId: Id<'players'>, now: number, begun: boolean) =>
-  researchRunsOf(await searchersOf(ctx, playerId), now, begun);
+  researchRunsOf(
+    await searchersOf(ctx, playerId),
+    now,
+    begun,
+    (await ctx.db.get(playerId))?.hqFellAt ?? null,
+  );
 
 /** La carte suivante prend le Centre : sa durée se fixe ici, au niveau du Centre de ce moment. */
 async function runCard(
@@ -78,7 +83,7 @@ export const start = mutation({
       running: player.research?.card ?? null,
       queued,
       centerLevel: searcherLevel(buildings),
-      halted: researchHaltOf(buildings, now),
+      halted: researchHaltOf(buildings, now, player.hqFellAt ?? null),
       stocks,
     });
     if (refusal !== null) {

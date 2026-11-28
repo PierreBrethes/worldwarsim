@@ -45,6 +45,7 @@ import {
   queueOf,
   samePoint,
   seasonBuildings,
+  withoutHqIn,
 } from './buildingReads';
 import {
   HQ_LEVEL_AT_LAUNCH,
@@ -660,9 +661,11 @@ async function startHead(ctx: MutationCtx, playerId: Id<'players'>, now: number)
   const season = await ctx.db.get(player.seasonId);
   if (!season) return;
 
-  /** **Un QG désactivé ne lance rien** (ADR 0046 §8) : la file attend, sans se relire — sa règle
-   *  refuserait ce qui est payé. `restoreAfterDisabling` la réveille à son retour. */
-  if (hqDisabledIn(await playerBuildings(ctx, playerId), now)) return;
+  /** **Un QG désactivé, ou tombé, ne lance rien** (ADR 0046 §8, ADR 0048 §2) : la file attend,
+   *  sans se relire — sa règle refuserait ce qui est payé. `restoreAfterDisabling` la réveille à
+   *  son retour, la relève du QG à la sienne. */
+  const standing = await playerBuildings(ctx, playerId);
+  if (hqDisabledIn(standing, now) || withoutHqIn(player, standing)) return;
 
   /** Une élévation qui attend la fin d'une désactivation ne tient pas de voie : la suite passe. */
   const waitingOut = new Set<Id<'constructions'>>();

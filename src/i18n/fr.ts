@@ -957,6 +957,8 @@ export const fr = {
       `hors de votre sol — votre quartier général se relève sur une région libre ${ofTheCountry(str(d.country))}`,
     HQ_RAISE_REGION_HELD: (d) =>
       `cette région est tenue par un autre — relevez votre quartier général sur une région libre ${ofTheCountry(str(d.country))}`,
+    HQ_FALLEN: () =>
+      'votre quartier général est tombé : aucune carte ne démarre avant sa relève — celle qui court finit',
     UNKNOWN_BUILDING: () => 'bâtiment inconnu',
     NOT_YOURS: () => 'ce bâtiment n’est pas à vous',
     /** **Le QG ne se rase pas** (question 39, 15/09) : sa destruction serait une révision de
@@ -4413,7 +4415,8 @@ export const fr = {
       `mettre ${lowerFirst(name)} en file pour le niveau ${level}`,
     underway: (time: string) => `en chantier · ${time}`,
     /** Son QG désactivé (ADR 0046 §8) : le chantier attend son retour. */
-    frozen: (time: string) => `figé, QG désactivé · reste ${time}`,
+    frozen: (time: string, fallen = false) =>
+      `figé, QG ${fallen ? 'tombé' : 'désactivé'} · reste ${time}`,
     queued: (rank: number) => `en file · ${rank}ᵉ`,
     lacking: (amount: number, resource: string) => `il manque ${num(amount)} ${resource}`,
   },

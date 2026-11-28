@@ -4,7 +4,7 @@ import { api } from '../../../convex/_generated/api';
 import { fr, upgradeHoldText } from '@/i18n/fr';
 import { Price } from '@/shell/Price';
 import { handleError } from '@/data/errors';
-import { pledgedWork, upgradeHold, type UpgradeHold } from '@/domain/construction';
+import { pledgedWork, upgradeHold, withoutHqOf, type UpgradeHold } from '@/domain/construction';
 import { asDuration } from '@/domain/duration';
 import { speedsUp } from '@/domain/level-speed';
 import { type BuildingKey } from '@/domain/ids';
@@ -120,7 +120,9 @@ function holdText(hold: UpgradeHold, building: Building, view: PlayerView, now: 
             now,
           ),
         );
-        return entry.frozen === true ? fr.works.frozen(left) : fr.works.underway(left);
+        return entry.frozen === true
+          ? fr.works.frozen(left, withoutHqOf(view))
+          : fr.works.underway(left);
       }
       return fr.works.queued(rank + 1);
     }
