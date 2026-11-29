@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import {
   HUD_ENTER_MS,
+  IMAGE_BOUND_MS,
   READY_BOUND_MS,
   entranceOf,
   withoutShot,
@@ -195,11 +196,31 @@ function liftWhenReady(): void {
 function enterHud(): void {
   if (state === null || state.hud === 'entering') return;
   set({ ...state, hud: 'entering' });
-  after(HUD_ENTER_MS, () => {
-    if (waits === null) return;
-    waits.hudIn = true;
-    endWhenDone();
-  });
+  afterImage(() =>
+    after(HUD_ENTER_MS, () => {
+      if (waits === null) return;
+      waits.hudIn = true;
+      endWhenDone();
+    }),
+  );
+}
+
+/**
+ * The sheet plays the HUD's entrance from the first image that shows it, and a board busy
+ * dressing its pieces holds that image back: counted from here, the entrance would be cut short
+ * and its pieces would jump into place. Two frames say the image is on screen; the bound says so
+ * where none is drawn.
+ */
+function afterImage(run: () => void): void {
+  const asked = waits;
+  let told = false;
+  const tell = () => {
+    if (told || waits !== asked) return;
+    told = true;
+    run();
+  };
+  requestAnimationFrame(() => requestAnimationFrame(tell));
+  after(IMAGE_BOUND_MS, tell);
 }
 
 function endWhenDone(): void {

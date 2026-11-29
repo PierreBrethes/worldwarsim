@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HUD_ENTER_MS, READY_BOUND_MS, entranceOf } from '@/domain/entrance';
+import { HUD_ENTER_MS, IMAGE_BOUND_MS, READY_BOUND_MS, entranceOf } from '@/domain/entrance';
 import { setMapMotionSetting } from './mapMotion';
 import {
   beginEntrance,
@@ -32,6 +32,8 @@ beforeEach(() => {
   reduced = false;
   localStorage.clear();
   vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
+  // An image at once, so that the passages below keep the plan's own times.
+  vi.stubGlobal('requestAnimationFrame', (frame: () => void) => (frame(), 0));
 });
 
 afterEach(() => {
@@ -226,6 +228,70 @@ describe('« passer »', () => {
     skipEntrance();
     expect(entranceNow()).toMatchObject({ shot: null, skipped: true });
     expect(hud()).toBe('entering');
+    vi.advanceTimersByTime(HUD_ENTER_MS);
+    expect(entranceNow()).toBeNull();
+  });
+});
+
+/**
+ * **The sheet draws the HUD's entrance from the first image that shows it** (#752), and a board
+ * busy dressing its pieces holds that image back: counted from the moment it is written, the
+ * entrance would be cut short and its pieces would jump into place.
+ */
+describe('the end of the HUD’s entrance', () => {
+  let frames: Array<() => void> = [];
+  const image = () => {
+    const due = frames;
+    frames = [];
+    for (const frame of due) frame();
+  };
+
+  beforeEach(() => {
+    frames = [];
+    vi.stubGlobal('requestAnimationFrame', (frame: () => void) => frames.push(frame));
+  });
+
+  const untilTheHudEnters = () => {
+    beginEntrance(DIRECT);
+    boardReady(true);
+    vi.advanceTimersByTime(entranceOf('direct', 'full').hudAtMs);
+    expect(hud()).toBe('entering');
+  };
+
+  it('is counted from the image that shows it, however late that image is', () => {
+    untilTheHudEnters();
+    vi.advanceTimersByTime(HUD_ENTER_MS + 300);
+    expect(hud()).toBe('entering');
+
+    // The image that holds the change, then the one after it: the first is now on screen.
+    image();
+    image();
+    vi.advanceTimersByTime(HUD_ENTER_MS - 1);
+    expect(hud()).toBe('entering');
+    vi.advanceTimersByTime(1);
+    expect(entranceNow()).toBeNull();
+  });
+
+  it('does not wait for an image that never comes: a hidden tab draws none', () => {
+    untilTheHudEnters();
+    vi.advanceTimersByTime(IMAGE_BOUND_MS + HUD_ENTER_MS);
+    expect(entranceNow()).toBeNull();
+  });
+
+  it('owes nothing to the images of a passage dismissed meanwhile', () => {
+    untilTheHudEnters();
+    dismissEntrance();
+    beginEntrance(DIRECT);
+    image();
+    image();
+    vi.advanceTimersByTime(HUD_ENTER_MS);
+
+    // The next passage counts its own entrance: its veil gone, its HUD is still coming in.
+    boardReady(true);
+    vi.advanceTimersByTime(entranceOf('direct', 'full').liftMs);
+    expect(entranceNow()?.phase).toBe('shown');
+    image();
+    image();
     vi.advanceTimersByTime(HUD_ENTER_MS);
     expect(entranceNow()).toBeNull();
   });

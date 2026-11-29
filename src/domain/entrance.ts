@@ -35,8 +35,15 @@ export type Entrance = {
   readonly hudAtMs: number;
 };
 
-/** The HUD's own entrance, last fade included (`index.css`, `data-entry`). */
+/** The HUD's own entrance, last fade included (`entrance.css`, `data-entry`). */
 export const HUD_ENTER_MS = 460;
+
+/**
+ * How long the HUD's entrance waits for the image that shows it before it is counted anyway: a
+ * hidden tab draws none, and the passage is to end there too.
+ * @a-mesurer a second, well over a slow image and short for a tab nobody looks at
+ */
+export const IMAGE_BOUND_MS = 1000;
 
 /**
  * How long the veil waits for the board once it covers the page, before lifting on whatever there
