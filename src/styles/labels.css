@@ -174,9 +174,10 @@
   border: 0;
   box-shadow: none;
   text-align: center;
-  text-shadow:
-    0 0 3px var(--paper),
-    0 0 3px var(--paper);
+  /* Détouré de papier net, comme le nom d'un fleuve (`map-names.ts`) : le halo flou de 3 px
+     s'éteignait dans le bleu de la nuit et le nom avec lui (revue d'interface du 29/11). */
+  -webkit-text-stroke: 3px var(--paper);
+  paint-order: stroke fill;
 }
 
 .label--deposit .label-line--nature {

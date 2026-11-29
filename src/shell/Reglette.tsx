@@ -91,13 +91,15 @@ export function Reglette({
           </Link>
           <div className="relative grid gap-[2px]">
             {/* L'enseigne ramène à l'accueil (05/10) : sans elle, le plateau ne se quittait que par
-              la déconnexion. */}
+              la déconnexion. Sa cible déborde le mot de 7 px en haut et en bas, au-dessus du nom
+              de nation : l'encre de 10 px ne laissait que 6 px à la souris, le reste ouvrait la
+              fiche de nation (revue d'interface du 29/11). */}
             <span className="flex items-baseline gap-[8px]">
               <Link
                 to="/accueil"
                 title={fr.banner.home}
                 aria-label={fr.banner.home}
-                className="font-(family-name:--font-display) text-[10px] leading-none text-[var(--ink-soft)] italic hover:underline"
+                className="relative z-[1] -my-[7px] py-[7px] font-(family-name:--font-display) text-[10px] leading-none text-[var(--ink-soft)] italic hover:underline"
               >
                 {fr.masthead.article} {fr.masthead.word}
               </Link>

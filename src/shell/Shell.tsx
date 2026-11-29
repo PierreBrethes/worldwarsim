@@ -192,6 +192,10 @@ export function usePublishedEdges(
         ),
         left,
       };
+      // Windows stop above what covers the map's foot and short of the map's buttons (interface
+      // review, 29/11): one rule for every window, read from the same measure as the insets.
+      root.setProperty('--board-foot', `${next.bottom}px`);
+      root.setProperty('--board-right', `${next.right}px`);
       setInsets((held) =>
         held.top === next.top &&
         held.right === next.right &&
@@ -231,6 +235,8 @@ export function usePublishedEdges(
       root.removeProperty('--band-bottom');
       root.removeProperty('--board-bottom');
       root.removeProperty('--board-left');
+      root.removeProperty('--board-foot');
+      root.removeProperty('--board-right');
     };
   }, [board, top, side, foot, narrow, card, chips, strip]);
   return insets;
