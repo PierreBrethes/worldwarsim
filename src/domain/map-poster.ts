@@ -7,7 +7,7 @@ import type { BuildingKey } from './ids';
 import { capturingAt } from './capture';
 import { captureSaid } from './capture-said';
 import { asClockTime, asDatedClock, asDuration, reloadClock } from './duration';
-import { produces } from './economy';
+import { lotOf, networkOf } from './building-sheet';
 import { loadingUntilOf } from './loading';
 import { arcProgressAt } from './arc-timing';
 import type { MapLabel } from './labels';
@@ -341,27 +341,22 @@ function buildingPoster(
       tone: 'cut',
     });
 
-  if (produces(building.key)) {
-    // Rien n'est dit plutôt qu'un « relié » supposé.
-    const linked = view.me.regions.find((region) => region.id === building.regionId)?.linked;
-    if (linked !== undefined)
-      lines.push({
-        kind: 'chip',
-        label: fr.posters.network,
-        chip: linked ? fr.posters.linked : fr.stamps.unlinkedBy(view.me.unlinkedShare),
-        tone: linked ? 'ok' : 'cut',
-      });
-    // Le lot est celui de la chaîne, pas du site : il ne se lit sur un site que s'il en est le seul.
-    const chain = view.me.chains.find((candidate) => candidate.by === building.key);
-    const order = chain?.level === building.level ? chain.order : null;
-    if (order !== null && order.produced < order.ordered) {
-      lines.push({
-        kind: 'row',
-        label: fr.posters.lot,
-        value: fr.posters.lotProgress(order.produced, order.ordered),
-      });
-      bar = order.produced / order.ordered;
-    }
+  const network = networkOf(view, building);
+  if (network !== null)
+    lines.push({
+      kind: 'chip',
+      label: fr.posters.network,
+      chip: network === 'linked' ? fr.posters.linked : fr.stamps.unlinkedBy(view.me.unlinkedShare),
+      tone: network === 'linked' ? 'ok' : 'cut',
+    });
+  const lot = lotOf(view, building);
+  if (lot !== null) {
+    lines.push({
+      kind: 'row',
+      label: fr.posters.lot,
+      value: fr.posters.lotProgress(lot.produced, lot.ordered),
+    });
+    bar = lot.produced / lot.ordered;
   }
 
   /** **La carte que cherche mon Centre de recherche** (#123) : son nom, ce qui lui reste, sa barre. */
