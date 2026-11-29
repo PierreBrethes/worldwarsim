@@ -3,6 +3,7 @@ import { useQueries } from 'convex/react';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { api } from '../../convex/_generated/api';
 import { fr } from '@/i18n/fr';
+import { EntranceVeil } from '@/shell/EntranceVeil';
 import { ErrorScreen } from '@/shell/ErrorScreen';
 import { convexClient } from '@/data/convexClient';
 import { errorMessage } from '@/data/errors';
@@ -55,6 +56,7 @@ function Root() {
   return (
     <>
       {open ? <Outlet /> : <SignedIn />}
+      <EntranceVeil />
       <Notifications />
     </>
   );

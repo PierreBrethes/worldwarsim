@@ -83,6 +83,7 @@ import {
 } from './-plateau/retouch';
 import { useFrameOnOpen } from './-plateau/useFrameOnOpen';
 import { MAT_LIFT, PHONE_LIFT, boardBottomPx, useNarrowScreen } from '@/shell/viewport';
+import { HoldEntrance } from '@/shell/EntranceVeil';
 import { ErrorScreen } from '@/shell/ErrorScreen';
 import { StaleSeat } from '@/shell/StaleSeat';
 import {
@@ -204,6 +205,7 @@ import { convexClient } from '@/data/convexClient';
 import { usePresence } from '@/data/presence';
 import { useBoardView } from '@/data/useBoardView';
 import { keepSeat, readSession, type Seat } from '@/data/session';
+import { dismissEntrance } from '@/data/entrance';
 import { adaptServerView } from '@/data/serverView';
 import { useTelegraph } from '@/data/telegraph';
 import { errorCode, errorMessage, handleError } from '@/data/errors';
@@ -394,6 +396,8 @@ function Board() {
 
 function NoGame() {
   const navigate = useNavigate();
+  /** No board will come: this sheet is not read behind the entrance's veil. */
+  useEffect(dismissEntrance, []);
   return (
     <div className="flex h-full items-center justify-center bg-[var(--desk)] px-6">
       <div className="hud paper-grain w-[520px] max-w-full border border-[var(--ink)] px-[30px] pt-[22px] pb-6 text-center">
@@ -4020,7 +4024,14 @@ function BoardContent({
           réserves et de la clé la remplace, comme le temps que le plateau se charge. */}
               {!blitz && replay !== null && <FootBar view={view} />}
               {!blitz && replay === null && (
-                <Suspense fallback={<FootBar view={view} />}>
+                <Suspense
+                  fallback={
+                    <>
+                      <HoldEntrance />
+                      <FootBar view={view} />
+                    </>
+                  }
+                >
                   <PersonalBoard
                     view={view}
                     seat={seat}
@@ -4090,12 +4101,6 @@ function BoardContent({
                   }}
                 />
               )}
-              {/* the curtain extends the launch's black until the map's first frame */}
-              <div
-                aria-hidden
-                className="pointer-events-none fixed inset-0 z-[var(--z-veil)] bg-[var(--desk)]"
-                style={{ animation: 'curtain-rise .9s ease forwards' }}
-              />
             </RazeContext.Provider>
           </ReplayLaunch.Provider>
         </SheetCount.Provider>

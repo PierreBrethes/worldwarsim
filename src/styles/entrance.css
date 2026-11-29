@@ -1,0 +1,270 @@
+/* **The entrance to the board** (#751, #752): one veil above the pages, from the page the player
+   leaves to the map drawn under it, then the HUD's own entrance. The store keeps the passage's
+   phase (`data/entrance.ts`) and the veil writes it on itself; this sheet only draws it. Motion
+   follows the setting on the root: reduced keeps the fades, cut keeps none. */
+
+.entrance {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-veil);
+  /* How long the lift fades, written by the veil from the passage's plan. */
+  --lift: 520ms;
+}
+
+/* Lifted, the veil is only an image fading away: the hand goes through it, to the map. */
+.entrance:is([data-phase='lifting'], [data-phase='shown']) {
+  pointer-events: none;
+}
+
+.entrance-desk {
+  position: absolute;
+  inset: 0;
+  background: var(--desk);
+}
+
+/* The home page's desk, its colour and its shade: the sheet seems lifted off it. */
+.entrance[data-kind='resume'] .entrance-desk {
+  background:
+    radial-gradient(120% 95% at 50% 42%, transparent 40%, rgb(8 5 2 / 78%)), var(--map-desk);
+}
+
+/* ---------- the veil comes, each passage its own way ---------- */
+
+/* The seal falls on a lobby left as it was; the black only comes with the flash. */
+.entrance[data-phase='covering'][data-kind='launch'] .entrance-desk {
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.entrance[data-phase='covering'][data-kind='launch']:is([data-cue='2'], [data-cue='3'])
+  .entrance-desk {
+  opacity: 1;
+}
+
+.entrance[data-phase='covering'][data-kind='resume'] .entrance-desk {
+  animation: entrance-cover 300ms ease 140ms both;
+}
+
+@keyframes entrance-cover {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Held, the veil is opaque with neither transition nor animation: an image late on the passage's
+   clock shows nothing of the page changing under it. */
+
+/* ---------- the launch's ceremony: seal, flash, title ---------- */
+
+.entrance-vignette {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 200px color-mix(in srgb, var(--map-desk) 55%, transparent);
+}
+
+.entrance-seal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.entrance[data-cue='1'] .entrance-seal {
+  opacity: 1;
+}
+
+.entrance-seal-frame {
+  border: 3px solid var(--critical);
+  padding: 4px;
+  box-shadow: 0 0 60px rgb(157 70 56 / 25%);
+  transform: rotate(-4deg);
+  animation: entrance-seal 340ms cubic-bezier(0.16, 1.5, 0.3, 1) backwards;
+}
+
+@keyframes entrance-seal {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.5);
+  }
+}
+
+.entrance-seal-face {
+  border: 1px solid var(--critical);
+  background: rgb(157 70 56 / 6%);
+  padding: 16px 30px 14px;
+  text-align: center;
+  color: var(--critical);
+}
+
+.entrance-seal-face b {
+  display: block;
+  font: 800 38px/1.5 var(--font-display);
+  letter-spacing: 0.06em;
+}
+
+.entrance-seal-face span {
+  display: block;
+  margin-top: 6px;
+  font: 11px/1.5 var(--font-mono);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.entrance-flash {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  animation: magnesium-flash 500ms ease-out forwards;
+}
+
+/* ---------- the card: the launch's title, a resumed nation, the wait ---------- */
+
+.entrance-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.entrance-seed {
+  font: 11px/1.5 var(--font-mono);
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--notable);
+}
+
+.entrance-rule {
+  width: min(460px, 80vw);
+  height: 1px;
+  background: var(--ink-quiet);
+}
+
+.entrance-name {
+  font: 800 min(52px, 10vw) / 1.5 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper);
+}
+
+.entrance-sum {
+  max-width: 90vw;
+  font: 11px/1.5 var(--font-mono);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--paper-dim);
+}
+
+/* The flag in the paper's palette, as everywhere off the board (`.os .flag`). */
+.entrance-flag {
+  width: 46px;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 6px;
+  background-size: cover;
+  background-position: center;
+  filter: saturate(0.45) sepia(0.28) brightness(0.85) contrast(1.05);
+  box-shadow: 0 0 0 1px rgb(228 216 189 / 50%);
+}
+
+/* A board long to come says so under the card, its line kept so that the card does not jump. */
+.entrance-late {
+  margin-top: 8px;
+  visibility: hidden;
+}
+
+.entrance[data-late] .entrance-late {
+  visibility: visible;
+  animation: surface-fade 400ms var(--ease-out) both;
+}
+
+.entrance[data-kind='launch'] .entrance-card {
+  opacity: 0;
+  transition: opacity 500ms;
+}
+
+.entrance[data-kind='launch'][data-cue='3'] .entrance-card {
+  opacity: 1;
+}
+
+.entrance[data-kind='launch'] .entrance-rule {
+  width: 0;
+  transition: width 900ms var(--ease-out);
+}
+
+.entrance[data-kind='launch'][data-cue='3'] .entrance-rule {
+  width: min(460px, 80vw);
+}
+
+.entrance[data-kind='resume'] .entrance-card {
+  animation: surface-fade 240ms var(--ease-out) 200ms backwards;
+}
+
+.entrance[data-kind='resume'] .entrance-rule {
+  width: min(360px, 80vw);
+  background: var(--ink-soft);
+  animation: entrance-rule 800ms var(--ease-out) 200ms backwards;
+}
+
+@keyframes entrance-rule {
+  from {
+    width: 0;
+  }
+}
+
+/* « passer » is still offered during the descent, over the map: it brings its own ground. */
+.entrance-skip {
+  position: absolute;
+  right: calc(22px + var(--safe-right));
+  bottom: calc(18px + var(--safe-bottom));
+  cursor: pointer;
+  border: 1px solid var(--ink-quiet);
+  background: color-mix(in srgb, var(--desk) 82%, transparent);
+  padding: 7px 14px;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--paper-dim-2);
+  pointer-events: auto;
+}
+
+.entrance-skip:is(:hover, :focus-visible) {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+/* ---------- the veil lifts: the card first, the ground after ---------- */
+
+/* `[data-kind]` selects nothing: it gives these rules the weight of a passage's own, which they
+   are to override. */
+.entrance[data-kind]:is([data-phase='lifting'], [data-phase='shown'])
+  :is(.entrance-desk, .entrance-vignette) {
+  opacity: 0;
+  transition: opacity var(--lift) ease;
+}
+
+.entrance[data-kind]:is([data-phase='lifting'], [data-phase='shown']) .entrance-card {
+  opacity: 0;
+  transition: opacity calc(var(--lift) * 0.55) ease;
+}
+
+/* ---------- the motion setting ---------- */
+
+/* Reduced: the seal is laid at once and the flash does not go; the fades remain. */
+:root[data-motion='reduced'] .entrance-seal-frame {
+  animation-name: surface-fade;
+}
+
+:root:is([data-motion='reduced'], [data-motion='off']) .entrance-flash {
+  display: none;
+}
+
+:root[data-motion='off'] .entrance,
+:root[data-motion='off'] .entrance * {
+  animation: none !important;
+  transition: none !important;
+}
