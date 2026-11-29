@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { fr } from '@/i18n/fr';
+import { dismissEntrance } from '@/data/entrance';
 import { errorMessage, unexpected } from '@/data/errors';
 import { checkEdition, isStale } from '@/data/edition';
 
@@ -63,6 +64,8 @@ function ScreenFrame({
   children?: ReactNode;
 }) {
   const navigate = useNavigate();
+  /** No way out is read behind the entrance's veil: the board it waits for will not come. */
+  useEffect(dismissEntrance, []);
 
   return (
     <div className="flex h-full items-center justify-center bg-[var(--desk)] px-6">

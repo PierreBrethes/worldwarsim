@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   Outlet,
   RouterProvider,
@@ -12,7 +12,8 @@ import { ConvexProvider, type ConvexReactClient } from 'convex/react';
 import { getFunctionName } from 'convex/server';
 import { ConvexError } from 'convex/values';
 import { afterEach, expect, it, vi } from 'vitest';
-import { fr } from '@/i18n/fr';
+import { clockLabel, fr, placeLabel } from '@/i18n/fr';
+import { dismissEntrance, entranceNow } from '@/data/entrance';
 import { invitationUrl } from '@/domain/off-season';
 import type { Seat } from '@/data/session';
 import { FIRST_SEVEN } from '@/domain/strategic-points';
@@ -20,6 +21,13 @@ import { THEATRE_DRAW } from '@/domain/operation-order';
 import { WORLD_BOX } from '@/emblems/EngravedMap';
 import { PHONE } from '@/shell/viewport';
 import { ConnectedLobby } from './Lobby';
+
+/**
+ * The board asked for ahead is `warm.test.ts`'s to check: here the lobby only has to ask. Left
+ * real, the warm-up subscribes on the backend a developer's `.env.local` names.
+ */
+const warm = vi.hoisted(() => ({ warmBoard: vi.fn(), warmView: vi.fn() }));
+vi.mock('../-plateau/warm', () => warm);
 
 /** jsdom n'évalue aucune requête média et ne mesure rien. */
 const noMedia = (query: string) => ({
@@ -31,6 +39,10 @@ const noMedia = (query: string) => ({
 vi.stubGlobal('matchMedia', noMedia);
 afterEach(() => {
   cleanup();
+  dismissEntrance();
+  warm.warmBoard.mockClear();
+  warm.warmView.mockClear();
+  vi.useRealTimers();
   vi.stubGlobal('matchMedia', noMedia);
 });
 vi.stubGlobal(
@@ -131,14 +143,18 @@ function mount(
     path: '/',
     component: () => <ConnectedLobby seat={SEAT} />,
   });
+  const board = createRoute({
+    getParentRoute: () => root,
+    path: '/plateau',
+    component: () => <p>plateau</p>,
+  });
+  const router = createRouter({
+    routeTree: root.addChildren([salon, board]),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  });
   render(
     <ConvexProvider client={client}>
-      <RouterProvider
-        router={createRouter({
-          routeTree: root.addChildren([salon]),
-          history: createMemoryHistory({ initialEntries: ['/'] }),
-        })}
-      />
+      <RouterProvider router={router} />
     </ConvexProvider>,
   );
   const sent = () =>
@@ -146,7 +162,7 @@ function mount(
       getFunctionName(reference as Parameters<typeof getFunctionName>[0]),
       args,
     ]);
-  return { sent };
+  return { sent, serve, router };
 }
 
 /** Les boutons de la place : ce que la table me propose de faire, hors drapeaux et télégraphe. */
@@ -552,4 +568,74 @@ it('marks a bot at the table, and lets the founder alone take it off', async () 
   ]);
   await screen.findAllByText('Bot1');
   expect(screen.queryByRole('button', { name: fr.table.removeBot('Bot1') })).toBeNull();
+});
+
+/**
+ * **The launch is the veil's** (#751): the lobby hands it its card and the way to the board, and
+ * stays as the players were looking at it while the seal falls. It used to play the ceremony
+ * itself, over a table that changed under the seal, then cut to a black loading screen.
+ */
+const TABLE = [
+  player('Pierre', { creator: true, mine: true, nation: 'france', ready: true }),
+  player('Léa', { nation: 'germany', ready: true }),
+];
+
+it('hands a launch to the entrance above the pages, with what its title says', async () => {
+  const { serve } = mount(TABLE);
+  await screen.findByText(fr.table.allReadyYou);
+  expect(entranceNow()).toBeNull();
+
+  act(() => serve(lobbyOf(TABLE, { status: 'launched' })));
+
+  await waitFor(() =>
+    expect(entranceNow()?.card).toEqual({
+      kind: 'launch',
+      region: placeLabel('mondiale', null, fr.launchSequence.world),
+      pace: clockLabel(168),
+      players: 2,
+    }),
+  );
+});
+
+it('asks for the board ahead: its files at a table that can launch, its view as the seal falls', async () => {
+  const { serve, router } = mount(TABLE);
+  await screen.findByText(fr.table.allReadyYou);
+  expect(warm.warmBoard).toHaveBeenCalledWith(router, { personalBoard: true });
+  expect(warm.warmView).not.toHaveBeenCalled();
+
+  act(() => serve(lobbyOf(TABLE, { status: 'launched' })));
+
+  await waitFor(() => expect(warm.warmView).toHaveBeenCalledWith(SEAT));
+});
+
+it('asks for nothing at a table that cannot launch yet', async () => {
+  mount([
+    player('Pierre', { creator: true, mine: true, nation: 'france' }),
+    player('Léa', { nation: 'germany' }),
+  ]);
+  await screen.findByText(fr.table.waitingFor([fr.table.waitReady(1)]));
+  expect(warm.warmBoard).not.toHaveBeenCalled();
+});
+
+it('leaves the table as it was under the seal, then goes to the board once it is covered', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const { serve, router } = mount(TABLE);
+  await screen.findByText(fr.table.allReadyYou);
+
+  act(() => serve(lobbyOf(TABLE, { status: 'launched' })));
+  await waitFor(() => expect(entranceNow()?.phase).toBe('covering'));
+
+  expect(screen.getByText(fr.table.allReadyYou)).toBeTruthy();
+  expect(actions()).toEqual([fr.table.launchSeason]);
+  expect(router.state.location.pathname).toBe('/');
+
+  act(() => {
+    vi.advanceTimersByTime(1700);
+  });
+  await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
+});
+
+it('plays the launch for whoever opens the lobby of a season already at war', async () => {
+  mount(TABLE, undefined, { status: 'launched' });
+  await waitFor(() => expect(entranceNow()?.card.kind).toBe('launch'));
 });

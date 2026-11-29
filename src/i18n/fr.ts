@@ -4913,7 +4913,7 @@ export const fr = {
     header: 'réglages',
     scaleLabel: 'Échelle de l’interface',
     scaleNote: (min: number, max: number) =>
-      `De ${min} à ${max} %, appliqué immédiatement. Réglage propre à ce navigateur.`,
+      `De ${min} à ${max} %, appliqué immédiatement. Sans réglage, elle suit la largeur de la fenêtre ; « défaut » y revient. Réglage propre à ce navigateur.`,
     reset: 'défaut',
     briefingLabel: 'Aide-mémoire du commandement',
     briefingNote: 'La feuille d’entrée en campagne — les commandes, le terrain, vos bureaux.',

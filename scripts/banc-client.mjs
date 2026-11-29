@@ -39,6 +39,7 @@ import { SourceMap, createRequire } from 'node:module';
 import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromiumPath } from './chromium.mjs';
+import { boardEntered } from './entree-plateau.mjs';
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -682,6 +683,7 @@ async function play(profileName, pass) {
     await understood.click();
   await page.waitForFunction(() => window.mapEngine !== undefined);
   if (shadowless) await page.evaluate(() => (window.mapEngine.renderer.shadowMap.enabled = false));
+  await boardEntered(page);
   const gpu = gpuProcesses().find((pid) => !foreignGpu.has(pid));
   await page.waitForTimeout(8000);
   const boot = await page.evaluate(() => {

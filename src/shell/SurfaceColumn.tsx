@@ -26,6 +26,7 @@ export function SurfaceColumn({ todo, ref }: { todo: ReactNode; ref?: Ref<HTMLEl
     <nav
       ref={ref}
       className="hud absolute bottom-[calc(var(--table-margin)/var(--hud-scale))] left-[calc(var(--table-margin)/var(--hud-scale))] z-[var(--z-band)] flex flex-col gap-[calc(var(--table-gap)/var(--hud-scale))] text-[var(--ink)]"
+      data-enter="foot"
     >
       {todo}
       <SurfaceTab name="gunnery" surface={fr.rail.gunnery} icon={<AbacusMark size={17} />} />

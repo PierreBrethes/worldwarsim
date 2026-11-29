@@ -148,6 +148,15 @@ test('fonder, rejoindre, poser le QG et envoyer un mouvement', async ({ browser 
   await a.waitForURL('**/plateau', { timeout: 60_000 });
   await a.waitForFunction(() => 'mapEngine' in globalThis, null, { timeout: 60_000 });
   mark('plateau chargé');
+  // The entrance plays first: its descent would take back a camera framed by hand under it.
+  await a.waitForFunction(
+    () =>
+      document.documentElement.classList.contains('on-board') &&
+      document.documentElement.dataset.entry === undefined,
+    null,
+    { timeout: 60_000 },
+  );
+  mark('plateau entré');
   const understood = a.getByRole('button', { name: /compris/i }).first();
   if (await understood.isVisible({ timeout: 8000 }).catch(() => false)) await understood.click();
 

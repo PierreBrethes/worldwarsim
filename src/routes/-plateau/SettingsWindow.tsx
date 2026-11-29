@@ -5,14 +5,9 @@ import { api } from '../../../convex/_generated/api';
 import { fr } from '@/i18n/fr';
 import { DestroyButton } from '@/shell/DestroyButton';
 import { useCoarsePointer } from '@/shell/viewport';
-import {
-  DEFAULT_HUD_SCALE,
-  MAX_HUD_SCALE,
-  MIN_HUD_SCALE,
-  keepHudScale,
-  readHudScale,
-  SOUNDS,
-} from '@/data/settings';
+import { SOUNDS } from '@/data/settings';
+import { resetHudScale, setHudScale, useHudScale } from '@/data/hudScale';
+import { MAX_HUD_SCALE, MIN_HUD_SCALE } from '@/domain/hud-scale';
 import { setSound, soundNow, subscribeSound } from '@/data/audio';
 import { setMapMotionSetting, useMapMotionSetting } from '@/data/mapMotion';
 import { setDayCycle, useDayCycle } from '@/data/dayCycle';
@@ -57,7 +52,7 @@ export function SettingsWindow({
   blitz: boolean;
   onShowBriefing: () => void;
 }) {
-  const [scale, setScale] = useState(readHudScale);
+  const scale = useHudScale();
   const sound = useSyncExternalStore(subscribeSound, soundNow);
   const mapping = useMouseMapping();
   const mapMotion = useMapMotionSetting();
@@ -71,12 +66,6 @@ export function SettingsWindow({
   const logoutOthers = useMutation(api.accounts.logoutOthers);
   const [closedElsewhere, setClosedElsewhere] = useState<number | null>(null);
   const navigate = useNavigate();
-
-  const set = (value: number) => {
-    const clamped = Math.max(MIN_HUD_SCALE, Math.min(MAX_HUD_SCALE, value));
-    setScale(clamped);
-    keepHudScale(clamped);
-  };
 
   return (
     <FloatingWindow name="settings" onClose={onClose} {...windowProps} width={420}>
@@ -92,7 +81,11 @@ export function SettingsWindow({
             </span>
           </div>
           <div className="mt-3 flex items-center gap-[10px]">
-            <Step sign="–" onClick={() => set(scale - 10)} disabled={scale <= MIN_HUD_SCALE} />
+            <Step
+              sign="–"
+              onClick={() => setHudScale(scale - 10)}
+              disabled={scale <= MIN_HUD_SCALE}
+            />
             <div className="relative h-[6px] flex-1 bg-(--ink)/14">
               <div
                 className="h-[6px] bg-[var(--interaction)]"
@@ -101,7 +94,11 @@ export function SettingsWindow({
                 }}
               />
             </div>
-            <Step sign="+" onClick={() => set(scale + 10)} disabled={scale >= MAX_HUD_SCALE} />
+            <Step
+              sign="+"
+              onClick={() => setHudScale(scale + 10)}
+              disabled={scale >= MAX_HUD_SCALE}
+            />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <span className="min-w-[180px] flex-1 text-[11.5px] text-[var(--ink-soft)]">
@@ -109,7 +106,7 @@ export function SettingsWindow({
             </span>
             <button
               type="button"
-              onClick={() => set(DEFAULT_HUD_SCALE)}
+              onClick={resetHudScale}
               className="shrink-0 cursor-pointer border border-[var(--ink)] px-2 py-1 text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.settingsWindow.reset}

@@ -47,6 +47,7 @@ import { promisify } from 'node:util';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../convex/_generated/api.js';
 import { chromiumPath } from './chromium.mjs';
+import { boardEntered } from './entree-plateau.mjs';
 
 const run = promisify(execFile);
 const args = process.argv.slice(2);
@@ -372,10 +373,12 @@ async function openPage(context, path, { fold = true, map = true, eye } = {}, ag
       )
     )
       await understood.click();
-    if (map)
+    if (map) {
       await page
         .waitForFunction(() => globalThis.mapEngine !== undefined, null, { timeout: 20000 })
         .catch(() => {});
+      await boardEntered(page, 20_000).catch(() => {});
+    }
     await page.waitForTimeout(2500);
     const down = await page.getByText('liaison interrompue').count();
     if (down === 0) break;

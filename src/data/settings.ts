@@ -7,21 +7,48 @@ import {
   type MapMotionSetting,
 } from '@/domain/map-motion';
 import { parsePieceScale } from '@/domain/piece-scale';
+import { MAX_HUD_SCALE, MIN_HUD_SCALE, defaultHudScaleOf } from '@/domain/hud-scale';
 import { CLASSIC_MAPPING, isMouseMapping, type MouseMapping } from '@/domain/mouse-mapping';
+import { COARSE, NARROW } from '@/shell/viewport';
 
-const HUD_SCALE_KEY = 'wws-hud-scale';
-// Must agree with `--hud-scale` in `tokens.css`: the token is the first paint's scale, this
-// one is what gets reapplied once the setting is read back.
-export const DEFAULT_HUD_SCALE = 120;
-export const MIN_HUD_SCALE = 100;
-export const MAX_HUD_SCALE = 200;
+const HUD_SCALE_KEY = 'wws-hud-zoom';
 
-export function readHudScale(): number {
-  const raw = localStorage.getItem(HUD_SCALE_KEY);
-  if (raw === null) return DEFAULT_HUD_SCALE;
+/**
+ * Until #749 the zoom had one default for every window, 120 %, and « défaut » or a step back to
+ * it wrote that value under this key like any other: a 120 kept there is not a choice, and the
+ * browser that holds it takes what its window holds. Any other value there was set by hand.
+ */
+const FORMER_HUD_SCALE_KEY = 'wws-hud-scale';
+const FORMER_DEFAULT_HUD_SCALE = 120;
+
+const clampHudScale = (percent: number): number =>
+  Math.max(MIN_HUD_SCALE, Math.min(MAX_HUD_SCALE, percent));
+
+function hudScaleKept(key: string): number | null {
+  const raw = localStorage.getItem(key);
+  if (raw === null) return null;
   const value = Number(raw);
-  if (!Number.isFinite(value)) return DEFAULT_HUD_SCALE;
-  return Math.max(MIN_HUD_SCALE, Math.min(MAX_HUD_SCALE, value));
+  return Number.isFinite(value) ? clampHudScale(value) : null;
+}
+
+/** What the player set in the settings, `null` while nothing was chosen. */
+function readHudScaleChoice(): number | null {
+  const chosen = hudScaleKept(HUD_SCALE_KEY);
+  if (chosen !== null) return chosen;
+  const former = hudScaleKept(FORMER_HUD_SCALE_KEY);
+  return former === FORMER_DEFAULT_HUD_SCALE ? null : former;
+}
+
+/** The zoom in force: the player's choice, else what this window holds (#749). */
+export function readHudScale(): number {
+  return (
+    readHudScaleChoice() ??
+    defaultHudScaleOf({
+      width: window.innerWidth,
+      narrow: matchMedia(NARROW).matches,
+      coarse: matchMedia(COARSE).matches,
+    })
+  );
 }
 
 export function applyHudScale(percent: number): void {
@@ -29,8 +56,13 @@ export function applyHudScale(percent: number): void {
 }
 
 export function keepHudScale(percent: number): void {
-  localStorage.setItem(HUD_SCALE_KEY, String(percent));
-  applyHudScale(percent);
+  localStorage.setItem(HUD_SCALE_KEY, String(clampHudScale(percent)));
+}
+
+/** The choice forgotten, a former one with it: the zoom follows the window again. */
+export function forgetHudScale(): void {
+  localStorage.removeItem(HUD_SCALE_KEY);
+  localStorage.removeItem(FORMER_HUD_SCALE_KEY);
 }
 
 const NEXT_ACTIONS_KEY = 'wws-next-actions';
