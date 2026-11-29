@@ -121,4 +121,13 @@ const MARK: Readonly<Record<EdgeCategory, Mark>> = {
     ),
   },
   intel: { pictogram: 'intel' },
+  /** A mast with its pennant: the strategic points are masts on the board, and so at the rim. */
+  strategic: {
+    stroke: (
+      <>
+        <path d="M6.5 17V3.5" />
+        <path d="M6.5 4.5h8l-2.2 2.8 2.2 2.8h-8" />
+      </>
+    ),
+  },
 };

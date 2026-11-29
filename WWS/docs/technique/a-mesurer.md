@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 83994fd -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 8a3a784 -->
 
 # Les constantes à mesurer
 
@@ -136,7 +136,7 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `FINAL_POSE_MS` | `STEP_MS['compte-rendu']` | `src/domain/combat-on-map.ts:32` | le temps du compte-rendu, assez pour lire qui reste debout ? |
 | `REPORT_HOLD_MS` | `STEP_MS['compte-rendu'] + 6000` | `src/domain/combat-on-map.ts:200` | le temps de lire « nos pièces » et de l'ouvrir. |
 | `STAMP_NEAR_SHARE` | `0.5` | `src/domain/combat-on-map.ts:272` | « voir » |
-| `PLACING_SNAP_KM` | `60` | `src/domain/construction.ts:78` | choisi à l'œil pour qu'un gisement se prenne sans viser au pixel |
+| `PLACING_SNAP_KM` | `60` | `src/domain/construction.ts:93` | choisi à l'œil pour qu'un gisement se prenne sans viser au pixel |
 | `BEFORE_CITY_KM` | `30` | `src/domain/contacts.ts:35` | la maquette C le pose à 0,35 unité, environ 30 km |
 | `MOON_AZIMUTH_DEG` | `315` | `src/domain/daylight.ts:102` | posée à l'œil sur la maquette ; rien ne mesure d'où la lune éclaire le mieux les pièces |
 | `MOON_ELEVATION_DEG` | `53` | `src/domain/daylight.ts:103` | posée à l'œil sur la maquette ; rien ne mesure d'où la lune éclaire le mieux les pièces |
@@ -158,7 +158,7 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `HEARD_ON_RETURN` | `3` | `src/domain/front-sound.ts:149` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `PHRASE_GAP_MS` | `6_000` | `src/domain/front-sound.ts:150` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `DESK_HUD_SCALES` | `[ { from: 1500, scale: 120 }, { from: 1400, scale: 110 }, ] as const` | `src/domain/hud-scale.ts:25` | read on one demo Mondiale's top band (29/11, 1366 to 1600 px); to adjust on the preprod |
-| `GLIDE_MS` | `80` | `src/domain/indicators.ts:295` | How long a token takes to close most of the way to its place (ms). |
+| `GLIDE_MS` | `80` | `src/domain/indicators.ts:359` | How long a token takes to close most of the way to its place (ms). |
 | `FLAG_SWAP_MS` | `1600` | `src/domain/ink-bursts.ts:76` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |
 | `SEAL_HOLD_MS` | `3400` | `src/domain/ink-bursts.ts:77` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |
 | `TWIN_DEGREES` | `0.5` | `src/domain/ink-bursts.ts:80` | la capture que la prise d'un point ou la chute d'un QG dit déjà, au même instant |

@@ -824,6 +824,25 @@ describe('placement', () => {
       ).rejects.toThrow('ALREADY_QUEUED_HERE');
     });
 
+    /** #673 : le QG de niveau 5 est refusé par la même fonction que lit la fiche. */
+    it('refuses to raise the headquarters past its last level', async () => {
+      const t = boot();
+      const seat = await launchedSeason(t);
+      await promoteHq(t, seat, MAX_HQ_LEVEL);
+      for (const key of RESOURCES) await fill(t, seat, key, BASE_CAP);
+      const hq = (await t.query(api.view.playerView, seat)).me.buildings.find(
+        (building) => building.key === 'hq',
+      )!;
+      await expect(
+        t.mutation(api.constructions.start, {
+          ...seat,
+          building: 'hq',
+          regionId: hq.regionId,
+          point: { lon: hq.point[0], lat: hq.point[1] },
+        }),
+      ).rejects.toThrow('MAX_LEVEL_REACHED');
+    });
+
     /** « Trop près de l'usine : 30 km au moins » — and a region counts nothing: far enough
      *  apart, two buildings stand in the same one. */
     it(`keeps ${BUILDING_SPACING_KM} km between two buildings of the player, in any region`, async () => {

@@ -10,8 +10,11 @@ import {
   EDGE_MARGIN,
   alertMark,
   clampToEdge,
+  clampToInsets,
+  HALF_BADGE,
   cluster,
   idleConstruction,
+  raceInkOf,
   strongestMark,
   type RawIndicator,
 } from './indicators';
@@ -67,6 +70,7 @@ describe('toggles', () => {
       ['objectives', true],
       ['outpost-zones', true],
       ['inbound', true],
+      ['race', true],
       ['city-names', true],
       ['tour-ink', true],
     ]);
@@ -80,11 +84,44 @@ describe('toggles', () => {
 
   it('puts every edge category that changes nothing on the board under « hors champ »', () => {
     const offscreen = Object.values(CATEGORY_BY_TYPE).filter((c) => layerOf(c) === 'offscreen');
+    expect(layerOf('strategic')).toBe('race');
     expect(new Set(offscreen)).toEqual(
       new Set(['outposts', 'constructions', 'forces', 'my-movements', 'intel']),
     );
     expect(layerOf('buildings')).toBe('buildings');
     expect(layerOf('inbound')).toBe('inbound');
+  });
+});
+
+describe('the leader’s points at the edge (#745)', () => {
+  const race = (fading: boolean) =>
+    ({ role: 'race', endsAt: NOW, ink: '#b03a2e', fading, fresh: false }) as const;
+  const point = (lines: MapLabel['lines']) => label({ type: 'strategic', lines });
+
+  it('files the strategic points under their own category', () => {
+    expect(CATEGORY_BY_TYPE.strategic).toBe('strategic');
+  });
+
+  it('takes the leader’s ink from a point that carries the race line', () => {
+    expect(raceInkOf(point([race(false)]))).toBe('#b03a2e');
+  });
+
+  it('says nothing of a point the leader does not hold, or whose count has fallen', () => {
+    expect(raceInkOf(point([]))).toBeNull();
+    expect(raceInkOf(point([race(true)]))).toBeNull();
+    expect(raceInkOf(label({ type: 'building', lines: [race(false)] }))).toBeNull();
+  });
+
+  it('gives the token the ink of its members', () => {
+    const groups = cluster(
+      [
+        raw({ id: 'a', category: 'strategic', ink: '#b03a2e', x: 990, y: 60 }),
+        raw({ id: 'b', category: 'strategic', ink: '#b03a2e', x: 990, y: 500 }),
+      ],
+      WIDTH,
+      HEIGHT,
+    );
+    expect(groups.map((group) => group.ink)).toEqual(['#b03a2e']);
   });
 });
 
@@ -106,6 +143,45 @@ describe('clampToEdge', () => {
     const edge = clampToEdge(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT);
     expect(Number.isFinite(edge.x)).toBe(true);
     expect(edge.y).toBeCloseTo(HEIGHT - EDGE_MARGIN, 6);
+  });
+});
+
+describe('clampToInsets', () => {
+  const insets = {
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 380,
+    leftBelow: { from: 300, width: 380, above: 60 },
+  };
+
+  it('parks at the real left edge above the card', () => {
+    const edge = clampToInsets(-4000, 0, WIDTH, HEIGHT, insets);
+    expect(edge.x).toBeCloseTo(60 + EDGE_MARGIN, 6);
+  });
+
+  it('parks off the card level with it', () => {
+    const edge = clampToInsets(-4000, 450, WIDTH, HEIGHT, insets);
+    expect(edge.x).toBeCloseTo(380 + EDGE_MARGIN, 6);
+  });
+
+  it('steps where the badge would touch the card top, one pixel either side', () => {
+    // An anchor just past the left edge parks within a pixel of its own height.
+    const at = (y: number) => clampToInsets(98, y, WIDTH, HEIGHT, insets);
+    const limit = insets.leftBelow.from - HALF_BADGE;
+    expect(at(limit - 1).x).toBeCloseTo(60 + EDGE_MARGIN, 0);
+    expect(at(limit + 1).x).toBeCloseTo(380 + EDGE_MARGIN, 0);
+  });
+
+  it('keeps the rectangle when the column alone is the wider', () => {
+    const odd = { ...insets, left: 50, leftBelow: { from: 300, width: 50, above: 120 } };
+    expect(clampToInsets(-4000, 0, WIDTH, HEIGHT, odd).x).toBeCloseTo(120 + EDGE_MARGIN, 6);
+    expect(clampToInsets(-4000, 450, WIDTH, HEIGHT, odd).x).toBeCloseTo(50 + EDGE_MARGIN, 6);
+  });
+
+  it('is the plain rectangle without a card', () => {
+    const edge = clampToInsets(-4000, 0, WIDTH, HEIGHT, { top: 0, right: 0, bottom: 0, left: 380 });
+    expect(edge.x).toBeCloseTo(380 + EDGE_MARGIN, 6);
   });
 });
 

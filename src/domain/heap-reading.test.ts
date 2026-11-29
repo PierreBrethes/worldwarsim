@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   heapMarkOf,
   heapReadingOf,
+  heapFullIn,
   heapStackChanges,
   heapsAtFoot,
   heapBinOf,
@@ -51,6 +52,21 @@ describe('heapReadingOf', () => {
     expect(heapReadingOf(mark({ amount: 1 }), NOW).stack).toBe(1);
     expect(heapReadingOf(mark({ amount: 150 }), NOW).stack).toBe(3);
     expect(heapReadingOf(mark({ amount: 288 }), NOW).stack).toBe(4);
+  });
+});
+
+/** #673 : « plein dans 6 h », lu comme le tas s'intègre (`heapReadingOf`). */
+describe('heapFullIn', () => {
+  it('says how long is left until the heap is full, from the reader’s clock', () => {
+    expect(heapFullIn(mark(), NOW)).toBe((188 / 12) * HOUR);
+    expect(heapFullIn(mark(), NOW + 2 * HOUR)).toBe((164 / 12) * HOUR);
+  });
+
+  it('is silent for a heap already full, one that does not grow, or one that does not exist', () => {
+    expect(heapFullIn(mark({ amount: 288 }), NOW)).toBeNull();
+    expect(heapFullIn(mark({ amount: 100, fullSince: NOW - HOUR }), NOW)).toBeNull();
+    expect(heapFullIn(mark({ perHour: 0 }), NOW)).toBeNull();
+    expect(heapFullIn(mark({ cap: 0, amount: 0 }), NOW)).toBeNull();
   });
 });
 

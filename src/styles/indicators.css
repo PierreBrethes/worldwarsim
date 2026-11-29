@@ -70,6 +70,12 @@
   color: var(--routine);
 }
 
+/* The leader's mast at the rim takes his ink, the one of the beam and the ring (#745). */
+.indicator--strategic .indicator-glyph,
+.indicator--strategic .indicator-backing {
+  color: var(--race-ink, var(--ink));
+}
+
 /* The attention accent — a finished construction nothing follows. Neither red nor alarm:
    it is an oversight to catch, not a threat. */
 .indicator--attention {

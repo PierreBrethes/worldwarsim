@@ -147,6 +147,31 @@ describe('MapLabels', () => {
     expect(screen.queryByText('affiche')).not.toBeNull();
   });
 
+  /** **Une rose ouverte, une seule fiche** (#669) : l'affiche de survol se ferme et ne se rouvre pas
+   *  tant que la rose est ouverte ; elle revient quand la rose se referme sous le pointeur. */
+  it('closes the hover poster while a rose is open, and keeps it closed', () => {
+    const card = vi.fn(() => <p>affiche</p>);
+    const withRose = (roseOpen: boolean) => (
+      <MapLabels
+        {...(layer([outpost('a', 'Lille')]).props as React.ComponentProps<typeof MapLabels>)}
+        poster={card}
+        roseOpen={roseOpen}
+      />
+    );
+    const { rerender } = render(withRose(false));
+    fireEvent.pointerEnter(document.querySelector('.label')!);
+    fireEvent.pointerOver(document.querySelector('.label')!);
+    expect(screen.queryByText('affiche')).not.toBeNull();
+    rerender(withRose(true));
+    expect(screen.queryByText('affiche')).toBeNull();
+    fireEvent.pointerOver(document.querySelector('.label')!);
+    expect(screen.queryByText('affiche')).toBeNull();
+    rerender(withRose(false));
+    fireEvent.pointerOver(document.querySelector('.label')!);
+    fireEvent.pointerEnter(document.querySelector('.label')!);
+    expect(screen.queryByText('affiche')).not.toBeNull();
+  });
+
   /** **Pièce en main, le clic droit sur une étiquette la repose** (#229) : aucune rose. Sans pièce
    *  en main, il agit comme avant. */
   it('puts a held piece back on a right click, and acts when none is held', () => {

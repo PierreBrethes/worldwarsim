@@ -71,7 +71,7 @@ import {
 import type { MapEngine } from './engine';
 import { NameSheet } from './map-names';
 import { aimShiftOf } from './aim-shift';
-import { bandOf, matBand } from './board-band';
+import { aboveCard, bandOf, cardZone, matBand } from './board-band';
 import { useBoardInsets, useNarrowScreen } from '@/shell/viewport';
 
 /** Prendre des jetons au dépôt d'un avant-poste : la prise suit la main jusqu'à un transport. */
@@ -142,6 +142,7 @@ export function MapLabels({
   onCancelHeld,
   mapping,
   holding,
+  roseOpen = false,
   onHoldOver,
   muted,
   groupFar = false,
@@ -227,6 +228,8 @@ export function MapLabels({
   /** **Une pièce en main**, et le clic gauche pose au lieu de lire — sauf sur une de mes piles,
    *  dont le clic dit lui-même s'il reprend, repose ou vise (`clickPile`). */
   holding: boolean;
+  /** **Une rose est ouverte** : elle est la seule fiche, l'affiche de survol se tait (#669). */
+  roseOpen?: boolean;
   /** Pièce en main, la souris qui passe sur une étiquette : la toile ne la voit plus, et c'est
    *  pourtant là qu'on pose sur un mât, un camp, un objectif. */
   onHoldOver: (labelId: string, clientX: number, clientY: number) => void;
@@ -1018,10 +1021,14 @@ export function MapLabels({
       occupied.push(...engine.heldRects());
       // A sea's name stands whole off the shell's bands, as the contacts' tokens do (#457).
       const { width, height } = layerSize.current;
-      const band = bandOf({
+      const insets = {
         ...boardInsets.current,
         bottom: Math.max(boardInsets.current.bottom, matBand(layer.current)),
-      });
+      };
+      const band = bandOf(aboveCard(insets));
+      // The « à faire » card covers only the board's foot: a name keeps off it, not off the column's height.
+      const card = cardZone(insets, height);
+      if (card !== null) occupied.push(card);
       names.paint(engine.nameSpots(), occupied, layerSize.current, coarse, {
         left: band.left,
         top: band.top,
@@ -1346,7 +1353,7 @@ export function MapLabels({
         register={showPoster}
         labels={labels}
         poster={poster}
-        holding={holding}
+        holding={holding || roseOpen}
         roots={roots}
         blocks={blocks}
         anchor={posterAnchor}

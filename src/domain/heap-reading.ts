@@ -85,6 +85,14 @@ export function heapReadingOf(mark: HeapMark, now: number): HeapReading {
   };
 }
 
+/** **Dans combien de temps le tas est plein**, en ms à l'horloge de qui lit : `null` d'un tas déjà
+ *  plein, qui ne grandit pas, ou sans plafond. Lu sur `heapReadingOf`, jamais un second calcul. */
+export function heapFullIn(mark: HeapMark, now: number): number | null {
+  const reading = heapReadingOf(mark, now);
+  if (reading.full || mark.fullSince !== null || mark.perHour <= 0 || mark.cap <= 0) return null;
+  return ((mark.cap - reading.amount) / mark.perHour) * HOUR;
+}
+
 /**
  * **Les instants où le tas change de palier** (#707), après `asOf`, du plus tôt au plus tard : au
  * premier lot, puis à chaque quart du plafond franchi. Aucun pour un tas qui ne grandit pas.

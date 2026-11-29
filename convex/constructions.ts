@@ -23,6 +23,7 @@ import {
   cancelWorkRefusalOf,
   workStarted,
   outpostRaiseHold,
+  atMaxHqLevel,
   raiseRefusalOf,
   specialtyRefusalOf,
   choosesFreely,
@@ -922,12 +923,15 @@ async function refusalFor(
       hqLevel: building === 'hq' ? 1 : hqLevel,
       hqDisabled,
       queued: queuedHere,
+      atMaxLevel: atMaxHqLevel(building, standing.level),
       cappedByHq: cappedByHq(building, standing.level, hqLevel),
     });
     if (refusal === 'OUT_OF_OUTPOST_REACH') {
       return { code: refusal, details: outOfReachDetails(sites.outposts) };
     }
     if (refusal === 'BUILDING_DISABLED') return { code: refusal, details: { building: 'hq' } };
+    if (refusal === 'MAX_LEVEL_REACHED')
+      return { code: refusal, details: { maximum: MAX_HQ_LEVEL } };
     if (refusal !== null) return { code: refusal };
   } else {
     if (building !== 'hq' && hqLevel === 0) return { code: 'HQ_FIRST' };
@@ -954,10 +958,7 @@ async function refusalFor(
       });
   }
 
-  const maximum = MAX_HQ_LEVEL;
   const level = (standing?.level ?? 0) + 1;
-  if (building === 'hq' && level > maximum)
-    return { code: 'MAX_LEVEL_REACHED', details: { maximum } };
   if (cappedByHq(building, level - 1, hqLevel)) return { code: 'CAPPED_BY_HQ' };
   return null;
 }

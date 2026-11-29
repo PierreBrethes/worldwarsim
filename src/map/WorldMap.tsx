@@ -2355,6 +2355,7 @@ export function WorldMap({
         onAct={onLabelAct}
         mapping={mapping}
         holding={holding !== null}
+        roseOpen={rose !== null}
         onCancelHeld={() => onDropRefused?.()}
         onHoldOver={holdOver}
         muted={placing !== null}

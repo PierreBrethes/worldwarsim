@@ -21,7 +21,8 @@ export type EdgeCategory =
   | 'forces'
   | 'my-movements'
   | 'inbound'
-  | 'intel';
+  | 'intel'
+  | 'strategic';
 
 /** Private loot stays on the board only; it does not create a new global edge inventory. */
 export const CATEGORY_BY_TYPE: Readonly<Partial<Record<LabelType, EdgeCategory>>> = {
@@ -40,6 +41,8 @@ export const CATEGORY_BY_TYPE: Readonly<Partial<Record<LabelType, EdgeCategory>>
   'my-movement': 'my-movements',
   'inbound-movement': 'inbound',
   intel: 'intel',
+  /** Un des Sept : seul le meneur de la course en a un au bord (`raceInkOf`), jamais hors course. */
+  strategic: 'strategic',
 };
 
 /**
@@ -50,6 +53,8 @@ export const CATEGORY_BY_TYPE: Readonly<Partial<Record<LabelType, EdgeCategory>>
  * `offscreen`, so that a case never toggles without the screen answering. `city-names` (#716)
  * writes or spares the cities' names; the seas', countries' and rivers' stay. `tour-ink`
  * (#723) lays or lifts the ink of my automatic tours' loops, the one being traced excepted.
+ * `race` (#745) is the leader's points parked at the edge while the race runs: lit by default,
+ * and with no effect outside it.
  */
 export type Layer =
   | 'buildings'
@@ -57,6 +62,7 @@ export type Layer =
   | 'objectives'
   | 'outpost-zones'
   | 'inbound'
+  | 'race'
   | 'offscreen'
   | 'city-names'
   | 'tour-ink';
@@ -67,6 +73,7 @@ export const LAYERS: ReadonlyArray<Layer> = [
   'objectives',
   'outpost-zones',
   'inbound',
+  'race',
   'offscreen',
   'city-names',
   'tour-ink',
@@ -81,6 +88,8 @@ export function layerOf(category: EdgeCategory): Layer {
     case 'objectives':
     case 'inbound':
       return category;
+    case 'strategic':
+      return 'race';
     default:
       return 'offscreen';
   }
@@ -100,6 +109,7 @@ export const DEFAULT_TOGGLES: IndicatorToggles = {
   objectives: true,
   'outpost-zones': true,
   inbound: true,
+  race: true,
   offscreen: false,
   'city-names': true,
   'tour-ink': true,
@@ -148,6 +158,43 @@ export function clampToEdge(
   };
 }
 
+/**
+ * What the chrome covers of the board's rim, in pixels from its edges. `left` is the widest the
+ * left side is ever covered; `leftBelow` says that only the part from `from` down is covered that
+ * wide (the unfolded « à faire » card), the rest being covered `above` wide (the column alone).
+ */
+export type LeftBelow = { readonly from: number; readonly width: number; readonly above: number };
+
+export type RimInsets = {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly leftBelow?: LeftBelow;
+};
+
+/**
+ * `clampToEdge` on a screen point (not relative to the insets), where the left rim steps: an
+ * anchor that parks at the left edge above the card stands at the real edge, and one that parks
+ * level with the card stands off it (#669).
+ */
+export function clampToInsets(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  insets: RimInsets,
+): EdgePoint {
+  const { top, right, bottom, leftBelow } = insets;
+  const fold = (left: number): EdgePoint => {
+    const edge = clampToEdge(x - left, y - top, width - left - right, height - top - bottom);
+    return { ...edge, x: edge.x + left, y: edge.y + top };
+  };
+  if (leftBelow === undefined) return fold(insets.left);
+  const high = fold(leftBelow.above);
+  return high.y + HALF_BADGE <= leftBelow.from ? high : fold(insets.left);
+}
+
 export type RawIndicator = {
   readonly id: string;
   readonly category: EdgeCategory;
@@ -158,6 +205,8 @@ export type RawIndicator = {
   /** How far the real point lies from the eye, in world units: the smallest is the nearest. A
    *  screen distance would lie for a point behind the camera. */
   readonly reach: number;
+  /** The leader's ink, for the points he holds in the race (`raceInkOf`). */
+  readonly ink?: string;
 };
 
 export type EdgeSide = 'top' | 'right' | 'bottom' | 'left';
@@ -170,6 +219,8 @@ export type IndicatorGroup = {
   readonly members: ReadonlyArray<string>;
   /** What a click brings back: framing a whole edge of deposits would fly to the world view. */
   readonly nearest: string;
+  /** The token's own ink, when it has one: every member of a group shares it. */
+  readonly ink?: string;
 };
 
 /**
@@ -207,8 +258,21 @@ export function cluster(
         priority: lead.priority,
         members: ranked.map((member) => member.id),
         nearest: nearest.id,
+        ...(lead.ink === undefined ? {} : { ink: lead.ink }),
       };
     });
+}
+
+/**
+ * **The leader's ink on a point held in the race** (#745): the label carries the race line only
+ * for the points the leader holds while the count runs (`withRaceRings`); a fallen count
+ * (`fading`) leaves nothing to point at. Null for anything else, which is how the edge keeps the
+ * strategic points off the rim outside the race.
+ */
+export function raceInkOf(label: MapLabel): string | null {
+  if (label.type !== 'strategic') return null;
+  for (const line of label.lines) if (line.role === 'race' && !line.fading) return line.ink;
+  return null;
 }
 
 /** The edge a folded point sits on: the nearest of the four, `top` first at a corner. */

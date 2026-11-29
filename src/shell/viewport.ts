@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import type { LeftBelow } from '@/domain/indicators';
 
 /**
  * **Un seuil, jamais un agent.** Sous cette largeur les surfaces du plateau cessent d'être des
@@ -52,6 +53,13 @@ export type BoardInsets = {
   readonly right: number;
   readonly bottom: number;
   readonly left: number;
+  /**
+   * **Quand une carte posée à côté de la colonne ne couvre que le bas** (la fiche « à faire »
+   * dépliée) : `left` reste le plus large couvert, `leftBelow` dit que seul le bas, depuis `from`,
+   * l'est de `width`, le haut ne l'étant que de `above` (la colonne seule). Les repères qui se
+   * rangent au bord le lisent (`clampToInsets`) ; ce qui garde un rectangle lit `left`.
+   */
+  readonly leftBelow?: LeftBelow;
 };
 
 export const BoardInsetsContext = createContext<BoardInsets>({

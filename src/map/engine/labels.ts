@@ -1,6 +1,6 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import type { LabelAnchor } from '@/domain/labels';
-import { clampToEdge } from '@/domain/indicators';
+import { clampToInsets, type RimInsets } from '@/domain/indicators';
 import { COUNTRY_THICKNESS, type WorldFrame } from './frame';
 import { ANONYMOUS_SPAN, nearWeight, pieceStands, type PinnedBy } from './figurines/figurine';
 
@@ -73,12 +73,7 @@ export type NamedAnchor = {
   readonly pinned?: boolean;
 };
 
-export type EdgeInsets = {
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-  readonly left: number;
-};
+export type EdgeInsets = RimInsets;
 
 /** A deposit's name is whole up to `NAMED_UP_TO` from the eye and gone from `NAMED_GONE_AT`, in
  *  board units, well inside the regions' layer (30 to 65): the mockup names its basins close in
@@ -253,15 +248,15 @@ export class LabelLayer {
 
       projection.atEdge = !projection.visible;
       if (projection.atEdge) {
-        const { top, right, bottom, left } = this.edgeInsets;
-        const edge = clampToEdge(
-          (behind ? width - x : x) - left,
-          (behind ? height - y : y) - top,
-          width - left - right,
-          height - top - bottom,
+        const edge = clampToInsets(
+          behind ? width - x : x,
+          behind ? height - y : y,
+          width,
+          height,
+          this.edgeInsets,
         );
-        projection.edgeX = edge.x + left;
-        projection.edgeY = edge.y + top;
+        projection.edgeX = edge.x;
+        projection.edgeY = edge.y;
         projection.heading = edge.heading;
       }
     }

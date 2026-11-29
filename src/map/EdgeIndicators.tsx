@@ -3,6 +3,7 @@
 // moteur n'importe pas React (CLAUDE.md).
 'use no memo';
 
+import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fr } from '@/i18n/fr';
 import type { MapLabel } from '@/domain/labels';
@@ -14,6 +15,7 @@ import {
   glideToward,
   idleConstruction,
   layerOf,
+  raceInkOf,
   sideOf,
   slideAxisOf,
   strongestMark,
@@ -87,7 +89,11 @@ export function EdgeIndicators({
         labels
           .filter((label) => {
             const category = CATEGORY_BY_TYPE[label.type];
-            return category !== undefined && toggles[layerOf(category)];
+            return (
+              category !== undefined &&
+              toggles[layerOf(category)] &&
+              (category !== 'strategic' || raceInkOf(label) !== null)
+            );
           })
           .map((label) => [label.id, label] as const),
       ),
@@ -109,10 +115,12 @@ export function EdgeIndicators({
       if (!projection.atEdge || label === undefined) return [];
       const category = CATEGORY_BY_TYPE[label.type];
       if (category === undefined) return [];
+      const ink = raceInkOf(label);
       return [
         {
           id: projection.id,
           category,
+          ...(ink === null ? {} : { ink }),
           priority: label.priority,
           x: projection.edgeX,
           y: projection.edgeY,
@@ -158,11 +166,15 @@ export function EdgeIndicators({
         origin !== undefined && nameAtEdge
           ? shownBoxes(parent, '.label--my-movement .label-block', origin)
           : [];
-      /** La bulle de pile ouverte (#623), seulement au téléphone : au bureau la fiche en main la
+      /** La bulle de pile ouverte (#623) et l'étiquette du bâtiment touché (#669), seulement au téléphone : au bureau la fiche en main la
        *  remplace. Lue dans le DOM comme les colonnes, car c'est le CSS qui l'ouvre. */
       const bubbles =
         origin !== undefined && nameAtEdge && narrow.current
-          ? shownBoxes(parent, '.cargo-tags .cargo-tag-body', origin)
+          ? shownBoxes(
+              parent,
+              '.cargo-tags .cargo-tag-body, .label--building:is(.label--selected, .label--pointed) .label-block',
+              origin,
+            )
           : [];
       const heldNode = heldTag.current;
       if (heldNode !== null) {
@@ -374,7 +386,10 @@ export function EdgeIndicators({
           <button
             type="button"
             title={titleOf(group, kept)}
-            style={{ zIndex: group.priority }}
+            style={{
+              zIndex: group.priority,
+              ...(group.ink === undefined ? {} : ({ '--race-ink': group.ink } as CSSProperties)),
+            }}
             className={`indicator indicator--${group.category}${group.members.length > 1 ? ' indicator--clustered' : ''}`}
             ref={(node) => {
               register(roots.current, group.id, node);
@@ -430,6 +445,7 @@ function sameGroups(
         other !== undefined &&
         group.id === other.id &&
         group.nearest === other.nearest &&
+        group.ink === other.ink &&
         group.members.length === other.members.length &&
         group.members.every((member, place) => member === other.members[place])
       );

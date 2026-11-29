@@ -4,7 +4,7 @@ import { api } from '../../../convex/_generated/api';
 import { fr, upgradeHoldText } from '@/i18n/fr';
 import { Price } from '@/shell/Price';
 import { handleError } from '@/data/errors';
-import { pledgedWork, upgradeHold, withoutHqOf, type UpgradeHold } from '@/domain/construction';
+import { queuedAt, upgradeHold, withoutHqOf, type UpgradeHold } from '@/domain/construction';
 import { asDuration } from '@/domain/duration';
 import { speedsUp } from '@/domain/level-speed';
 import { type BuildingKey } from '@/domain/ids';
@@ -109,9 +109,9 @@ export function RaiseControl({
 function holdText(hold: UpgradeHold, building: Building, view: PlayerView, now: number): string {
   switch (hold.kind) {
     case 'alreadyQueued': {
-      const works = pledgedWork(view);
-      const rank = works.findIndex((entry) => entry.regionId === building.regionId);
-      const entry = works[rank];
+      const found = queuedAt(view, building.point);
+      const entry = found?.entry;
+      const rank = found?.rank ?? 0;
       if (entry?.minutesLeft != null) {
         const left = asDuration(
           workMinutesLeft(
@@ -128,6 +128,7 @@ function holdText(hold: UpgradeHold, building: Building, view: PlayerView, now: 
     }
     case 'cappedByHq':
       return fr.economy.cappedByHq;
+    case 'maxLevel':
     case 'outOfReach':
     case 'hqFirst':
     case 'hqDisabled':
