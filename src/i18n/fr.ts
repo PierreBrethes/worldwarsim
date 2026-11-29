@@ -5827,6 +5827,8 @@ export function upgradeHoldText(hold: UpgradeHold): string {
       return fr.errors.BUILDING_DISABLED({ building: 'hq' });
     case 'alreadyQueued':
       return fr.upgrade.alreadyQueued;
+    case 'maxLevel':
+      return fr.errors.MAX_LEVEL_REACHED({ maximum: hold.maximum });
     case 'cappedByHq':
       return fr.errors.CAPPED_BY_HQ();
     case 'materials':

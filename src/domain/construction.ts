@@ -31,6 +31,7 @@ import {
   type PlayerView,
   type Resource,
 } from './player-view';
+import { MAX_HQ_LEVEL } from '../../convex/constants';
 import { distanceKm, type LonLat } from './geo';
 import { buildingLabelId } from './building-label-id';
 import { DEPOSIT_POINTS, depositAt, type DepositPoint } from './world';
@@ -67,6 +68,20 @@ const pledgedBuildings = (view: Pick<PlayerView, 'me'>) =>
       ? [{ key: canonicalBuildingKey(work.key), lonLat: work.point }]
       : [],
   );
+
+/** **L'entrée de file d'un bâtiment**, retrouvée par son point comme `upgradeHold` compte « déjà en
+ *  file » : deux bâtiments d'une même région ont chacun la leur. `rank` : 0 en tête, qui monte. */
+export function queuedAt(view: Pick<PlayerView, 'me'>, point: LonLat) {
+  const works = pledgedWork(view);
+  const rank = works.findIndex(
+    (work) =>
+      work.outpostId === null &&
+      work.key !== 'outpost' &&
+      work.point !== null &&
+      samePoint(work.point, point),
+  );
+  return rank < 0 ? null : { entry: works[rank]!, rank };
+}
 
 const samePoint = (a: LonLat, b: LonLat): boolean => a[0] === b[0] && a[1] === b[1];
 
@@ -412,6 +427,8 @@ export type UpgradeHold =
   | { readonly kind: 'hqDisabled' }
   /** An order already stands on this point — one entry per point, running or queued. */
   | { readonly kind: 'alreadyQueued' }
+  /** Le QG ne passe pas son niveau maximal : le serveur refuse `MAX_LEVEL_REACHED`. */
+  | { readonly kind: 'maxLevel'; readonly maximum: number }
   | { readonly kind: 'cappedByHq' }
   | {
       readonly kind: 'materials';
@@ -507,6 +524,8 @@ export type RaiseFacts = {
   /** Son QG désactivé (`hqDisabledAt`, ADR 0046 §8) : il ne lance plus de chantier. */
   readonly hqDisabled: boolean;
   readonly queued: boolean;
+  /** Le QG est à son dernier niveau (`MAX_HQ_LEVEL`) : rien d'autre ne s'élève au-delà de lui. */
+  readonly atMaxLevel: boolean;
   readonly cappedByHq: boolean;
 };
 
@@ -515,6 +534,7 @@ export type RaiseRefusal =
   | 'HQ_FIRST'
   | 'BUILDING_DISABLED'
   | 'ALREADY_QUEUED_HERE'
+  | 'MAX_LEVEL_REACHED'
   | 'CAPPED_BY_HQ';
 
 /**
@@ -527,6 +547,7 @@ export function raiseRefusalOf(facts: RaiseFacts): RaiseRefusal | null {
   if (facts.hqLevel === 0) return 'HQ_FIRST';
   if (facts.hqDisabled) return 'BUILDING_DISABLED';
   if (facts.queued) return 'ALREADY_QUEUED_HERE';
+  if (facts.atMaxLevel) return 'MAX_LEVEL_REACHED';
   if (facts.cappedByHq) return 'CAPPED_BY_HQ';
   return null;
 }
@@ -580,6 +601,11 @@ export function raiseStandingOf(
 export const withoutHqOf = (view: PlayerView): boolean =>
   withoutHqAt(view.me.hqFellAt, view.me.buildings);
 
+/** Le seul bâtiment qui plafonne seul : le QG au niveau `MAX_HQ_LEVEL`, les autres s'arrêtent à
+ *  lui (`cappedByHq`). La règle du serveur (`convex/constructions.ts`) et de l'écran. */
+export const atMaxHqLevel = (key: BuildingKey, level: number): boolean =>
+  key === 'hq' && level >= MAX_HQ_LEVEL;
+
 export function upgradeHold(building: Building, view: PlayerView, now: number): UpgradeHold | null {
   const refusal = raiseRefusalOf({
     reached: building.unreached !== true,
@@ -587,6 +613,7 @@ export function upgradeHold(building: Building, view: PlayerView, now: number): 
     hqDisabled: hqDisabledOf(view, now),
     // One entry per point: the server allows a single queued raise there.
     queued: pledgedBuildings(view).some((work) => samePoint(work.lonLat, building.point)),
+    atMaxLevel: atMaxHqLevel(building.key, building.level),
     cappedByHq: building.cappedByHq,
   });
   switch (refusal) {
@@ -603,6 +630,8 @@ export function upgradeHold(building: Building, view: PlayerView, now: number): 
       return { kind: 'hqDisabled' };
     case 'ALREADY_QUEUED_HERE':
       return { kind: 'alreadyQueued' };
+    case 'MAX_LEVEL_REACHED':
+      return { kind: 'maxLevel', maximum: MAX_HQ_LEVEL };
     case 'CAPPED_BY_HQ':
       return { kind: 'cappedByHq' };
     case null:

@@ -16,6 +16,7 @@ import {
   raiseChoosesSpecialty,
   specialtyRefusalOf,
   upgradeHold,
+  queuedAt,
   workSitesOf,
   type Aim,
   type OutpostRaise,
@@ -23,7 +24,7 @@ import {
   keptLevelOf,
 } from './construction';
 import { neverText } from './compass-works';
-import { respecialtyBill } from '../../convex/constants';
+import { MAX_HQ_LEVEL, respecialtyBill } from '../../convex/constants';
 import { BUILDINGS, RESOURCES, type BuildingKey, type ResearchCard, type ResourceKey } from './ids';
 import { BUILDING_SPACING_KM } from './economy';
 import { destinationPoint, type LonLat } from './geo';
@@ -126,6 +127,38 @@ describe('what holds a raise back', () => {
     });
   });
 
+  it('holds the headquarters at its last level with the maximum the server names', () => {
+    const hq = building({ key: 'hq', level: MAX_HQ_LEVEL });
+    expect(upgradeHold(hq, viewWith({ hqLevel: MAX_HQ_LEVEL }), LOADED_AT)).toEqual({
+      kind: 'maxLevel',
+      maximum: MAX_HQ_LEVEL,
+    });
+    expect(
+      upgradeHold(building({ key: 'hq', level: MAX_HQ_LEVEL - 1 }), viewWith({}), LOADED_AT),
+    ).toBeNull();
+  });
+
+  /** Deux bâtiments d'une même région : le rang se lit par point, comme « déjà en file ». */
+  it('finds a queued raise by its point, not by its region', () => {
+    const entry = (id: string, point: LonLat) => ({
+      id,
+      name: 'Arsenal',
+      key: 'arsenal' as const,
+      outpostId: null,
+      regionId: 'FRA-5328',
+      regionName: 'Moselle',
+      point,
+      level: 2,
+      specialty: null,
+      respecialize: false,
+    });
+    const other: LonLat = [6.9, 49.2];
+    const view = viewWith({ queue: [entry('first', other), entry('second', POINT)] });
+    expect(queuedAt(view, POINT)?.rank).toBe(1);
+    expect(queuedAt(view, POINT)?.entry.point).toEqual(POINT);
+    expect(queuedAt(view, [1, 1])).toBeNull();
+  });
+
   it('holds a raise on ground no standing outpost reaches, with the levels of the outposts that stand', () => {
     const outposts = [
       { standsAt: null, level: 1, lonLat: [0, 0] },
@@ -191,7 +224,14 @@ describe('what holds a raise back', () => {
  * refus même de `constructions.start`, lu sur les faits que la vue et la carte portent.
  */
 describe('raiseRefusalOf', () => {
-  const free = { reached: true, hqLevel: 1, hqDisabled: false, queued: false, cappedByHq: false };
+  const free = {
+    reached: true,
+    hqLevel: 1,
+    hqDisabled: false,
+    queued: false,
+    atMaxLevel: false,
+    cappedByHq: false,
+  };
 
   it('lets a reached, queue-free, uncapped raise through', () => {
     expect(raiseRefusalOf(free)).toBeNull();
@@ -204,6 +244,7 @@ describe('raiseRefusalOf', () => {
         hqLevel: 0,
         hqDisabled: true,
         queued: true,
+        atMaxLevel: true,
         cappedByHq: true,
       }),
     ).toBe('OUT_OF_OUTPOST_REACH');
@@ -213,6 +254,15 @@ describe('raiseRefusalOf', () => {
     expect(raiseRefusalOf({ ...free, hqLevel: 0, queued: true })).toBe('HQ_FIRST');
     expect(raiseRefusalOf({ ...free, queued: true, cappedByHq: true })).toBe('ALREADY_QUEUED_HERE');
     expect(raiseRefusalOf({ ...free, cappedByHq: true })).toBe('CAPPED_BY_HQ');
+  });
+
+  /** Le plafond du QG (#673) : le serveur refuse `MAX_LEVEL_REACHED` au-dessus du niveau 5, et
+   *  l'écran offrait l'ordre. Il passe après la file, avant le plafond du QG. */
+  it('refuses a raise past the last level, after the queue and ahead of the ceiling', () => {
+    expect(raiseRefusalOf({ ...free, atMaxLevel: true, cappedByHq: true })).toBe(
+      'MAX_LEVEL_REACHED',
+    );
+    expect(raiseRefusalOf({ ...free, atMaxLevel: true, queued: true })).toBe('ALREADY_QUEUED_HERE');
   });
 
   /** ADR 0046 §8 (#648) : un QG désactivé ne lance plus de chantier, le sien compris. */
