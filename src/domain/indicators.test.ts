@@ -12,6 +12,7 @@ import {
   clampToEdge,
   cluster,
   idleConstruction,
+  raceInkOf,
   strongestMark,
   type RawIndicator,
 } from './indicators';
@@ -67,6 +68,7 @@ describe('toggles', () => {
       ['objectives', true],
       ['outpost-zones', true],
       ['inbound', true],
+      ['race', true],
       ['city-names', true],
       ['tour-ink', true],
     ]);
@@ -80,11 +82,44 @@ describe('toggles', () => {
 
   it('puts every edge category that changes nothing on the board under « hors champ »', () => {
     const offscreen = Object.values(CATEGORY_BY_TYPE).filter((c) => layerOf(c) === 'offscreen');
+    expect(layerOf('strategic')).toBe('race');
     expect(new Set(offscreen)).toEqual(
       new Set(['outposts', 'constructions', 'forces', 'my-movements', 'intel']),
     );
     expect(layerOf('buildings')).toBe('buildings');
     expect(layerOf('inbound')).toBe('inbound');
+  });
+});
+
+describe('the leader’s points at the edge (#745)', () => {
+  const race = (fading: boolean) =>
+    ({ role: 'race', endsAt: NOW, ink: '#b03a2e', fading, fresh: false }) as const;
+  const point = (lines: MapLabel['lines']) => label({ type: 'strategic', lines });
+
+  it('files the strategic points under their own category', () => {
+    expect(CATEGORY_BY_TYPE.strategic).toBe('strategic');
+  });
+
+  it('takes the leader’s ink from a point that carries the race line', () => {
+    expect(raceInkOf(point([race(false)]))).toBe('#b03a2e');
+  });
+
+  it('says nothing of a point the leader does not hold, or whose count has fallen', () => {
+    expect(raceInkOf(point([]))).toBeNull();
+    expect(raceInkOf(point([race(true)]))).toBeNull();
+    expect(raceInkOf(label({ type: 'building', lines: [race(false)] }))).toBeNull();
+  });
+
+  it('gives the token the ink of its members', () => {
+    const groups = cluster(
+      [
+        raw({ id: 'a', category: 'strategic', ink: '#b03a2e', x: 990, y: 60 }),
+        raw({ id: 'b', category: 'strategic', ink: '#b03a2e', x: 990, y: 500 }),
+      ],
+      WIDTH,
+      HEIGHT,
+    );
+    expect(groups.map((group) => group.ink)).toEqual(['#b03a2e']);
   });
 });
 

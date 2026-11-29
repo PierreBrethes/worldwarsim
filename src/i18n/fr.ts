@@ -2682,6 +2682,7 @@ export const fr = {
     objectives: 'objectifs neutres',
     'outpost-zones': 'zones et liaisons des avant-postes',
     inbound: 'cap sur moi',
+    race: 'points du meneur',
     offscreen: 'hors champ',
     'city-names': 'noms des villes',
     'tour-ink': 'tracé des tournées',
@@ -2701,6 +2702,7 @@ export const fr = {
       'my-movements': 'mouvements',
       inbound: 'mouvements cap sur moi',
       intel: 'contacts',
+      strategic: 'points tenus par le meneur',
     },
   },
 
