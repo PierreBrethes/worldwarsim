@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 16da483 -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : c273af8 -->
 
 # Les constantes à mesurer
 
@@ -8,7 +8,7 @@ Les issues portent les questions, les prompts portent le travail. Quand le simul
 mesure une, on retire son marqueur et la ligne disparaît à la régénération : le registre a
 vocation à se vider, et sa taille mesure la dette de calibrage.
 
-199 valeurs marquées dans `convex/` et `src/domain/`.
+202 valeurs marquées dans `convex/` et `src/domain/`.
 
 **Les tables économiques n'y figurent pas** — `BUILDING_SPEC`, `COST_BY_ROLE`,
 `EXTRACTION_PER_HOUR`, `FACTORY_LINES` et leurs voisines : l'en-tête de `convex/constants.ts` les
@@ -144,6 +144,9 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `SWEEP_RANGE_KM` | `1000` | `src/domain/deposit-sweep.ts:16` | décisions du 23/10 sur #249 : l'Europe de l'Ouest d'un coup d'œil |
 | `SWEEP_MS` | `3000` | `src/domain/deposit-sweep.ts:19` | décisions du 23/10 sur #249 : assez long pour suivre le front |
 | `BUILDING_SPACING_KM` | `30` | `src/domain/economy.ts:101` | l'ordre de grandeur de l'ADR 0029, à rejouer sur une saison test |
+| `LAUNCH` | `{ coveredAtMs: 1700, holdMs: 3400, liftMs: 700, shot: { back: 5, delayMs: 350, durationMs: 2200, ease: launchEase }, hudAtMs: 350 + 2200 - 380 }` | `src/domain/entrance.ts:74` | the mock-up's durations (interface review of 29/11); to validate on the preprod |
+| `RESUME` | `{ coveredAtMs: 440, holdMs: 750, liftMs: 520, shot: { back: 1.25, delayMs: 0, durationMs: 1150, ease: paperEase }, hudAtMs: 480 }` | `src/domain/entrance.ts:87` | the mock-up's durations (interface review of 29/11); to validate on the preprod |
+| `DIRECT` | `{ coveredAtMs: 0, holdMs: 0, liftMs: 520, shot: null, hudAtMs: 200 }` | `src/domain/entrance.ts:100` | no mock-up for this one: the resume's lift, the HUD shortly after it starts |
 | `FRAMES` | `{ world: [0, 0, 400, 208], europe: [187, 14, 248, 61], 'europe-med': [180, 14, 271, 89] }` | `src/domain/final-edition-read.ts:66` | cadres posés à l'œil, sans capture |
 | `FLAG_FADE_MS` | `600` | `src/domain/flag-swap.ts:9` | the ink's fade in reduced motion, where the flame stays put (#682) |
 | `NEAR_KM` | `250` | `src/domain/front-sound.ts:43` | 250 et 550 km, maquette D du 02/11, jamais jouée |
