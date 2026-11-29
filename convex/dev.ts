@@ -99,7 +99,6 @@ export const GAME_TABLES = [
   'bots',
   'players',
   'seasons',
-  'incidents',
 ] as const;
 
 /** Durable identity survives both a single-season destruction and the development game reset. */
@@ -116,6 +115,12 @@ export const IDENTITY_TABLES = [
  * neither of the two lists above.
  */
 export const ARCHIVE_TABLES = ['finalEditions', 'finalEditionReaders'] as const;
+
+/**
+ * **Ce qu'un compte a vu échouer** (`convex/incidents.ts`) : rattaché au compte et non à une
+ * saison, il survit à « détruire » comme au reset, et se borne seul (sept jours, plafond horaire).
+ */
+export const DIAGNOSTIC_TABLES = ['incidents'] as const;
 
 /** Documents per transaction: well under the system-operation cap of a single mutation. */
 const WIPE_BATCH = 200;

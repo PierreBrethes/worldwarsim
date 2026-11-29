@@ -6,6 +6,8 @@ import { accountOf } from './seats';
 export const INCIDENTS_PER_HOUR = 30;
 /** Un message de Convex porte l'objet refusé en entier : la tête suffit à nommer la cause. */
 export const INCIDENT_MESSAGE_CHARS = 2_000;
+/** Assez pour lire une semaine de parties ; au-delà, la ligne a servi ou ne servira plus. */
+export const INCIDENT_RETENTION_MS = 7 * 24 * 3_600_000;
 
 /**
  * **Le compte rendu d'un échec imprévu**, envoyé par le client (`src/data/incidents.ts`). Il ne
@@ -24,6 +26,14 @@ export const report = mutation({
   handler: async (ctx, { token, build, stale, fn, path, message }) => {
     const account = await accountOf(ctx, token);
     if (!account) return;
+    // La table se borne à chaque écriture : les vieilles lignes du compte partent avec lui.
+    const expired = await ctx.db
+      .query('incidents')
+      .withIndex('byAccount', (q) =>
+        q.eq('accountId', account._id).lt('_creationTime', Date.now() - INCIDENT_RETENTION_MS),
+      )
+      .take(INCIDENTS_PER_HOUR);
+    for (const row of expired) await ctx.db.delete(row._id);
     const since = Date.now() - 3_600_000;
     const recent = await ctx.db
       .query('incidents')
