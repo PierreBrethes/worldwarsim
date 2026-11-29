@@ -4440,6 +4440,37 @@ export const fr = {
     lacking: (amount: number, resource: string) => `il manque ${num(amount)} ${resource}`,
   },
 
+  /** **La fiche d'un bâtiment debout** (#671), au bureau : ce qu'il rend, ce que rendra le niveau
+   *  suivant. Les chiffres viennent de `buildingSheetOf` ; ici seulement les phrases. */
+  buildingSheet: {
+    kicker: (region: string) => `site · ${region}`,
+    title: (name: string, level: number) => `${name}, niv. ${level}`,
+    captured: 'capturé',
+    yieldsToStock: (perHour: number, resource: ResourceKey) =>
+      `+${perHour} ${fr.resources[resource]} / h au stock`,
+    yieldsToHeap: (perHour: number, resource: ResourceKey) =>
+      `+${perHour} ${fr.resources[resource]} / h au tas`,
+    yieldsAlone: (perHour: number, resource: ResourceKey) =>
+      `${fr.heap.aloneBeside(perHour)} · ${fr.resources[resource]}`,
+    heap: (amount: number, cap: number, resource: ResourceKey) =>
+      `tas de ${fr.resources[resource]} : ${amount} sur ${cap}`,
+    fullIn: (ms: number) => `plein dans ${countdownLabel(ms)}`,
+    storage: (amount: number) => `tient ${amount} de chaque matière`,
+    levelGain: (percent: number) => `−${percent} % de durée sur les chantiers`,
+    listening: (radiusKm: number, coalPerHour: number) =>
+      `relève à ${radiusKm} km · brûle ${coalPerHour} charbon / h`,
+    listeningSilent: 'muette, faute de charbon',
+    next: (level: number) => `niveau ${level}`,
+    gainPerHour: (amount: number, resource: ResourceKey) =>
+      `+${amount} ${fr.resources[resource]} / h`,
+    gainSpeed: (percent: number) => `−${percent} % de durée`,
+    gainStorage: (amount: number) => `+${amount} de capacité`,
+    underWork: (rank: number, left: string | null) =>
+      rank <= 1
+        ? `élévation en cours${left === null ? '' : ` · reste ${left}`}`
+        : `en file · ${rank}ᵉ`,
+  },
+
   upgrade: {
     action: 'améliorer',
     title: (name: string, level: number) => `passer ${name} au niveau ${level}`,

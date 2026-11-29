@@ -253,6 +253,8 @@ import { offerPilesOf } from './-plateau/offer-piles';
 import { LivePoster } from './-plateau/MapPoster';
 import { posterOf } from '@/domain/map-poster';
 import { LootCrateCard } from './-plateau/LootCrateCard';
+import { BuildingCard } from './-plateau/BuildingCard';
+import { opensBuildingSheet } from './-plateau/building-card';
 import { CampBadge } from './-plateau/CampBadge';
 import { ObjectiveBadge } from './-plateau/ObjectiveBadge';
 import { StrategicPointBadge } from './-plateau/StrategicPointBadge';
@@ -696,6 +698,8 @@ function BoardContent({
   const [selectedCamp, setSelectedCamp] = useState<OpenCamp | null>(null);
   const [selectedObjective, setSelectedObjective] = useState<OpenObjective | null>(null);
   const [selectedPoint, setSelectedPoint] = useState<OpenObjective | null>(null);
+  /** La fiche d'un de mes bâtiments, au bureau (#671) : posée au clic, ou au centre sans point. */
+  const [selectedBuilding, setSelectedBuilding] = useState<OpenObjective | null>(null);
   const toggles = useIndicatorToggles();
   const hoveredMovement = hoveredLabel ?? hoveredArc;
   const lootRumors = useQuery(api.lootRumors.list, seat);
@@ -740,6 +744,7 @@ function BoardContent({
   const closeCamp = useCallback(() => setSelectedCamp(null), []);
   const closeObjective = useCallback(() => setSelectedObjective(null), []);
   const closePoint = useCallback(() => setSelectedPoint(null), []);
+  const closeBuilding = useCallback(() => setSelectedBuilding(null), []);
 
   const openLoot = useCallback(
     (ids: ReadonlyArray<string>, clientX: number, clientY: number) => {
@@ -757,6 +762,7 @@ function BoardContent({
   const openCamp = useCallback(
     (campId: string, clientX: number, clientY: number) => {
       if (aimingOnPhone) return;
+      setSelectedBuilding(null);
       setSelectedCamp((previous) =>
         sheetAfterTouch(narrow, previous, { id: campId, ...boardPoint(clientX, clientY) }),
       );
@@ -767,6 +773,7 @@ function BoardContent({
   const openObjective = useCallback(
     (objectiveId: string, clientX: number, clientY: number) => {
       if (aimingOnPhone) return;
+      setSelectedBuilding(null);
       setSelectedObjective((previous) =>
         sheetAfterTouch(narrow, previous, { id: objectiveId, ...boardPoint(clientX, clientY) }),
       );
@@ -1033,6 +1040,19 @@ function BoardContent({
           return;
         }
       }
+      /** **Au bureau, en Mondiale, le mât d'un de mes bâtiments ouvre sa fiche** (#671) : ce qu'il
+       *  rend, ce que coûte le niveau suivant. Le volet du plateau ne se déplie pas ; sa tuile
+       *  s'allume. Une seule fiche de carte à la fois. */
+      if (opensBuildingSheet(narrow, view, buildingId, Date.now())) {
+        setGarrison(null);
+        setHand(EMPTY_HAND);
+        setSelectedCamp(null);
+        setSelectedObjective(null);
+        setSelectedPoint(null);
+        setSelectedBuilding({ id: buildingId, ...boardPoint(clientX, clientY) });
+        goTo((previous) => ({ ...previous, building: buildingId }));
+        return;
+      }
       /** **En Mondiale, un site de projection se sélectionne** (#163, comme dans Warcraft III) :
        *  l'anneau sur son mât, et la bande du plateau personnel montre ce qu'il forme. Sa fiche
        *  s'ouvre depuis la bande. */
@@ -1132,6 +1152,7 @@ function BoardContent({
       focused,
       windows,
       goTo,
+      boardPoint,
     ],
   );
 
@@ -1780,6 +1801,7 @@ function BoardContent({
       setSelectedLoot(null);
       setSelectedCamp(null);
       setSelectedObjective(null);
+      setSelectedBuilding(null);
     };
     document.addEventListener('keydown', close);
     return () => document.removeEventListener('keydown', close);
@@ -3675,6 +3697,16 @@ function BoardContent({
                     onClose={closeLoot}
                   />
                 )}
+                {selectedBuilding !== null && !narrow && (
+                  <BuildingCard
+                    key={selectedBuilding.id}
+                    view={view}
+                    seat={seat}
+                    buildingId={selectedBuilding.id}
+                    at={selectedBuilding}
+                    onClose={closeBuilding}
+                  />
+                )}
                 {selectedCamp !== null && selectedCampView !== null && (
                   <CampBadge
                     key={selectedCamp.id}
@@ -4031,7 +4063,7 @@ function BoardContent({
                     onOpen={(open, replace) =>
                       open ? openWindow('personalBoard') : closeWindow('personalBoard', replace)
                     }
-                    focused={boardOpen ? (focused ?? null) : null}
+                    focused={boardOpen || selectedBuilding !== null ? (focused ?? null) : null}
                     site={selectedSite}
                     onDeselectSite={deselectSite}
                     onOpenSiteSheet={() => openWindow('site')}
