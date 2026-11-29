@@ -316,6 +316,48 @@ describe('marchScheduleOf, #733', () => {
   });
 });
 
+/** **La relève du QG** (ADR 0048 §3) : l'heure où elle s'ouvre est une échéance du tombé. */
+describe('marchScheduleOf, a fallen headquarters', () => {
+  const fallen = (hqFellAt: number) =>
+    board({
+      nation: 'france',
+      hqLevel: 0,
+      hqFellAt,
+      regions: [{ id: 'FRA-1', name: 'Rhône', point: [4.8, 45.7], linked: true }],
+    });
+
+  it('dates the raise twelve hours after the fall, in the other family, with no place to show', () => {
+    const schedule = marchScheduleOf(fallen(LOADED - 2 * HOUR), LOADED)!;
+    expect(schedule.other).toEqual([
+      {
+        id: 'hq-raise',
+        label: 'relève du QG',
+        endsAt: LOADED + 10 * HOUR,
+        placed: true,
+        place: null,
+      },
+    ]);
+    expect(schedule.next).toMatchObject({
+      family: 'other',
+      id: 'hq-raise',
+      at: LOADED + 10 * HOUR,
+    });
+    expect(marchIdleOf(schedule)).toBe(false);
+  });
+
+  it('places it at the very end of the sheet at the instant of the fall', () => {
+    expect(marchScheduleOf(fallen(LOADED), LOADED)!.other[0]).toMatchObject({ placed: true });
+  });
+
+  it('says nothing once the raise is open: the to-do list carries it', () => {
+    expect(marchScheduleOf(fallen(LOADED - 12 * HOUR), LOADED)!.other).toEqual([]);
+  });
+
+  it('says nothing to a player whose headquarters stands', () => {
+    expect(marchScheduleOf(board(), LOADED)!.other).toEqual([]);
+  });
+});
+
 describe('positionOf', () => {
   it('gives the first hour a fixed share of the width, linear, and the eleven next the rest', () => {
     expect(positionOf(0)).toBe(0);

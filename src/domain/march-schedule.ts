@@ -1,4 +1,4 @@
-import { keptLevelOf } from './construction';
+import { keptLevelOf, raiseStandingOf } from './construction';
 import type { LonLat } from './geo';
 import { RESOURCES, isOutpostWork, type BuildCostKey, type ResourceKey } from './ids';
 import { worksMinutes } from './level-speed';
@@ -48,7 +48,8 @@ type MarchOther = {
   readonly label: string;
   readonly endsAt: number;
   readonly placed: boolean;
-  readonly place: UnderwayPlace;
+  /** `null` : rien à montrer sur la carte (la relève du QG, qui n'a pas encore de sol). */
+  readonly place: UnderwayPlace | null;
 };
 
 /** Un chantier de la file : bout à bout avec le précédent. `placed` : il commence dans l'horizon ;
@@ -156,18 +157,34 @@ export function marchScheduleOf(
       };
     });
 
-  const other = lines
-    .filter((line) => line.place.kind !== 'movement' && !line.id.startsWith('construction-'))
-    .map((line) => {
-      const endsAt = Math.max(line.endsAt, now);
-      return {
-        id: line.id,
-        label: line.label,
-        endsAt,
-        placed: endsAt <= horizonAt,
-        place: line.place,
-      };
-    });
+  /** Sans QG (ADR 0048), l'heure où la relève s'ouvre est une échéance ; ouverte, elle n'en est
+   *  plus une : la liste « à faire » la porte. */
+  const raise = raiseStandingOf(view, now);
+  const other: MarchOther[] = [
+    ...lines
+      .filter((line) => line.place.kind !== 'movement' && !line.id.startsWith('construction-'))
+      .map((line) => {
+        const endsAt = Math.max(line.endsAt, now);
+        return {
+          id: line.id,
+          label: line.label,
+          endsAt,
+          placed: endsAt <= horizonAt,
+          place: line.place,
+        };
+      }),
+    ...(raise?.refusal?.code === 'HQ_RAISE_TOO_EARLY'
+      ? [
+          {
+            id: 'hq-raise',
+            label: fr.march.hqRaise,
+            endsAt: raise.opensAt,
+            placed: raise.opensAt <= horizonAt,
+            place: null,
+          },
+        ]
+      : []),
+  ].sort((first, second) => first.endsAt - second.endsAt);
 
   const { construction, constructionQueue, hqLevel } = view.me;
   const works: MarchWork[] = [];

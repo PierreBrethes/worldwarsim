@@ -393,7 +393,7 @@ export function MarchSheet({
                     label={one.label}
                     span={spanTo(one.endsAt, now)}
                     trackWidth={trackWidth}
-                    onClick={() => onLocate(one.place)}
+                    onClick={one.place === null ? undefined : () => onLocate(one.place!)}
                   />
                 ))}
             </Family>
@@ -471,18 +471,20 @@ function Bar({
   label: string;
   span: string;
   trackWidth: number;
-  onClick: () => void;
+  /** Absent : la ligne n'a pas de lieu, elle se lit sans se cliquer. */
+  onClick: (() => void) | undefined;
 }) {
   const scale = hudScale();
+  const Line = onClick === undefined ? 'div' : 'button';
   const fits = trackWidth === 0 || fraction * trackWidth >= (label.length * 5.6 + 18) * scale;
   const nearEnd = fraction > 0.88;
   return (
     <div className="relative" style={{ height: u(PITCH) }}>
-      <button
-        type="button"
-        title={fr.underway.locate(label)}
-        onClick={onClick}
-        className="absolute top-1/2 left-0 flex cursor-pointer items-center overflow-visible text-left"
+      <Line
+        {...(onClick === undefined
+          ? {}
+          : { type: 'button' as const, title: fr.underway.locate(label), onClick })}
+        className={`absolute top-1/2 left-0 flex items-center overflow-visible text-left ${onClick === undefined ? '' : 'cursor-pointer'}`}
         style={{
           width: percent(fraction),
           minWidth: u(12),
@@ -540,7 +542,7 @@ function Bar({
             <span className={MONO}>{span}</span>
           </span>
         )}
-      </button>
+      </Line>
     </div>
   );
 }
