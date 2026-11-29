@@ -1033,10 +1033,7 @@ describe('scrapping a season', () => {
         });
       });
 
-      // `incidents` hangs from an account, not a season: the founder's « détruire » cannot reach it.
-      const tables = (GAME_TABLES as ReadonlyArray<TableNames>).filter(
-        (table) => table !== 'incidents',
-      );
+      const tables = GAME_TABLES as ReadonlyArray<TableNames>;
       const before = await countRows(t, tables);
       // Every table carries something, or the emptiness below proves nothing about it.
       expect(Object.entries(before).filter(([, rows]) => rows === 0)).toEqual([]);
