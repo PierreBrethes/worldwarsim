@@ -57,6 +57,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromiumPath } from './chromium.mjs';
+import { boardEntered } from './entree-plateau.mjs';
 import { hourOf, splitSpot, spotOf } from './capture-cible.mjs';
 
 const args = process.argv.slice(2);
@@ -150,6 +151,8 @@ try {
   const clock = option('horloge');
   if (clock !== undefined) await page.clock.setFixedTime(new Date(clock));
   await page.goto(url);
+  // A board without a seat never enters: the capture then shows what it says instead.
+  if (new URL(url).pathname === '/plateau') await boardEntered(page, 20_000).catch(() => {});
   /** La notice « Entrée en campagne » couvre le plateau d'une place neuve : on la tamponne. */
   const understood = page.getByRole('button', { name: /compris/i }).first();
   if (
