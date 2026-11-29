@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLASSIC_MAPPING, WHEEL_ACTS_MAPPING } from '@/domain/mouse-mapping';
 import { DEFAULT_TOGGLES } from '@/domain/indicators';
 import {
+  forgetHudScale,
+  keepHudScale,
+  readHudScale,
   keepIndicatorToggles,
   keepMouseMapping,
   keepPatchnotesRead,
@@ -20,10 +23,48 @@ Object.defineProperty(globalThis, 'localStorage', {
   value: {
     getItem: (key: string) => kept.get(key) ?? null,
     setItem: (key: string, value: string) => void kept.set(key, value),
+    removeItem: (key: string) => void kept.delete(key),
   },
 });
 
 beforeEach(() => kept.clear());
+
+describe('le zoom de l’interface', () => {
+  const windowOf = (width: number, coarse = false) => {
+    vi.stubGlobal('window', { innerWidth: width });
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('coarse') ? coarse : width <= 767,
+    }));
+  };
+
+  it('suit la largeur de la fenêtre tant que rien n’est choisi', () => {
+    windowOf(1366);
+    expect(readHudScale()).toBe(100);
+    windowOf(1440);
+    expect(readHudScale()).toBe(110);
+    windowOf(1920);
+    expect(readHudScale()).toBe(120);
+  });
+
+  it('garde le choix du joueur sur toutes les largeurs, puis l’oublie', () => {
+    windowOf(1366);
+    keepHudScale(140);
+    expect(readHudScale()).toBe(140);
+    windowOf(1920);
+    expect(readHudScale()).toBe(140);
+    forgetHudScale();
+    expect(readHudScale()).toBe(120);
+  });
+
+  it('borne un choix hors de la plage et laisse le doigt à 120 %', () => {
+    windowOf(1366);
+    keepHudScale(900);
+    expect(readHudScale()).toBe(200);
+    forgetHudScale();
+    windowOf(1024, true);
+    expect(readHudScale()).toBe(120);
+  });
+});
 
 describe('le mappage gardé par le navigateur', () => {
   it('retombe sur le défaut sans rien de gardé', () => {

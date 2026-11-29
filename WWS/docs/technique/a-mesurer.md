@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 5daae04 -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 16da483 -->
 
 # Les constantes à mesurer
 
@@ -8,7 +8,7 @@ Les issues portent les questions, les prompts portent le travail. Quand le simul
 mesure une, on retire son marqueur et la ligne disparaît à la régénération : le registre a
 vocation à se vider, et sa taille mesure la dette de calibrage.
 
-198 valeurs marquées dans `convex/` et `src/domain/`.
+199 valeurs marquées dans `convex/` et `src/domain/`.
 
 **Les tables économiques n'y figurent pas** — `BUILDING_SPEC`, `COST_BY_ROLE`,
 `EXTRACTION_PER_HOUR`, `FACTORY_LINES` et leurs voisines : l'en-tête de `convex/constants.ts` les
@@ -151,6 +151,7 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `QUEUE_MAX` | `6` | `src/domain/front-sound.ts:148` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `HEARD_ON_RETURN` | `3` | `src/domain/front-sound.ts:149` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `PHRASE_GAP_MS` | `6_000` | `src/domain/front-sound.ts:150` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
+| `DESK_HUD_SCALES` | `[ { from: 1500, scale: 120 }, { from: 1400, scale: 110 }, ] as const` | `src/domain/hud-scale.ts:25` | read on one demo Mondiale's top band (29/11, 1366 to 1600 px); to adjust on the preprod |
 | `GLIDE_MS` | `80` | `src/domain/indicators.ts:295` | How long a token takes to close most of the way to its place (ms). |
 | `FLAG_SWAP_MS` | `1600` | `src/domain/ink-bursts.ts:76` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |
 | `SEAL_HOLD_MS` | `3400` | `src/domain/ink-bursts.ts:77` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |
