@@ -131,6 +131,8 @@ export function Shell({
   );
 }
 
+const PUBLISHED_EDGES = ['--board-top', '--band-bottom', '--board-bottom', '--board-left'];
+
 /**
  * **Les bords du plateau, publiés deux fois.** En pixels d'écran pour ce qui se pose en `fixed`
  * (`--board-top`, `--board-bottom`, `--board-left`) : feuilles et fenêtres se posent sous la
@@ -227,11 +229,14 @@ export function usePublishedEdges(
       rides?.disconnect();
       observer.disconnect();
       window.removeEventListener('resize', publish);
-      root.removeProperty('--board-top');
-      root.removeProperty('--band-bottom');
-      root.removeProperty('--board-bottom');
-      root.removeProperty('--board-left');
     };
   }, [board, top, side, foot, narrow, card, chips, strip]);
+  // Withdrawn when the shell leaves, not between two readings: each reading writes all four.
+  useEffect(
+    () => () => {
+      for (const edge of PUBLISHED_EDGES) document.documentElement.style.removeProperty(edge);
+    },
+    [],
+  );
   return insets;
 }
