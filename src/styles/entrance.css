@@ -252,7 +252,72 @@
   transition: opacity calc(var(--lift) * 0.55) ease;
 }
 
+/* ---------- the HUD comes in last, in one block (#752) ---------- */
+
+/* Held where it stands, never moved aside: the shell reads these boxes to publish the board's
+   edges while the veil covers them. A window open on arrival keeps its own entrance for the
+   moment the HUD comes. A notification is read over the veil. */
+:root.on-board[data-entry='held'] .hud:not([data-enter='always']) {
+  visibility: hidden;
+  animation: none;
+}
+
+/* What neither comes from the top nor rises from the foot fades in after them. By a transition
+   and not an animation: a second animation would take the place of a window's own, which would
+   then play again when the passage ends. */
+:root.on-board[data-entry='held'] .hud:not([data-enter]) {
+  opacity: 0;
+}
+
+:root.on-board[data-entry='entering'] .hud:not([data-enter]) {
+  transition: opacity 240ms var(--ease-out) 200ms;
+}
+
+:root.on-board[data-entry='entering'] .hud[data-enter='top'] {
+  animation: hud-from-top 260ms var(--ease-out) backwards;
+}
+
+:root.on-board[data-entry='entering'] .hud[data-enter='foot'] {
+  animation: hud-from-foot 280ms var(--ease-out) 90ms backwards;
+}
+
+/* A piece taller than its course still shows at its start: that much fades in, and the paper is
+   whole well before it lands. */
+@keyframes hud-from-top {
+  from {
+    opacity: 0;
+    translate: 0 -70px;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes hud-from-foot {
+  from {
+    opacity: 0;
+    translate: 0 170px;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
 /* ---------- the motion setting ---------- */
+
+/* Reduced: nothing slides, each piece of the HUD fades in at its beat. */
+:root[data-motion='reduced'].on-board[data-entry='entering']
+  .hud:is([data-enter='top'], [data-enter='foot']) {
+  animation-name: surface-fade;
+}
+
+/* Cut: the HUD is there at once. */
+:root[data-motion='off'].on-board[data-entry] .hud {
+  animation: none;
+  transition: none;
+}
 
 /* Reduced: the seal is laid at once and the flash does not go; the fades remain. */
 :root[data-motion='reduced'] .entrance-seal-frame {

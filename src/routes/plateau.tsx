@@ -205,7 +205,7 @@ import { convexClient } from '@/data/convexClient';
 import { usePresence } from '@/data/presence';
 import { useBoardView } from '@/data/useBoardView';
 import { keepSeat, readSession, type Seat } from '@/data/session';
-import { dismissEntrance } from '@/data/entrance';
+import { dismissEntrance, useEntering } from '@/data/entrance';
 import { adaptServerView } from '@/data/serverView';
 import { useTelegraph } from '@/data/telegraph';
 import { errorCode, errorMessage, handleError } from '@/data/errors';
@@ -2987,6 +2987,8 @@ function BoardContent({
       ? null
       : () => firstSteps.show('open');
   const cuedLabel = stepCue?.kind === 'map' ? markerOfStation(view, stepCue.station) : null;
+  // The bubble is drawn by the map, which the camera is still coming down on: it waits with the HUD.
+  const entering = useEntering();
   /** Le même objet tant que la bulle ne change pas : la carte ne se redessine pas pour un égal. */
   const mapCue = useMemo(
     () => (cuedLabel === null || stepText === null ? null : { labelId: cuedLabel, text: stepText }),
@@ -3636,7 +3638,7 @@ function BoardContent({
                   onSheetPick={tourSheet.pick}
                   onRecallPatrol={view.me.defeated ? undefined : recallPatrolNow}
                   tourLoops={tourSheet.loops}
-                  cue={mapCue}
+                  cue={entering ? null : mapCue}
                   combats={mapCombats}
                   onCombatSettled={releaseDispatch}
                   razing={razing}

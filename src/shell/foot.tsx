@@ -73,6 +73,7 @@ export function FootBar({ view }: { view: PlayerView }) {
       ref={bar}
       aria-label={fr.footBar.label}
       className="hud paper-grain float fixed z-[var(--z-band)] flex items-stretch border border-[var(--ink)] text-[var(--ink)]"
+      data-enter="foot"
       style={
         foot === null
           ? {
