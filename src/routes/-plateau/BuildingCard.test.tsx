@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
+import { fireEvent } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { PlayerView } from '@/domain/player-view';
 import { fr } from '@/i18n/fr';
@@ -56,13 +57,14 @@ const viewOf = (defeated: boolean): PlayerView =>
     },
   }) as unknown as PlayerView;
 
-const card = (defeated: boolean) =>
+const card = (defeated: boolean, garrison?: { units: number; onOpen: () => void }) =>
   render(
     <BuildingCard
       view={viewOf(defeated)}
       seat={{ token: 't', seasonId: 's' } as never}
       buildingId="hq-1"
       at={{ x: 10, y: 10 }}
+      garrison={garrison ?? null}
       onClose={() => {}}
     />,
   );
@@ -78,4 +80,16 @@ it('reads without a button for a defeated player', () => {
   card(true);
   expect(screen.getByText(fr.buildingSheet.title('Quartier général', 1))).toBeTruthy();
   expect(screen.queryByRole('button', { name: fr.upgrade.action })).toBeNull();
+});
+
+it('carries the garrison line, the door of the pile', () => {
+  const onOpen = vi.fn();
+  card(false, { units: 3, onOpen });
+  fireEvent.click(screen.getByRole('button', { name: fr.buildingSheet.garrison(3) }));
+  expect(onOpen).toHaveBeenCalledOnce();
+});
+
+it('has no garrison line without a garrison', () => {
+  card(false);
+  expect(screen.queryByText(fr.buildingSheet.garrison(1), { exact: false })).toBeNull();
 });

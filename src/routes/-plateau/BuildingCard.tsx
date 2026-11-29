@@ -19,12 +19,15 @@ export function BuildingCard({
   seat,
   buildingId,
   at,
+  garrison,
   onClose,
 }: {
   view: PlayerView;
   seat: Seat;
   buildingId: string;
   at: { x: number; y: number };
+  /** Ce qui stationne ici, et la porte de sa pile : le mât n'en a plus d'autre (#671). */
+  garrison?: { units: number; onOpen: () => void } | null;
   onClose: () => void;
 }) {
   const now = useClock();
@@ -54,6 +57,15 @@ export function BuildingCard({
           </p>
         )}
       </div>
+      {garrison != null && (
+        <button
+          type="button"
+          onClick={garrison.onOpen}
+          className="mt-[6px] cursor-pointer text-[11.5px] font-bold text-[var(--ink)] underline"
+        >
+          {fr.buildingSheet.garrison(garrison.units)}
+        </button>
+      )}
       <div className="mt-[8px] border-t border-(color:--ink)/32 pt-[7px]">
         {sheet.next === null ? (
           sheet.raise?.hold != null && (

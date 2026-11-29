@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildingKey } from '@/domain/ids';
 import type { PlayerView } from '@/domain/player-view';
-import { opensBuildingSheet } from './building-card';
+import type { Seated } from '@/domain/troops';
+import { buildingClickOf, opensBuildingSheet } from './building-card';
 
-const viewOf = (key: BuildingKey, mode: PlayerView['mode'] = 'mondiale'): PlayerView =>
+const viewOf = (
+  key: BuildingKey,
+  mode: PlayerView['mode'] = 'mondiale',
+  defeated = false,
+): PlayerView =>
   ({
     mode,
     loadedAt: 0,
     me: {
-      defeated: false,
+      defeated,
       hqLevel: 3,
       buildings: [
         {
@@ -62,5 +67,48 @@ describe('opensBuildingSheet', () => {
 
   it('opens nothing for a building the view does not serve', () => {
     expect(opensBuildingSheet(false, viewOf('mine'), 'ghost', 0)).toBe(false);
+  });
+});
+
+describe('buildingClickOf', () => {
+  const troop = (id: string, role = 'infantry') => ({ id, role }) as unknown as Seated;
+  const lone = [troop('t1')];
+  const pair = [troop('t1'), troop('t2')];
+
+  it('opens the sheet of an HQ that holds a garrison, with its door on the sheet', () => {
+    expect(buildingClickOf(false, viewOf('hq'), 'b1', 0, [], lone)?.garrison).toEqual({
+      units: 1,
+      door: 'lift',
+    });
+    expect(buildingClickOf(false, viewOf('hq'), 'b1', 0, [], pair)?.garrison).toEqual({
+      units: 2,
+      door: 'panel',
+    });
+  });
+
+  it('carries no garrison line for an empty building', () => {
+    expect(buildingClickOf(false, viewOf('hq'), 'b1', 0, [], [])?.garrison).toBeNull();
+  });
+
+  it('closes an open site window, whatever else is open', () => {
+    expect(
+      buildingClickOf(false, viewOf('mine'), 'b1', 0, ['site', 'research'], [])?.windows,
+    ).toEqual(['research']);
+  });
+
+  it('does not depend on another map sheet being open (camp, crate)', () => {
+    // The routing reads the view, the windows and the pile: a camp card is not an input.
+    expect(buildingClickOf(false, viewOf('mine'), 'b1', 0, [], [])).not.toBeNull();
+  });
+
+  it('leaves the phone and the Blitz to the classic path', () => {
+    expect(buildingClickOf(true, viewOf('hq'), 'b1', 0, [], lone)).toBeNull();
+    expect(buildingClickOf(false, viewOf('hq', 'blitz'), 'b1', 0, [], lone)).toBeNull();
+  });
+
+  it('shows a defeated player the sheet but no garrison door', () => {
+    const click = buildingClickOf(false, viewOf('hq', 'mondiale', true), 'b1', 0, [], lone);
+    expect(click).not.toBeNull();
+    expect(click?.garrison).toBeNull();
   });
 });

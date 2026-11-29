@@ -4457,6 +4457,7 @@ export const fr = {
     kicker: (region: string) => `site · ${region}`,
     title: (name: string, level: number) => `${name}, niv. ${level}`,
     captured: 'capturé',
+    garrison: (units: number) => `Garnison · ${units} ${units > 1 ? 'unités' : 'unité'}`,
     yieldsToStock: (perHour: number, resource: ResourceKey) =>
       `+${perHour} ${fr.resources[resource]} / h au stock`,
     yieldsToHeap: (perHour: number, resource: ResourceKey) =>

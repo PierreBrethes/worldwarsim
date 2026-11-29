@@ -254,7 +254,7 @@ import { LivePoster } from './-plateau/MapPoster';
 import { posterOf } from '@/domain/map-poster';
 import { LootCrateCard } from './-plateau/LootCrateCard';
 import { BuildingCard } from './-plateau/BuildingCard';
-import { opensBuildingSheet } from './-plateau/building-card';
+import { buildingClickOf, garrisonDoorOf } from './-plateau/building-card';
 import { CampBadge } from './-plateau/CampBadge';
 import { ObjectiveBadge } from './-plateau/ObjectiveBadge';
 import { StrategicPointBadge } from './-plateau/StrategicPointBadge';
@@ -745,49 +745,67 @@ function BoardContent({
   const closeObjective = useCallback(() => setSelectedObjective(null), []);
   const closePoint = useCallback(() => setSelectedPoint(null), []);
   const closeBuilding = useCallback(() => setSelectedBuilding(null), []);
+  /** **Une seule fiche de carte à la fois** : chaque ouvreur ferme les quatre autres, par ici.
+   *  `keep` nomme celle qu'il va basculer lui-même, que son retouché doit encore lire ouverte. */
+  const closeMapSheets = useCallback(
+    (keep?: 'camp' | 'objective' | 'point' | 'loot' | 'building') => {
+      if (keep !== 'camp') setSelectedCamp(null);
+      if (keep !== 'objective') setSelectedObjective(null);
+      if (keep !== 'point') setSelectedPoint(null);
+      if (keep !== 'loot') setSelectedLoot(null);
+      if (keep !== 'building') setSelectedBuilding(null);
+    },
+    [],
+  );
+  /** Passé sous le seuil téléphone, la fiche du bureau n'a plus de surface : elle ne survit pas. */
+  useEffect(() => {
+    if (narrow) setSelectedBuilding(null);
+  }, [narrow]);
 
   const openLoot = useCallback(
     (ids: ReadonlyArray<string>, clientX: number, clientY: number) => {
       const first = ids[0];
       if (first === undefined || aimingOnPhone) return;
+      closeMapSheets('loot');
       setSelectedLoot((previous) => {
         const rank = previous === null ? -1 : ids.indexOf(previous.id);
         const id = ids[(rank + 1) % ids.length] ?? first;
         return sheetAfterTouch(narrow, previous, { id, ...boardPoint(clientX, clientY) });
       });
     },
-    [boardPoint, aimingOnPhone, narrow],
+    [boardPoint, aimingOnPhone, narrow, closeMapSheets],
   );
 
   const openCamp = useCallback(
     (campId: string, clientX: number, clientY: number) => {
       if (aimingOnPhone) return;
-      setSelectedBuilding(null);
+      closeMapSheets('camp');
       setSelectedCamp((previous) =>
         sheetAfterTouch(narrow, previous, { id: campId, ...boardPoint(clientX, clientY) }),
       );
     },
-    [boardPoint, aimingOnPhone, narrow],
+    [boardPoint, aimingOnPhone, narrow, closeMapSheets],
   );
 
   const openObjective = useCallback(
     (objectiveId: string, clientX: number, clientY: number) => {
       if (aimingOnPhone) return;
-      setSelectedBuilding(null);
+      closeMapSheets('objective');
       setSelectedObjective((previous) =>
         sheetAfterTouch(narrow, previous, { id: objectiveId, ...boardPoint(clientX, clientY) }),
       );
     },
-    [boardPoint, aimingOnPhone, narrow],
+    [boardPoint, aimingOnPhone, narrow, closeMapSheets],
   );
   const openStrategic = useCallback(
     (pointId: string, clientX: number, clientY: number) => {
       if (aimingOnPhone) return;
+      closeMapSheets('point');
       setSelectedPoint((previous) =>
         sheetAfterTouch(narrow, previous, { id: pointId, ...boardPoint(clientX, clientY) }),
       );
     },
-    [boardPoint, aimingOnPhone, narrow],
+    [boardPoint, aimingOnPhone, narrow, closeMapSheets],
   );
 
   /** Un relevé que le délai a périmé emporte le cartouche qui le lisait : la carte ne garde pas
@@ -1021,6 +1039,59 @@ function BoardContent({
     },
     [navigate, routeSearch],
   );
+  /** **La porte d'une garnison de bâtiment** : une unité seule se lève comme le clic sur une pile
+   *  (#301), plusieurs ouvrent le panneau. Le mât la prend pour les bâtiments sans fiche, la ligne
+   *  « Garnison » de la fiche pour les autres. */
+  const enterGarrison = useCallback(
+    (buildingId: string, clientX?: number, clientY?: number) => {
+      const station: TroopStation = { kind: 'building', buildingId };
+      const garrison = troopsAt(view.me, stationKeyOf(station), marching);
+      const door = garrisonDoorOf(view.me.defeated, garrison);
+      if (door === 'lift') {
+        const click: PileClick = {
+          kind: 'pile',
+          station,
+          troopIds: garrison.map((troop) => troop.id),
+        };
+        if (selectClick(click)) return true;
+        applyPileClick(click, clientX ?? window.innerWidth / 2, clientY ?? window.innerHeight / 2);
+        return true;
+      }
+      if (door === 'panel') {
+        if (garrisonRetouched(station)) closeGarrison();
+        else openGarrison(station, [], boardPoint(clientX, clientY));
+        return true;
+      }
+      return false;
+    },
+    [
+      view.me,
+      marching,
+      selectClick,
+      applyPileClick,
+      garrisonRetouched,
+      closeGarrison,
+      openGarrison,
+      boardPoint,
+    ],
+  );
+  const buildingGarrison = useMemo(() => {
+    if (selectedBuilding === null) return null;
+    const { id, x, y } = selectedBuilding;
+    const garrison = troopsAt(
+      view.me,
+      stationKeyOf({ kind: 'building', buildingId: id }),
+      marching,
+    );
+    if (garrisonDoorOf(view.me.defeated, garrison) === null) return null;
+    return {
+      units: unitsOf(garrison).length,
+      onOpen: () => {
+        closeBuilding();
+        enterGarrison(id, x, y);
+      },
+    };
+  }, [selectedBuilding, view.me, marching, closeBuilding, enterGarrison]);
   const openBuilding = useCallback(
     (buildingId: string, clientX?: number, clientY?: number) => {
       const standing = view.me.buildings.find((candidate) => candidate.id === buildingId);
@@ -1043,14 +1114,27 @@ function BoardContent({
       /** **Au bureau, en Mondiale, le mât d'un de mes bâtiments ouvre sa fiche** (#671) : ce qu'il
        *  rend, ce que coûte le niveau suivant. Le volet du plateau ne se déplie pas ; sa tuile
        *  s'allume. Une seule fiche de carte à la fois. */
-      if (opensBuildingSheet(narrow, view, buildingId, Date.now())) {
+      const sheet = buildingClickOf(
+        narrow,
+        view,
+        buildingId,
+        Date.now(),
+        windows,
+        troopsAt(view.me, stationKeyOf({ kind: 'building', buildingId }), marching),
+      );
+      if (sheet !== null) {
         setGarrison(null);
         setHand(EMPTY_HAND);
-        setSelectedCamp(null);
-        setSelectedObjective(null);
-        setSelectedPoint(null);
+        setDemolition(null);
+        setDismantling(null);
+        forgetFrame();
+        closeMapSheets('building');
         setSelectedBuilding({ id: buildingId, ...boardPoint(clientX, clientY) });
-        goTo((previous) => ({ ...previous, building: buildingId }));
+        goTo((previous) => ({
+          ...previous,
+          windows: sheet.windows,
+          building: buildingId,
+        }));
         return;
       }
       /** **En Mondiale, un site de projection se sélectionne** (#163, comme dans Warcraft III) :
@@ -1095,35 +1179,13 @@ function BoardContent({
           forgetFrame();
           setFocus({ ids: [buildingLabelId(standing)], nonce: Date.now() });
         }
-      } else if (!view.me.defeated) {
+      } else if (enterGarrison(buildingId, clientX, clientY)) {
         /** **L'observateur garde la ligne, pas la pile** (décision du 31/08) : le panneau de
          *  garnison n'a qu'une sortie — « préparer » — et l'ouvrir à un défait promettrait
-         *  l'ordre que `requirePlayable` refuse. Son mât continue donc d'ouvrir la ligne du
-         *  bâtiment, et ses troupes se lisent où elles se lisent déjà pour tous — la fenêtre
-         *  Nation, une ligne par station (`stationGroups`). */
-        const station: TroopStation = { kind: 'building', buildingId };
-        const garrison = troopsAt(view.me, stationKeyOf(station), marching);
-        /** **Une garnison d'une unité est une troupe seule** (#301) : son mât la lève comme le
-         *  clic sur une pile, au lieu d'ouvrir une fenêtre d'une ligne. */
-        if (unitsOf(garrison).length === 1) {
-          const click: PileClick = {
-            kind: 'pile',
-            station,
-            troopIds: garrison.map((troop) => troop.id),
-          };
-          if (selectClick(click)) return;
-          applyPileClick(
-            click,
-            clientX ?? window.innerWidth / 2,
-            clientY ?? window.innerHeight / 2,
-          );
-          return;
-        }
-        if (garrison.length > 0) {
-          if (garrisonRetouched(station)) closeGarrison();
-          else openGarrison(station, [], boardPoint(clientX, clientY));
-          return;
-        }
+         *  l'ordre que `requirePlayable` refuse (`garrisonDoorOf` le dit). Son mât continue donc
+         *  d'ouvrir la ligne du bâtiment, et ses troupes se lisent où elles se lisent déjà pour
+         *  tous — la fenêtre Nation, une ligne par station (`stationGroups`). */
+        return;
       }
       goTo((previous) => {
         const next = withWindow(previous, siteModal ? 'site' : WINDOW_OF_BUILDING[standing.key]);
@@ -1134,7 +1196,6 @@ function BoardContent({
     },
     [
       navigate,
-      openGarrison,
       boardPoint,
       view,
       marching,
@@ -1143,16 +1204,13 @@ function BoardContent({
       blitz,
       liftHand,
       unitsAt,
-      selectClick,
-      applyPileClick,
       frameOnOpen,
       forgetFrame,
-      garrisonRetouched,
-      closeGarrison,
       focused,
       windows,
       goTo,
-      boardPoint,
+      enterGarrison,
+      closeMapSheets,
     ],
   );
 
@@ -1161,13 +1219,14 @@ function BoardContent({
     (id: string) => {
       setGarrison(null);
       setHand(EMPTY_HAND);
+      closeMapSheets();
       setWorkId((open) => (retouches(narrow, open === null ? null : { id: open }, id) ? null : id));
       const at = [view.me.construction, ...view.me.constructionQueue].find(
         (work) => work?.id === id,
       )?.point;
       if (at) frameOnOpen({ kind: 'reveal', at });
     },
-    [narrow, view.me.construction, view.me.constructionQueue, frameOnOpen],
+    [narrow, view.me.construction, view.me.constructionQueue, frameOnOpen, closeMapSheets],
   );
 
   /**
@@ -1955,14 +2014,17 @@ function BoardContent({
     },
   );
   const campCycle = cycleOfFamily(families.camp, selectedCamp?.id, (id) => {
+    closeMapSheets('camp');
     setSelectedCamp({ id, ...boardPoint() });
     frameMarker(campPinId(id));
   });
   const objectiveCycle = cycleOfFamily(families.objective, selectedObjective?.id, (id) => {
+    closeMapSheets('objective');
     setSelectedObjective({ id, ...boardPoint() });
     frameMarker(objectiveMarkerId(id));
   });
   const pointCycle = cycleOfFamily(families.point, selectedPoint?.id, (id) => {
+    closeMapSheets('point');
     setSelectedPoint({ id, ...boardPoint() });
     frameMarker(strategicMarkerId(id));
   });
@@ -3704,6 +3766,7 @@ function BoardContent({
                     seat={seat}
                     buildingId={selectedBuilding.id}
                     at={selectedBuilding}
+                    garrison={buildingGarrison}
                     onClose={closeBuilding}
                   />
                 )}
