@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import { useEffect, useState } from 'react';
@@ -6,6 +6,7 @@ import { api } from '../../../convex/_generated/api';
 import { fr, nationLabel, rendezvousLabel, countdownLabel } from '@/i18n/fr';
 import { typo } from '@/i18n/typo';
 import { frontPageOrder, soleAwaitingSeat } from '@/domain/front-page';
+import { destinationOf } from '@/domain/off-season';
 import { founderLaunchOf, presenceOf, tableStepOf, type TableStep } from '@/domain/operation-order';
 import { MODE_RULES, seatRangeOf } from '@/domain/season-mode';
 import { theatreById } from '@/domain/theatres';
@@ -13,15 +14,18 @@ import { CodeField } from '@/shell/CodeField';
 import { Wordmark } from '@/shell/Masthead';
 import { DestroyButton } from '@/shell/DestroyButton';
 import { EngravedMap } from '@/emblems/EngravedMap';
+import { nationImage } from '@/emblems/Flag';
 import { FlagChip, OffSeasonPage, boxOf, romanDate } from '@/shell/OffSeason';
 import { peekArrival, takeArrival } from '@/data/arrival';
 import { convexClient } from '@/data/convexClient';
+import { beginEntrance, type EntranceCard } from '@/data/entrance';
 import { handleError } from '@/data/errors';
 import { resumeSeat } from '@/data/resumeSeat';
 import { forgetSession, keepSeat, useSession } from '@/data/session';
 import { useSingleFlight } from '@/data/useSingleFlight';
 import { currentPushEndpoint } from '@/data/pushDevice';
 import { downloadRendezvous } from '@/data/rendezvous';
+import { warmBoard, warmView } from '../-plateau/warm';
 import '@/styles/final-edition.css';
 
 export function Home() {
@@ -98,16 +102,40 @@ function Door({
   token: string;
 }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const [straight] = useState(() => (arriving ? soleAwaitingSeat(seats) : null));
   useEffect(() => {
     if (straight === null) return;
     resumeSeat(straight, {
       salon: () => void navigate({ to: '/salon', replace: true }),
-      plateau: () => void navigate({ to: '/plateau', replace: true }),
+      plateau: () => {
+        warmBoard(router, { personalBoard: straight.mode !== 'blitz' });
+        warmView({ token, seasonId: straight.seasonId });
+        beginEntrance(
+          cardOf(straight, Date.now()),
+          () => void navigate({ to: '/plateau', replace: true }),
+        );
+      },
     });
-  }, [straight, navigate]);
+  }, [straight, navigate, router, token]);
   if (straight !== null) return <OffSeasonPage>{null}</OffSeasonPage>;
   return <Front seats={seats} token={token} />;
+}
+
+/**
+ * **A resumed seat is named while its board comes** (#751), in the front page's own words for it
+ * (`storyOf`): what a Blitz, an observer or a concluded season is called there is right here too.
+ * A seat with no nation is named by the paper.
+ */
+function cardOf(seat: Seat, now: number): EntranceCard {
+  const story = storyOf(seat, now);
+  return {
+    kind: 'resume',
+    flag: nationImage(seat.nation),
+    name: seat.nation === null ? fr.masthead.title : nationLabel(seat.nation),
+    seed: story.kicker,
+    sum: story.stand,
+  };
 }
 
 /**
@@ -117,6 +145,7 @@ function Door({
  */
 function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const destroy = useMutation(api.seasons.destroy);
   const logout = useMutation(api.accounts.logout);
   const me = useQuery(api.accounts.me, { token });
@@ -137,8 +166,23 @@ function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) 
   const editionOf = new Map(
     (editions ?? []).map((edition) => [edition.seasonId, edition.editionId]),
   );
-  /** Reprendre mène droit au salon ou au plateau : le plateau a son propre temps de chargement,
-   *  et le sceau du lancement ne se rejoue pas à chaque visite. */
+  /**
+   * **A board to resume is a click away**: its files are asked for while the front page is read
+   * (#751), so that the entrance's veil only waits for a map to draw.
+   */
+  const war = seats.filter((seat) => destinationOf(seat) === 'plateau');
+  const toBoard = war.length > 0;
+  const personalBoard = war.some((seat) => seat.mode !== 'blitz');
+  useEffect(() => {
+    if (toBoard) warmBoard(router, { personalBoard });
+  }, [toBoard, personalBoard, router]);
+  /** The sheet lifts off the desk as a seat is resumed, and the entrance's veil comes over. */
+  const [leaving, setLeaving] = useState(false);
+  /**
+   * Resuming leads to the lobby, or to the board through the entrance: the launch's seal is not
+   * played again at each visit, but the nation is named while its board comes, where the page
+   * used to cut to a black loading screen.
+   */
   const resume = (seat: Seat) => {
     const editionId = seat.status === 'concluded' ? editionOf.get(seat.seasonId) : undefined;
     if (editionId !== undefined) {
@@ -147,7 +191,11 @@ function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) 
     }
     resumeSeat(seat, {
       salon: () => void navigate({ to: '/salon' }),
-      plateau: () => void navigate({ to: '/plateau' }),
+      plateau: () => {
+        setLeaving(true);
+        warmView({ token, seasonId: seat.seasonId });
+        beginEntrance(cardOf(seat, Date.now()), () => void navigate({ to: '/plateau' }));
+      },
     });
   };
   const present = new Set(seats.map((seat) => seat.seasonId as string));
@@ -162,7 +210,7 @@ function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) 
 
   return (
     <OffSeasonPage>
-      <div className="front-wrap">
+      <div className={leaving ? 'front-wrap leaving' : 'front-wrap'}>
         <article className="sheet pile front" aria-labelledby="t-front">
           <div className="ears">
             <span className="eyebrow">

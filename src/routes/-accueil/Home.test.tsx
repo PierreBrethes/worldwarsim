@@ -13,12 +13,14 @@ import { getFunctionName } from 'convex/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fr } from '@/i18n/fr';
 import { announceArrival, takeArrival } from '@/data/arrival';
+import { dismissEntrance, entranceNow } from '@/data/entrance';
 import { forgetSeat, keepSession, readSeat } from '@/data/session';
 import { ConnectedHome } from './Home';
 
 beforeEach(() => keepSession('jeton'));
 afterEach(() => {
   cleanup();
+  dismissEntrance();
   forgetSeat();
   takeArrival();
 });
@@ -158,6 +160,8 @@ it('mène droit au plateau qui arrive avec une seule guerre en cours', async () 
   await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
   expect(readSeat()?.seasonId).toBe('season-war');
   expect(screen.queryByText(fr.finalEdition.recent.title)).toBeNull();
+  // Through the entrance too: the nation is named while its board comes.
+  expect(entranceNow()?.card).toMatchObject({ kind: 'resume', name: 'France' });
 });
 
 it('mène droit au salon qui arrive avec un seul salon ouvert', async () => {
@@ -184,14 +188,36 @@ it('garde à l’accueil qui y vient sans arriver, même avec une seule partie',
   expect(router.state.location.pathname).toBe('/accueil');
 });
 
-/** Le sceau du lancement ne se rejoue pas à chaque visite : reprendre ouvre le plateau. */
-it('reprend une guerre droit sur le plateau, sans sas', async () => {
+/**
+ * **A resumed war goes through the entrance** (#751): the launch's seal is not played again, but
+ * the front page no longer cuts to a black loading screen. The seat is kept at the click, the
+ * nation's card is handed to the veil in the front page's own words, the sheet lifts, and the
+ * board opens once the veil covers the page.
+ */
+it('resumes a war through the entrance: its nation’s card, then the board once covered', async () => {
   const router = mount([WAR]);
 
   fireEvent.click(await screen.findByRole('button', { name: fr.home.resumeAs('France') }));
 
-  await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
   expect(readSeat()?.seasonId).toBe('season-war');
+  expect(entranceNow()).toMatchObject({
+    phase: 'covering',
+    card: { kind: 'resume', name: 'France', seed: expect.stringContaining(fr.modes.mondiale.name) },
+  });
+  expect(router.state.location.pathname).toBe('/accueil');
+  expect(document.querySelector('.front-wrap')?.classList.contains('leaving')).toBe(true);
+
+  await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
+  expect(entranceNow()?.phase).toBe('held');
+});
+
+it('opens a lobby from its article without any veil', async () => {
+  const router = mount([LOBBY]);
+
+  fireEvent.click(await screen.findByRole('button', { name: fr.home.toLobby }));
+
+  await waitFor(() => expect(router.state.location.pathname).toBe('/salon'));
+  expect(entranceNow()).toBeNull();
 });
 
 it('ouvre l’invitation au sixième caractère du code, et offre de fonder', async () => {
