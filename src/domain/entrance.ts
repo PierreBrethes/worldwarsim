@@ -39,6 +39,13 @@ export type Entrance = {
 export const HUD_ENTER_MS = 460;
 
 /**
+ * How long the veil waits for the board once it covers the page, before lifting on whatever there
+ * is: no player is kept behind it by a map that will not come.
+ * @a-mesurer a slow line's atlas (1.8 MB) and the engine's first image, with a margin
+ */
+export const READY_BOUND_MS = 12_000;
+
+/**
  * **A descent reads even when each instant comes closer by the same ratio**, not by the same
  * distance: halfway in time from 300 to 60 is 134, not 180. `eased` is the share of the way,
  * 0 to 1.
