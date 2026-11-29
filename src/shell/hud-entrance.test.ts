@@ -88,6 +88,14 @@ describe('the HUD’s entrance', () => {
   });
 });
 
+describe('what the entrance waits for', () => {
+  it('the personal board’s code: the stock band alone is not what the veil lifts on', () => {
+    expect(read('routes/plateau.tsx')).toMatch(
+      /fallback=\{\s*<>\s*<HoldEntrance \/>\s*<FootBar view=\{view\} \/>\s*<\/>\s*\}/,
+    );
+  });
+});
+
 describe('what waits for the entrance to end', () => {
   it('the first steps’ bubble on the map', () => {
     expect(read('routes/plateau.tsx')).toContain('cue={entering ? null : mapCue}');
