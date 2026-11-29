@@ -142,6 +142,7 @@ export function MapLabels({
   onCancelHeld,
   mapping,
   holding,
+  roseOpen = false,
   onHoldOver,
   muted,
   groupFar = false,
@@ -227,6 +228,8 @@ export function MapLabels({
   /** **Une pièce en main**, et le clic gauche pose au lieu de lire — sauf sur une de mes piles,
    *  dont le clic dit lui-même s'il reprend, repose ou vise (`clickPile`). */
   holding: boolean;
+  /** **Une rose est ouverte** : elle est la seule fiche, l'affiche de survol se tait (#669). */
+  roseOpen?: boolean;
   /** Pièce en main, la souris qui passe sur une étiquette : la toile ne la voit plus, et c'est
    *  pourtant là qu'on pose sur un mât, un camp, un objectif. */
   onHoldOver: (labelId: string, clientX: number, clientY: number) => void;
@@ -1350,7 +1353,7 @@ export function MapLabels({
         register={showPoster}
         labels={labels}
         poster={poster}
-        holding={holding}
+        holding={holding || roseOpen}
         roots={roots}
         blocks={blocks}
         anchor={posterAnchor}
