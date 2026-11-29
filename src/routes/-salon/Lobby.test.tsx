@@ -22,6 +22,13 @@ import { WORLD_BOX } from '@/emblems/EngravedMap';
 import { PHONE } from '@/shell/viewport';
 import { ConnectedLobby } from './Lobby';
 
+/**
+ * The board asked for ahead is `warm.test.ts`'s to check: here the lobby only has to ask. Left
+ * real, the warm-up subscribes on the backend a developer's `.env.local` names.
+ */
+const warm = vi.hoisted(() => ({ warmBoard: vi.fn(), warmView: vi.fn() }));
+vi.mock('../-plateau/warm', () => warm);
+
 /** jsdom n'évalue aucune requête média et ne mesure rien. */
 const noMedia = (query: string) => ({
   matches: false,
@@ -33,6 +40,8 @@ vi.stubGlobal('matchMedia', noMedia);
 afterEach(() => {
   cleanup();
   dismissEntrance();
+  warm.warmBoard.mockClear();
+  warm.warmView.mockClear();
   vi.useRealTimers();
   vi.stubGlobal('matchMedia', noMedia);
 });
@@ -586,6 +595,26 @@ it('hands a launch to the entrance above the pages, with what its title says', a
       players: 2,
     }),
   );
+});
+
+it('asks for the board ahead: its files at a table that can launch, its view as the seal falls', async () => {
+  const { serve, router } = mount(TABLE);
+  await screen.findByText(fr.table.allReadyYou);
+  expect(warm.warmBoard).toHaveBeenCalledWith(router, { personalBoard: true });
+  expect(warm.warmView).not.toHaveBeenCalled();
+
+  act(() => serve(lobbyOf(TABLE, { status: 'launched' })));
+
+  await waitFor(() => expect(warm.warmView).toHaveBeenCalledWith(SEAT));
+});
+
+it('asks for nothing at a table that cannot launch yet', async () => {
+  mount([
+    player('Pierre', { creator: true, mine: true, nation: 'france' }),
+    player('Léa', { nation: 'germany' }),
+  ]);
+  await screen.findByText(fr.table.waitingFor([fr.table.waitReady(1)]));
+  expect(warm.warmBoard).not.toHaveBeenCalled();
 });
 
 it('leaves the table as it was under the seal, then goes to the board once it is covered', async () => {

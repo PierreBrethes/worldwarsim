@@ -17,10 +17,19 @@ import { dismissEntrance, entranceNow } from '@/data/entrance';
 import { forgetSeat, keepSession, readSeat } from '@/data/session';
 import { ConnectedHome } from './Home';
 
+/**
+ * The board asked for ahead is `warm.test.ts`'s to check: here the home only has to ask. Left
+ * real, the warm-up subscribes on the backend a developer's `.env.local` names.
+ */
+const warm = vi.hoisted(() => ({ warmBoard: vi.fn(), warmView: vi.fn() }));
+vi.mock('../-plateau/warm', () => warm);
+
 beforeEach(() => keepSession('jeton'));
 afterEach(() => {
   cleanup();
   dismissEntrance();
+  warm.warmBoard.mockClear();
+  warm.warmView.mockClear();
   forgetSeat();
   takeArrival();
 });
@@ -162,6 +171,8 @@ it('mène droit au plateau qui arrive avec une seule guerre en cours', async () 
   expect(screen.queryByText(fr.finalEdition.recent.title)).toBeNull();
   // Through the entrance too: the nation is named while its board comes.
   expect(entranceNow()?.card).toMatchObject({ kind: 'resume', name: 'France' });
+  expect(warm.warmBoard).toHaveBeenCalledWith(router, { personalBoard: true });
+  expect(warm.warmView).toHaveBeenCalledWith({ token: 'jeton', seasonId: 'season-war' });
 });
 
 it('mène droit au salon qui arrive avec un seul salon ouvert', async () => {
@@ -197,8 +208,13 @@ it('garde à l’accueil qui y vient sans arriver, même avec une seule partie',
 it('resumes a war through the entrance: its nation’s card, then the board once covered', async () => {
   const router = mount([WAR]);
 
-  fireEvent.click(await screen.findByRole('button', { name: fr.home.resumeAs('France') }));
+  const article = await screen.findByRole('button', { name: fr.home.resumeAs('France') });
+  // The board's files are asked for while the front page is read, its view at the click.
+  expect(warm.warmBoard).toHaveBeenCalledWith(router, { personalBoard: true });
+  expect(warm.warmView).not.toHaveBeenCalled();
+  fireEvent.click(article);
 
+  expect(warm.warmView).toHaveBeenCalledWith({ token: 'jeton', seasonId: 'season-war' });
   expect(readSeat()?.seasonId).toBe('season-war');
   expect(entranceNow()).toMatchObject({
     phase: 'covering',
@@ -218,6 +234,9 @@ it('opens a lobby from its article without any veil', async () => {
 
   await waitFor(() => expect(router.state.location.pathname).toBe('/salon'));
   expect(entranceNow()).toBeNull();
+  // No board is a click away from a front page that holds a lobby alone.
+  expect(warm.warmBoard).not.toHaveBeenCalled();
+  expect(warm.warmView).not.toHaveBeenCalled();
 });
 
 it('ouvre l’invitation au sixième caractère du code, et offre de fonder', async () => {
