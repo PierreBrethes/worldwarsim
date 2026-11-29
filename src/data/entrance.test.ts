@@ -7,6 +7,7 @@ import {
   boardReady,
   dismissEntrance,
   entranceNow,
+  handOnBoard,
   holdEntrance,
   plannedBack,
   skipEntrance,
@@ -177,6 +178,26 @@ describe('what holds the veil', () => {
     expect(hud()).toBeUndefined();
     vi.advanceTimersByTime(10_000);
     expect(toBoard).not.toHaveBeenCalled();
+  });
+});
+
+describe('a hand on the board', () => {
+  it('lands the shot and brings the HUD in', () => {
+    beginEntrance(RESUME, () => {});
+    vi.advanceTimersByTime(750);
+    boardReady(false);
+    vi.advanceTimersByTime(100);
+    handOnBoard();
+    expect(entranceNow()).toMatchObject({ shot: null, skipped: true });
+    expect(hud()).toBe('entering');
+  });
+
+  it('skips nothing under the veil: a key pressed there is not « passer »', () => {
+    beginEntrance(LAUNCH, () => {});
+    vi.advanceTimersByTime(2000);
+    handOnBoard();
+    expect(entranceNow()).toMatchObject({ phase: 'held', skipped: false });
+    expect(plannedBack()).toBe(5);
   });
 });
 

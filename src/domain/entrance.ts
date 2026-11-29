@@ -46,6 +46,14 @@ export const HUD_ENTER_MS = 460;
 export const READY_BOUND_MS = 12_000;
 
 /**
+ * How long a map on screen waits for its regions' colours and its near level before it calls
+ * itself drawn: both are loaded ahead by the page the player comes from, and a direct arrival on
+ * a slow line had rather see the far level than a veil.
+ * @a-mesurer the near level's 1.8 MB on a line of some megabits; to adjust on the preprod
+ */
+export const DRESS_BOUND_MS = 2500;
+
+/**
  * **A descent reads even when each instant comes closer by the same ratio**, not by the same
  * distance: halfway in time from 300 to 60 is 134, not 180. `eased` is the share of the way,
  * 0 to 1.

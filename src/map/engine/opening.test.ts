@@ -65,6 +65,14 @@ describe('openOn', () => {
     expect(map.opening).toBeNull();
   });
 
+  it('says whether a descent is left to play', () => {
+    expect(engine().openOn([], [PARIS], 0, 60)).toBe(false);
+    expect(engine().openOn([], [PARIS], 0, 60, false, 1.25)).toBe(true);
+    // Framed at the ceiling of the orbit already: there is nowhere to come down from.
+    expect(engine().openOn([], [PARIS], 0, 300, false, 5)).toBe(false);
+    expect(engine().openOn(['gone'], [], 0, 60, false, 5)).toBe(false);
+  });
+
   it('holds the camera back for a descent, never past the ceiling of the orbit', () => {
     const near = engine();
     near.openOn([], [PARIS], 0, 60, false, 1.25);

@@ -82,6 +82,12 @@ export const entranceNow = (): EntranceState | null => state;
 
 export const useEntrance = (): EntranceState | null => useSyncExternalStore(subscribe, entranceNow);
 
+const entering = (): boolean => state !== null;
+
+/** Whether a passage is under way, for what only waits for its end: it renders twice, not at
+ *  each phase. */
+export const useEntering = (): boolean => useSyncExternalStore(subscribe, entering);
+
 /** **The HUD reads the passage on the root** (#752), as it reads the motion setting: windows and
  *  docks are portals, and a class on the shell would not reach them. */
 function set(next: EntranceState | null): void {
@@ -213,6 +219,12 @@ export function skipEntrance(): void {
   }
   set({ ...state, skipped: true, shot: null });
   enterHud();
+}
+
+/** The player's hand is on the board: the shot lands and the HUD comes in. Under the veil it
+ *  skips nothing — a key pressed there is not « passer ». */
+export function handOnBoard(): void {
+  if (state?.phase === 'lifting' || state?.phase === 'shown') skipEntrance();
 }
 
 /** The passage is over, or the board will not come (an error, a stale seat, another page). */

@@ -2525,8 +2525,9 @@ export class MapEngine {
   /**
    * **Where the board opens** (#750): the camera put on these anchors and places at once, with no
    * journey — the entrance veil is still down —, `back` times farther than their framing when a
-   * descent follows (`descend`), within the orbit's ceiling. A pointer left alone hovers nothing
-   * from here on (`StillPointer`).
+   * descent follows (`descend`), within the orbit's ceiling. It says whether a descent is left to
+   * play: none when nothing was framed, or when the framing is the ceiling already. A pointer left
+   * alone hovers nothing from here on (`StillPointer`).
    */
   openOn(
     ids: ReadonlyArray<string>,
@@ -2535,11 +2536,11 @@ export class MapEngine {
     distance?: number,
     onPiece = false,
     back = 1,
-  ): void {
+  ): boolean {
     this.invalidate();
     this.stillPointer.arm();
     const framed = this.framedArrival(ids, places, lift, distance, onPiece);
-    if (framed === null) return;
+    if (framed === null) return false;
     const from = Math.min(this.controls.maxDistance, framed.distance * Math.max(1, back));
     this.journey = null;
     this.opening =
@@ -2548,6 +2549,7 @@ export class MapEngine {
     this.camera.position.copy(framed.arrival).addScaledVector(framed.orientation, from);
     this.hoverDirty = true;
     this.postponeRest();
+    return this.opening !== null;
   }
 
   /**
