@@ -5,7 +5,8 @@ import { keepSeat } from './session';
 /**
  * **Reprendre une place** — depuis l'accueil comme depuis une invitation : la place devient
  * l'active, puis le salon ou le plateau s'ouvre selon `destinationOf`. Chaque page dit seulement
- * *comment* elle y va (l'accueil passe le plateau par son sas de lancement), jamais *où*.
+ * *comment* elle y va (l'accueil nomme la nation sur le voile d'entrée, `data/entrance.ts`),
+ * jamais *où*.
  */
 export function resumeSeat(
   seat: {

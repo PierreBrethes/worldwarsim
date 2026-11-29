@@ -4,11 +4,11 @@ import { RouterProvider, createRouter } from '@tanstack/react-router';
 import { ConvexProvider } from 'convex/react';
 import { convexClient } from './data/convexClient';
 import { NotFoundScreen } from './shell/ErrorScreen';
-import { applyHudScale, readHudScale } from './data/settings';
+import { followWindow } from './data/hudScale';
 import { routeTree } from './routeTree.gen';
 import './styles/index.css';
 
-applyHudScale(readHudScale());
+followWindow();
 
 /**
  * **Un déploiement efface les chunks du précédent.** Un onglet resté ouvert garde l'index
