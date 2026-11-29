@@ -11,17 +11,32 @@ import { MAX_HUD_SCALE, MIN_HUD_SCALE, defaultHudScaleOf } from '@/domain/hud-sc
 import { CLASSIC_MAPPING, isMouseMapping, type MouseMapping } from '@/domain/mouse-mapping';
 import { COARSE, NARROW } from '@/shell/viewport';
 
-const HUD_SCALE_KEY = 'wws-hud-scale';
+const HUD_SCALE_KEY = 'wws-hud-zoom';
+
+/**
+ * Until #749 the zoom had one default for every window, 120 %, and « défaut » or a step back to
+ * it wrote that value under this key like any other: a 120 kept there is not a choice, and the
+ * browser that holds it takes what its window holds. Any other value there was set by hand.
+ */
+const FORMER_HUD_SCALE_KEY = 'wws-hud-scale';
+const FORMER_DEFAULT_HUD_SCALE = 120;
 
 const clampHudScale = (percent: number): number =>
   Math.max(MIN_HUD_SCALE, Math.min(MAX_HUD_SCALE, percent));
 
-/** What the player set in the settings, `null` while nothing was chosen. */
-function readHudScaleChoice(): number | null {
-  const raw = localStorage.getItem(HUD_SCALE_KEY);
+function hudScaleKept(key: string): number | null {
+  const raw = localStorage.getItem(key);
   if (raw === null) return null;
   const value = Number(raw);
   return Number.isFinite(value) ? clampHudScale(value) : null;
+}
+
+/** What the player set in the settings, `null` while nothing was chosen. */
+function readHudScaleChoice(): number | null {
+  const chosen = hudScaleKept(HUD_SCALE_KEY);
+  if (chosen !== null) return chosen;
+  const former = hudScaleKept(FORMER_HUD_SCALE_KEY);
+  return former === FORMER_DEFAULT_HUD_SCALE ? null : former;
 }
 
 /** The zoom in force: the player's choice, else what this window holds (#749). */
@@ -44,9 +59,10 @@ export function keepHudScale(percent: number): void {
   localStorage.setItem(HUD_SCALE_KEY, String(clampHudScale(percent)));
 }
 
-/** The choice forgotten: the zoom follows the window again. */
+/** The choice forgotten, a former one with it: the zoom follows the window again. */
 export function forgetHudScale(): void {
   localStorage.removeItem(HUD_SCALE_KEY);
+  localStorage.removeItem(FORMER_HUD_SCALE_KEY);
 }
 
 const NEXT_ACTIONS_KEY = 'wws-next-actions';

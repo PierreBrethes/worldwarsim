@@ -56,6 +56,34 @@ describe('le zoom de l’interface', () => {
     expect(readHudScale()).toBe(120);
   });
 
+  /**
+   * Avant #749 le zoom n'avait qu'un défaut, 120 %, que « défaut » et les boutons écrivaient comme
+   * n'importe quelle valeur : ce 120 % là n'est pas un choix, et la correction doit atteindre
+   * celui qui a touché le réglage une fois.
+   */
+  it('lit un 120 % gardé avant #749 comme une absence de choix', () => {
+    kept.set('wws-hud-scale', '120');
+    windowOf(1366);
+    expect(readHudScale()).toBe(100);
+    windowOf(1440);
+    expect(readHudScale()).toBe(110);
+  });
+
+  it('garde un autre zoom réglé avant #749, que « défaut » oublie', () => {
+    kept.set('wws-hud-scale', '140');
+    windowOf(1366);
+    expect(readHudScale()).toBe(140);
+    forgetHudScale();
+    expect(readHudScale()).toBe(100);
+  });
+
+  it('tient un 120 % choisi depuis, même là où la fenêtre en tient moins', () => {
+    kept.set('wws-hud-scale', '120');
+    windowOf(1366);
+    keepHudScale(120);
+    expect(readHudScale()).toBe(120);
+  });
+
   it('borne un choix hors de la plage et laisse le doigt à 120 %', () => {
     windowOf(1366);
     keepHudScale(900);
