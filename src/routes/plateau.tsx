@@ -206,7 +206,7 @@ import { useBoardView } from '@/data/useBoardView';
 import { keepSeat, readSession, type Seat } from '@/data/session';
 import { adaptServerView } from '@/data/serverView';
 import { useTelegraph } from '@/data/telegraph';
-import { errorCode, errorMessage, handleError } from '@/data/errors';
+import { errorCode, errorMessage, handleError, unexpected } from '@/data/errors';
 import { notify } from '@/shell/notifications';
 import { binPoint, centreOf, flyFlows, mapPoint, spent as flySpent } from '@/shell/flights';
 import { useMapMotion } from '@/data/mapMotion';
@@ -3250,7 +3250,7 @@ function BoardContent({
         setReplay({ view: served, said: dispatch.text, step: null, playing: true, stepping: null });
         return null;
       } catch (error) {
-        return errorMessage(error) ?? fr.unexpectedError;
+        return errorMessage(error) ?? unexpected(error);
       }
     },
     [convex, seat, windows, markJournalRead, closeWindow, dropHand],

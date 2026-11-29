@@ -99,6 +99,7 @@ export const GAME_TABLES = [
   'bots',
   'players',
   'seasons',
+  'incidents',
 ] as const;
 
 /** Durable identity survives both a single-season destruction and the development game reset. */

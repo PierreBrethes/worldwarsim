@@ -1745,4 +1745,23 @@ export default defineSchema({
   })
     .index('bySeason', ['seasonId'])
     .index('byPlayer', ['playerId']),
+
+  /**
+   * **Ce qu'un joueur a lu « une erreur imprévue — réessayez »** (`convex/incidents.ts`). Le
+   * backend auto-hébergé n'écrit pas sur la durée ce que ses fonctions ont rendu : sans cette
+   * table, la cause d'un échec meurt dans la console du joueur. Se lit au dashboard (onglet
+   * Données) ou par `npx convex run incidents:recent`.
+   */
+  incidents: defineTable({
+    accountId: v.id('accounts'),
+    /** L'édition du front qui a vu l'échec (`src/data/edition.ts`). */
+    build: v.string(),
+    /** Vrai quand cet onglet se savait déjà plus vieux que le front servi. */
+    stale: v.boolean(),
+    /** La mutation en échec quand on la connaît (`api.module.fonction`). */
+    fn: v.optional(v.string()),
+    /** La route où l'échec est tombé. */
+    path: v.string(),
+    message: v.string(),
+  }).index('byAccount', ['accountId']),
 });

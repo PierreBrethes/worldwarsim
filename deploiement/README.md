@@ -572,6 +572,17 @@ elle dérive d'`INSTANCE_SECRET`, donc la relancer ne casse pas les clés déjà
 `https://convex.pierrebrethes.cloud`, depuis le navigateur — normal, il n'y a pas d'appel
 serveur à serveur.
 
+### Lire les « erreur imprévue — réessayez »
+
+Chaque échec imprévu vu par un joueur laisse une ligne dans la table `incidents` (onglet Données
+du dashboard) : la fonction, le message complet de Convex, l'édition du front et `stale`, vrai
+quand l'onglet était plus vieux que le front servi (un déploiement pendant la partie). Depuis
+le VPS ou un poste qui a la clé d'admin :
+
+```bash
+npx convex run incidents:recent '{"hours":48}'
+```
+
 ## Sauvegardes (#650)
 
 Tout l'état vit dans le volume `convex-data` : la base SQLite et le stockage de fichiers du
