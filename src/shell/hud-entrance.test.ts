@@ -38,6 +38,10 @@ describe('the HUD while the veil holds', () => {
   it('never hides a notification: it is read over the veil', () => {
     expect(read('shell/notifications.tsx')).toContain('data-enter="always"');
   });
+
+  it('never hides the briefing, whose dark ground shows as soon as the veil lifts', () => {
+    expect(read('routes/-plateau/BriefingSheet.tsx')).toContain('data-enter="always"');
+  });
 });
 
 describe('the HUD’s entrance', () => {
