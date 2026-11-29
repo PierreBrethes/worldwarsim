@@ -2709,7 +2709,8 @@ export class MapEngine {
   nudge(dx: number, dy: number): void {
     this.invalidate();
     if (dx === 0 && dy === 0) return;
-    this.journey = null;
+    // A journey yields as it does to a hand: the opening descent lands first (#750).
+    this.yieldJourney();
     const distance = this.camera.position.distanceTo(this.controls.target);
     const orientation = this.camera.position.clone().sub(this.controls.target).normalize();
     const shift = this.groundShift(dx, dy, distance, orientation);

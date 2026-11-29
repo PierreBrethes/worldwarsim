@@ -13,6 +13,7 @@ type Stub = {
   openOn: MapEngine['openOn'];
   descend: MapEngine['descend'];
   land: MapEngine['land'];
+  nudge: MapEngine['nudge'];
   journeyTo: MapEngine['journeyTo'];
   settlesIn: MapEngine['settlesIn'];
   whenDrawn: MapEngine['whenDrawn'];
@@ -178,6 +179,24 @@ describe('the first hand on the board', () => {
     map.yieldJourney();
     expect(map.journey).toBeNull();
     expect(map.controls.target.x).toBeCloseTo(halfway);
+  });
+});
+
+describe('a nudge of the map during the descent', () => {
+  it('lands the camera on its framing, then shifts the map', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const map = engine();
+    map.openOn([], [PARIS], 0, 60, false, 5);
+    map.descend(2200, 0, ramp);
+    now.mockReturnValue(700);
+    map.animateJourney();
+    expect(distanceOf(map)).toBeGreaterThan(100);
+
+    map.nudge(0, 40);
+
+    expect(map.journey).toBeNull();
+    expect(distanceOf(map)).toBeCloseTo(60);
+    expect(map.controls.target.distanceTo(new Vector3(2, 0, -49))).toBeGreaterThan(0.1);
   });
 });
 
