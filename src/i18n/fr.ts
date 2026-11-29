@@ -2628,6 +2628,8 @@ export const fr = {
     /** Sous le nom d'une ligne : ce qui tombe après l'horizon, compté et non placé. */
     beyond: (count: number) => `+${count} après 12 h`,
     edition: (time: string) => `Édition ${time}`,
+    /** L'heure où le joueur sans QG peut le relever (ADR 0048), dans la famille des autres. */
+    hqRaise: 'relève du QG',
     /** La prochaine édition dans l'onglet replié. */
     editionDue: 'édition de la presse',
     queueEmpty: (time: string) => `file vide à ${time}`,
