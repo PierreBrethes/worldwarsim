@@ -255,20 +255,18 @@
 /* ---------- the HUD comes in last, in one block (#752) ---------- */
 
 /* Held where it stands, never moved aside: the shell reads these boxes to publish the board's
-   edges while the veil covers them. A window open on arrival keeps its own entrance for the
-   moment the HUD comes. A notification is read over the veil. */
+   edges while the veil covers them. Hidden twice over: a part that writes its own visibility
+   (the bubble aimed at a tile) would show through the first. A window open on arrival keeps its
+   own entrance for the moment the HUD comes. A notification is read over the veil. */
 :root.on-board[data-entry='held'] .hud:not([data-enter='always']) {
   visibility: hidden;
+  opacity: 0;
   animation: none;
 }
 
 /* What neither comes from the top nor rises from the foot fades in after them. By a transition
    and not an animation: a second animation would take the place of a window's own, which would
    then play again when the passage ends. */
-:root.on-board[data-entry='held'] .hud:not([data-enter]) {
-  opacity: 0;
-}
-
 :root.on-board[data-entry='entering'] .hud:not([data-enter]) {
   transition: opacity 240ms var(--ease-out) 200ms;
 }

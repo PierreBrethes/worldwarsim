@@ -35,6 +35,11 @@ describe('the HUD while the veil holds', () => {
     expect(rule(HELD)).not.toMatch(/transform|translate|display/);
   });
 
+  it('shows nothing of a part that writes its own visibility, as the aimed bubble does', () => {
+    expect(rule(HELD)).toContain('opacity: 0');
+    expect(read('routes/-plateau/TileCue.tsx')).toContain("style.visibility = 'visible'");
+  });
+
   it('never hides a notification: it is read over the veil', () => {
     expect(read('shell/notifications.tsx')).toContain('data-enter="always"');
   });
