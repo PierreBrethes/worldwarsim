@@ -158,6 +158,41 @@ export function clampToEdge(
   };
 }
 
+/**
+ * What the chrome covers of the board's rim, in pixels from its edges. `left` is the widest the
+ * left side is ever covered; `leftBelow` says that only the part from `from` down is covered that
+ * wide (the unfolded « à faire » card), the rest being covered `above` wide (the column alone).
+ */
+export type RimInsets = {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+  readonly leftBelow?: { readonly from: number; readonly width: number; readonly above: number };
+};
+
+/**
+ * `clampToEdge` on a screen point (not relative to the insets), where the left rim steps: an
+ * anchor that parks at the left edge above the card stands at the real edge, and one that parks
+ * level with the card stands off it (#669).
+ */
+export function clampToInsets(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  insets: RimInsets,
+): EdgePoint {
+  const { top, right, bottom, leftBelow } = insets;
+  const fold = (left: number): EdgePoint => {
+    const edge = clampToEdge(x - left, y - top, width - left - right, height - top - bottom);
+    return { ...edge, x: edge.x + left, y: edge.y + top };
+  };
+  if (leftBelow === undefined) return fold(insets.left);
+  const high = fold(leftBelow.above);
+  return high.y + HALF_BADGE <= leftBelow.from ? high : fold(insets.left);
+}
+
 export type RawIndicator = {
   readonly id: string;
   readonly category: EdgeCategory;

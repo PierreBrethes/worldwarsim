@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { asClockTime } from '@/domain/duration';
 import type { Contact } from '@/domain/contacts';
 import {
-  clampToEdge,
+  clampToInsets,
   cluster,
   sideOf,
   type EdgePoint,
@@ -19,7 +19,7 @@ import type { ContactSpot } from './engine/contact-rings';
 import { ARC_COLORS } from './engine/palette';
 import { PIN_APPROACH_DISTANCE } from './engine/pins';
 import type { MapEngine } from './engine';
-import { bandOf, matBand } from './board-band';
+import { aboveCard, bandOf, cardZone, matBand } from './board-band';
 import { useLayerSize } from './layer-size';
 
 /**
@@ -82,8 +82,10 @@ export function ContactMarks({
     const { width, height } = size.current;
     edgeInsets.current = { ...insets, bottom: Math.max(insets.bottom, matBand(layer.current)) };
     // Inside the band the indicators' tokens keep at the edge, whether they stand there yet or not.
-    const box = bandOf(edgeInsets.current);
+    const box = bandOf(aboveCard(edgeInsets.current));
     const taken: Rect[] = engine.markRects();
+    const card = cardZone(edgeInsets.current, height);
+    if (card !== null) taken.push(card);
     const held: Rect[] = [];
     const inside = spots.filter((spot) => !spot.away);
     for (const { x, y, rx, ry } of inside)
@@ -298,14 +300,7 @@ export function ContactMarks({
 
 /** At the edge of the board left free by the chrome, as `labels.ts` sets the indicators. */
 function edgeOf(spot: ContactSpot, width: number, height: number, insets: BoardInsets): EdgePoint {
-  const { top, right, bottom, left } = insets;
-  const edge = clampToEdge(
-    spot.x - left,
-    spot.y - top,
-    width - left - right,
-    height - top - bottom,
-  );
-  return { ...edge, x: edge.x + left, y: edge.y + top };
+  return clampToInsets(spot.x, spot.y, width, height, insets);
 }
 
 const edgePoint = (

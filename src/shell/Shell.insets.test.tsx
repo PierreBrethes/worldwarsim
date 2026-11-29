@@ -51,6 +51,13 @@ describe('the board insets', () => {
     expect(insetsWith(box(90, 390, 500, 900))).toMatchObject({ left: 390, right: 75 });
   });
 
+  it('say the card covers the left only from its top down, the column above it (#669)', () => {
+    expect(insetsWith(box(90, 390, 500, 900))).toMatchObject({
+      leftBelow: { from: 500, width: 390, above: 75 },
+    });
+    expect(insetsWith(null).leftBelow).toBeUndefined();
+  });
+
   it('cover the map up to the top of the « à faire » chips, which stand above the stock band (#713)', () => {
     expect(insetsWith(null, box(85, 900, 760, 790))).toMatchObject({ bottom: 140, left: 75 });
     expect(insetsWith(null)).toMatchObject({ bottom: 0 });

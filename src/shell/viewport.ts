@@ -52,6 +52,13 @@ export type BoardInsets = {
   readonly right: number;
   readonly bottom: number;
   readonly left: number;
+  /**
+   * **Quand une carte posée à côté de la colonne ne couvre que le bas** (la fiche « à faire »
+   * dépliée) : `left` reste le plus large couvert, `leftBelow` dit que seul le bas, depuis `from`,
+   * l'est de `width`, le haut ne l'étant que de `above` (la colonne seule). Les repères qui se
+   * rangent au bord le lisent (`clampToInsets`) ; ce qui garde un rectangle lit `left`.
+   */
+  readonly leftBelow?: { readonly from: number; readonly width: number; readonly above: number };
 };
 
 export const BoardInsetsContext = createContext<BoardInsets>({

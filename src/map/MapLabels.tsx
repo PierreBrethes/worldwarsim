@@ -71,7 +71,7 @@ import {
 import type { MapEngine } from './engine';
 import { NameSheet } from './map-names';
 import { aimShiftOf } from './aim-shift';
-import { bandOf, matBand } from './board-band';
+import { aboveCard, bandOf, cardZone, matBand } from './board-band';
 import { useBoardInsets, useNarrowScreen } from '@/shell/viewport';
 
 /** Prendre des jetons au dépôt d'un avant-poste : la prise suit la main jusqu'à un transport. */
@@ -1018,10 +1018,14 @@ export function MapLabels({
       occupied.push(...engine.heldRects());
       // A sea's name stands whole off the shell's bands, as the contacts' tokens do (#457).
       const { width, height } = layerSize.current;
-      const band = bandOf({
+      const insets = {
         ...boardInsets.current,
         bottom: Math.max(boardInsets.current.bottom, matBand(layer.current)),
-      });
+      };
+      const band = bandOf(aboveCard(insets));
+      // The « à faire » card covers only the board's foot: a name keeps off it, not off the column's height.
+      const card = cardZone(insets, height);
+      if (card !== null) occupied.push(card);
       names.paint(engine.nameSpots(), occupied, layerSize.current, coarse, {
         left: band.left,
         top: band.top,

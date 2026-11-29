@@ -10,6 +10,7 @@ import {
   EDGE_MARGIN,
   alertMark,
   clampToEdge,
+  clampToInsets,
   cluster,
   idleConstruction,
   raceInkOf,
@@ -141,6 +142,31 @@ describe('clampToEdge', () => {
     const edge = clampToEdge(WIDTH / 2, HEIGHT / 2, WIDTH, HEIGHT);
     expect(Number.isFinite(edge.x)).toBe(true);
     expect(edge.y).toBeCloseTo(HEIGHT - EDGE_MARGIN, 6);
+  });
+});
+
+describe('clampToInsets', () => {
+  const insets = {
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 380,
+    leftBelow: { from: 300, width: 380, above: 60 },
+  };
+
+  it('parks at the real left edge above the card', () => {
+    const edge = clampToInsets(-4000, 0, WIDTH, HEIGHT, insets);
+    expect(edge.x).toBeCloseTo(60 + EDGE_MARGIN, 6);
+  });
+
+  it('parks off the card level with it', () => {
+    const edge = clampToInsets(-4000, 450, WIDTH, HEIGHT, insets);
+    expect(edge.x).toBeCloseTo(380 + EDGE_MARGIN, 6);
+  });
+
+  it('is the plain rectangle without a card', () => {
+    const edge = clampToInsets(-4000, 0, WIDTH, HEIGHT, { top: 0, right: 0, bottom: 0, left: 380 });
+    expect(edge.x).toBeCloseTo(380 + EDGE_MARGIN, 6);
   });
 });
 

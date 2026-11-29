@@ -166,11 +166,15 @@ export function EdgeIndicators({
         origin !== undefined && nameAtEdge
           ? shownBoxes(parent, '.label--my-movement .label-block', origin)
           : [];
-      /** La bulle de pile ouverte (#623), seulement au téléphone : au bureau la fiche en main la
+      /** La bulle de pile ouverte (#623) et l'étiquette du bâtiment touché (#669), seulement au téléphone : au bureau la fiche en main la
        *  remplace. Lue dans le DOM comme les colonnes, car c'est le CSS qui l'ouvre. */
       const bubbles =
         origin !== undefined && nameAtEdge && narrow.current
-          ? shownBoxes(parent, '.cargo-tags .cargo-tag-body', origin)
+          ? shownBoxes(
+              parent,
+              '.cargo-tags .cargo-tag-body, .label--building.label--selected .label-block',
+              origin,
+            )
           : [];
       const heldNode = heldTag.current;
       if (heldNode !== null) {

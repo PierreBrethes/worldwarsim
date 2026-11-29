@@ -181,7 +181,16 @@ export function usePublishedEdges(
       // same width, measured once.
       // The « à faire » chips stand above the stock band: the map's foot is covered up to their top.
       const rowTop = chips?.getBoundingClientRect().top;
-      const next = {
+      const cardBox = card?.getBoundingClientRect();
+      const columnLeft = Math.round(
+        column === undefined || map === undefined ? 0 : column.right - map.left,
+      );
+      // Only the card's foot stands over the map's edge: above its top the column alone covers.
+      const leftBelow =
+        cardBox === undefined || map === undefined || left <= columnLeft
+          ? undefined
+          : { from: Math.round(cardBox.top - map.top), width: left, above: columnLeft };
+      const next: BoardInsets = {
         top: Math.round(band === undefined || map === undefined ? 0 : topEdge - map.top),
         right: width,
         bottom: Math.round(
@@ -191,6 +200,7 @@ export function usePublishedEdges(
           ),
         ),
         left,
+        ...(leftBelow && { leftBelow }),
       };
       // Windows stop above what covers the map's foot and short of the map's buttons (interface
       // review, 29/11): one rule for every window, read from the same measure as the insets.
@@ -200,7 +210,10 @@ export function usePublishedEdges(
         held.top === next.top &&
         held.right === next.right &&
         held.bottom === next.bottom &&
-        held.left === next.left
+        held.left === next.left &&
+        held.leftBelow?.from === next.leftBelow?.from &&
+        held.leftBelow?.width === next.leftBelow?.width &&
+        held.leftBelow?.above === next.leftBelow?.above
           ? held
           : next,
       );
