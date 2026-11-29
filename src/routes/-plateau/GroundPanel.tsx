@@ -222,6 +222,9 @@ export function GroundPanel({
 
 const QUIET = 'text-[12.5px] leading-[1.3] text-[var(--ink-soft)]';
 
+/** Sa largeur, que la rangée des pastilles « à faire » lui laisse à gauche des boutons. */
+export const GROUND_CARD_WIDTH = 236;
+
 /** L'affiche du sol : le surtitre et le pays, puis ce qu'on en sait. */
 function GroundCard({
   title,
@@ -246,7 +249,7 @@ function GroundCard({
       {...(detail === undefined ? {} : { detail })}
       marker={marker}
       position="static"
-      width={236}
+      width={GROUND_CARD_WIDTH}
       onClose={onDeselect}
       compact
       {...(onOpen === undefined ? {} : { onOpen })}

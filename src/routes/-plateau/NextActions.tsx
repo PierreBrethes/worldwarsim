@@ -225,6 +225,8 @@ export function NextActions({
             if (action.targets[0].kind === 'unfold') setFolded(false);
             else lead(action);
           }}
+          // The same visit-only unfold: the lines the row had no room for are read in the list.
+          onMore={() => setFolded(false)}
         />
       )}
       {!folded && (

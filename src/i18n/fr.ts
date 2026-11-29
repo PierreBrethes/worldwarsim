@@ -3728,6 +3728,9 @@ export const fr = {
   nextActions: {
     header: 'à faire maintenant',
     count: (count: number) => `${count} en attente`,
+    /** La pastille des lignes que la rangée n'a pas la place de dire : elle déplie la liste. */
+    more: (count: number) => `${count} autre${plural(count, '', 's')} à faire : voir la liste`,
+    moreWord: 'à faire',
     toMap: 'carte',
     toPersonalBoard: 'économie',
     toSite: 'au site',

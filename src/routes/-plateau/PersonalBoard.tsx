@@ -1300,6 +1300,11 @@ function Tile({
 }) {
   const { standing, lowest, free, kept, bill } = tileStateOf(view, buildingKey, now);
   const refusal = tileRefusalOf(view, buildingKey, now);
+  /** **Avant le QG, chaque tuile attend la même chose** (revue d'interface du 29/11) : le refus
+   *  se dit toujours, mais à l'encre ordinaire. Quatre lignes rouges à la première minute se
+   *  lisaient comme quatre erreurs, sous une pastille et une bulle qui disent déjà quoi faire. */
+  const awaitsHq =
+    refusal !== null && buildingKey !== 'hq' && !view.me.buildings.some((b) => b.key === 'hq');
   const time = countdownLabel(view.buildCatalog[buildingKey].minutes * 60_000);
   const name = fr.buildings[buildingKey];
   const meta =
@@ -1361,7 +1366,11 @@ function Tile({
           </span>
         </>
       ) : (
-        <span className="line-clamp-3 self-center text-[10px] leading-[1.15] font-semibold text-[var(--critical)]">
+        <span
+          className={`line-clamp-3 self-center text-[10px] leading-[1.15] font-semibold ${
+            awaitsHq ? '' : 'text-[var(--critical)]'
+          }`}
+        >
           {refusal}
         </span>
       )}
@@ -1394,7 +1403,11 @@ function Tile({
           className={
             refusal === null && shortage === null ? 'text-[var(--ink-soft)]' : 'font-semibold'
           }
-          style={refusal === null && shortage === null ? undefined : { color: 'var(--critical)' }}
+          style={
+            (refusal === null && shortage === null) || awaitsHq
+              ? undefined
+              : { color: 'var(--critical)' }
+          }
         >
           {said}
         </span>
