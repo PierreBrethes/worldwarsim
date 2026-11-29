@@ -2500,13 +2500,38 @@ export class MapEngine {
     onPiece = false,
   ): void {
     this.invalidate();
+    const framed = this.framedArrival(ids, places, lift, distance, onPiece);
+    if (framed === null) return;
+    if (this.ambience.motion !== 'full') {
+      this.travel(framed.arrival, framed.orientation, framed.distance, 0);
+      return;
+    }
+    this.journey = {
+      departure: this.controls.target.clone(),
+      arrival: framed.arrival,
+      orientation: framed.orientation,
+      departureDistance: this.camera.position.distanceTo(this.controls.target),
+      arrivalDistance: framed.distance,
+      startMs: performance.now(),
+    };
+  }
+
+  /** Where a journey to these anchors and places ends, seen from where the camera looks now:
+   *  their middle, far enough to hold them all; `null` when none of them is on the board. */
+  private framedArrival(
+    ids: ReadonlyArray<string>,
+    places: ReadonlyArray<LonLat>,
+    lift: number,
+    distance: number | undefined,
+    onPiece: boolean,
+  ): { arrival: Vector3; distance: number; orientation: Vector3 } | null {
     const points = [
       ...ids
         .map((id) => this.anchorPoint(id, onPiece))
         .filter((point): point is Vector3 => point !== undefined),
       ...places.map((place) => this.frame.projectLonLat(place)),
     ];
-    if (points.length === 0) return;
+    if (points.length === 0) return null;
 
     const arrival = points
       .reduce((sum, point) => sum.add(point), new Vector3())
@@ -2527,18 +2552,7 @@ export class MapEngine {
     /** **Le sujet monte au-dessus de ce qui le couvrirait** : une feuille basse cache le bas de
      *  la carte, et un point cadré au centre tomberait dessous. */
     arrival.add(this.groundShift(0, -lift, arrivalDistance, orientation));
-    if (this.ambience.motion !== 'full') {
-      this.travel(arrival, orientation, arrivalDistance, 0);
-      return;
-    }
-    this.journey = {
-      departure: this.controls.target.clone(),
-      arrival,
-      orientation,
-      departureDistance: currentDistance,
-      arrivalDistance,
-      startMs: performance.now(),
-    };
+    return { arrival, distance: arrivalDistance, orientation };
   }
 
   /** Où un ancrage se tient sur le plateau : son étiquette, ou la pièce là où elle est dessinée. */
