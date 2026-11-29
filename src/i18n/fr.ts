@@ -2111,6 +2111,16 @@ export const fr = {
     regionCoastal: 'côtière',
   },
 
+  /** `?mesure` (`src/map/FrameMeterReadout.tsx`) : un relevé de mesure, pas une phrase du jeu. */
+  frameMeter: {
+    drawn: (perSecond: number) => `images  ${Math.round(perSecond)} /s`,
+    script: (mean: number, worst: number) =>
+      `script  ${mean.toFixed(1)} ms · pire ${worst.toFixed(0)} ms`,
+    stalls: (count: number, gap: number) => `sautées ${count} · attente ${gap.toFixed(0)} ms`,
+    load: (calls: number, triangles: number) =>
+      `appels ${calls} · ${Math.round(triangles / 1000)} k triangles`,
+  },
+
   banner: {
     home: 'retour à l’accueil — vos parties',
     unread: (count: number) =>
