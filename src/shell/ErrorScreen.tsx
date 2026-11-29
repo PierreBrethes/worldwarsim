@@ -2,7 +2,8 @@ import { useEffect, type ReactNode } from 'react';
 import { useNavigate, useRouter } from '@tanstack/react-router';
 import { fr } from '@/i18n/fr';
 import { dismissEntrance } from '@/data/entrance';
-import { errorMessage } from '@/data/errors';
+import { errorMessage, unexpected } from '@/data/errors';
+import { checkEdition, isStale } from '@/data/edition';
 
 /**
  * The routes' fallback screen: a load or subscription error must never end as a blank page.
@@ -11,14 +12,24 @@ import { errorMessage } from '@/data/errors';
  */
 export function ErrorScreen({ error, reset }: { error: unknown; reset?: () => void }) {
   const router = useRouter();
-  const message = errorMessage(error) ?? fr.unexpectedError;
-  if (errorMessage(error) === null) console.error(error);
+  const expected = errorMessage(error);
+  const message = expected ?? fr.unexpectedError;
+  useEffect(() => {
+    if (expected !== null) return;
+    unexpected(error);
+    void checkEdition();
+  }, [error, expected]);
 
   return (
     <ScreenFrame kicker={fr.errorScreen.kicker} title={fr.errorScreen.title} message={message}>
       <button
         type="button"
         onClick={() => {
+          // Un onglet d'avant un déploiement relirait la même vue avec le même code : recharger.
+          if (isStale()) {
+            window.location.reload();
+            return;
+          }
           reset?.();
           void router.invalidate();
         }}

@@ -34,9 +34,11 @@ const lettersAreTenPixels = () =>
     return { right, left: 0, top: 0, bottom: 0, width: right, height: 0 } as DOMRect;
   });
 
-const mount = (width: number, onPick = vi.fn()) => {
+const mount = (width: number, onPick = vi.fn(), onMore = vi.fn()) => {
   window.innerWidth = width;
-  return render(<TodoChips step={null} chips={CHIPS} rankOf={() => 0} onPick={onPick} />);
+  return render(
+    <TodoChips step={null} chips={CHIPS} rankOf={() => 0} onPick={onPick} onMore={onMore} />,
+  );
 };
 
 describe('the chips row', () => {
@@ -49,15 +51,20 @@ describe('the chips row', () => {
     expect(screen.getByText('site hors réseau')).toBeTruthy();
   });
 
-  it('folds the right-hand chips to their count, the first ones keeping their text', () => {
+  it('gathers the right-hand chips into one that says how many lines wait in the list', () => {
     lettersAreTenPixels();
-    // Full text is 6+18+7 + 3+27+7 + 1+16 + 1+16 = 102 letters: 1020 px.
-    mount(900);
+    // Full text is 6+18+7 + 3+27+7 + 1+16 + 1+16 = 102 letters: 1020 px, and the ground card's
+    // place (236 px, no scale nor gap under jsdom) comes off the room.
+    const onMore = vi.fn();
+    mount(1100, vi.fn(), onMore);
     expect(screen.getByText('troupes sans ordre')).toBeTruthy();
     expect(screen.queryByText('site hors réseau')).toBeNull();
-    const folded = screen.getByRole('button', { name: '1 site hors réseau' });
-    expect(folded.textContent).toBe('1');
-    expect(folded.getAttribute('title')).toBe('1 site hors réseau');
+    expect(screen.queryByRole('button', { name: '1 site hors réseau' })).toBeNull();
+    const more = screen.getByRole('button', { name: /autres à faire/ });
+    expect(more.textContent).toBe('+2à faire›');
+    expect(more.getAttribute('title')).toBe('1 tas sans tournée\n1 site hors réseau');
+    fireEvent.click(more);
+    expect(onMore).toHaveBeenCalled();
   });
 
   it('leads with the id of the chip that was clicked', () => {

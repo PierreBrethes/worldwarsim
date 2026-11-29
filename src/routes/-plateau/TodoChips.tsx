@@ -2,9 +2,22 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { fr } from '@/i18n/fr';
 import type { StepChip, TodoChip } from '@/domain/todo-chips';
 import { ColumnChipsContext, MAT_LIFT_HUD, useBoardInsets } from '@/shell/viewport';
+import { GROUND_CARD_WIDTH } from './GroundPanel';
 
 /** Air kept between the row and the map's buttons at its right, in screen pixels. */
 const RIGHT_GAP_PX = 8;
+
+/**
+ * **La fiche du sol a sa place réservée** (revue d'interface du 29/11) : posée à gauche des
+ * boutons de la carte, à la hauteur de la rangée, elle paraît au moindre survol. Comptée toujours,
+ * même absente : une rangée qui se replierait à chaque survol sauterait sous la souris.
+ */
+function groundReservePx(): number {
+  const root = getComputedStyle(document.documentElement);
+  const scale = Number(root.getPropertyValue('--hud-scale')) || 1;
+  const gap = Number.parseFloat(root.getPropertyValue('--table-gap')) || 0;
+  return GROUND_CARD_WIDTH * scale + gap;
+}
 
 /** What a chip says of the first steps, and where its click leads. */
 export type StepChipProps = StepChip & { readonly go: string; readonly onPick: () => void };
@@ -13,8 +26,9 @@ export type StepChipProps = StepChip & { readonly go: string; readonly onPick: (
  * **« À faire » en pastilles, au-dessus de la bande du bas** (#713, bureau seulement) : une par
  * ligne de la liste, le chiffre, le libellé court et, quand la ligne a plusieurs cibles, le rang du
  * prochain clic. Un clic fait ce que fait la ligne. La rangée ne passe jamais à la ligne : quand la
- * place manque, les pastilles de droite ne gardent que leur chiffre — le libellé reste au `title` et
- * au nom accessible — et les premières gardent leur texte.
+ * place manque, les pastilles de droite se rangent en une seule, « +N à faire », qui déplie la liste
+ * (revue d'interface du 29/11 : un nombre nu ne disait pas ce qu'il comptait). Les premières gardent
+ * leur texte.
  *
  * Elle se déclare à la coque (`ColumnChipsContext`) pour que ses bords aillent aux insets du plateau.
  */
@@ -23,12 +37,15 @@ export function TodoChips({
   chips,
   rankOf,
   onPick,
+  onMore,
 }: {
   step: StepChipProps | null;
   chips: ReadonlyArray<TodoChip>;
   /** Le rang (de 0) de la cible que le prochain clic mène. */
   rankOf: (id: string) => number;
   onPick: (id: string) => void;
+  /** Ce que fait la pastille des lignes sans place : la liste entière. */
+  onMore: () => void;
 }) {
   const claim = useContext(ColumnChipsContext);
   const row = useRef<HTMLDivElement>(null);
@@ -44,7 +61,7 @@ export function TodoChips({
     return () => claim(null);
   }, [claim]);
 
-  const room = screen - right - RIGHT_GAP_PX;
+  const room = screen - right - groundReservePx() - RIGHT_GAP_PX;
   /** Ce qui change la largeur de la rangée : on remesure de zéro à chaque changement. */
   const key = [
     room,
@@ -53,6 +70,8 @@ export function TodoChips({
   ].join('|');
   const [fit, setFit] = useState({ key, compact: 0 });
   const compact = fit.key === key ? fit.compact : 0;
+  const shown = chips.slice(0, chips.length - compact);
+  const tucked = chips.slice(chips.length - compact);
   useLayoutEffect(() => {
     const box = row.current?.getBoundingClientRect();
     if (box !== undefined && box.right > room && compact < chips.length)
@@ -81,9 +100,8 @@ export function TodoChips({
           <span className={GO}>{step.go} ›</span>
         </button>
       )}
-      {chips.map((chip, at) => {
+      {shown.map((chip) => {
         const said = `${chip.count} ${chip.word}`;
-        const short = at >= chips.length - compact;
         const rank = chip.targets > 1 ? `${rankOf(chip.id) + 1} / ${chip.targets} ›` : null;
         return (
           <button
@@ -101,11 +119,30 @@ export function TodoChips({
             >
               {chip.count}
             </span>
-            {!short && <span>{chip.word}</span>}
-            {!short && rank !== null && <span className={GO}>{rank}</span>}
+            <span>{chip.word}</span>
+            {rank !== null && <span className={GO}>{rank}</span>}
           </button>
         );
       })}
+      {tucked.length > 0 && (
+        <button
+          type="button"
+          title={tucked.map((chip) => `${chip.count} ${chip.word}`).join('\n')}
+          aria-label={fr.nextActions.more(tucked.length)}
+          onClick={onMore}
+          className={`${CHIP} border-[var(--ink)]`}
+        >
+          <span
+            className={`font-(family-name:--font-mono) font-medium ${
+              tucked.some((chip) => chip.alert) ? 'text-[var(--critical)]' : ''
+            }`}
+          >
+            +{tucked.length}
+          </span>
+          <span>{fr.nextActions.moreWord}</span>
+          <span className={GO}>›</span>
+        </button>
+      )}
     </div>
   );
 }

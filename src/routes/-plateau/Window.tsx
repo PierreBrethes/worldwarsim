@@ -248,17 +248,19 @@ function DeskWindow({
   useEscapeToClose(onClose, inFront);
 
   // A window, not a modal: no veil, the map stays alive behind. The container only serves
-  // placement and lets clicks through.
+  // placement and lets clicks through. One rule for every window (interface review, 29/11): never
+  // over the « à faire » chips nor the stock band (`--board-foot`), never over the map's buttons
+  // (`--board-right`); a dragged window goes where it is put.
   return (
     <div
       ref={frame}
       className={`pointer-events-none fixed inset-0 flex ${
         alignment === 'right'
-          ? 'items-start justify-end px-4 pt-[calc(var(--board-top)_+_10px)] pb-4'
+          ? 'items-start justify-end pt-[calc(var(--board-top)_+_10px)] pl-4'
           : alignment === 'top'
-            ? 'items-start justify-center pt-[calc(var(--board-top)_+_14px)] pr-6 pb-[34px] pl-[calc(var(--board-left,0px)_+_var(--table-gap))]'
-            : 'items-center justify-center p-8 pt-[calc(var(--board-top)_+_14px)] pl-[calc(var(--board-left,0px)_+_var(--table-gap))]'
-      }`}
+            ? 'items-start justify-center pt-[calc(var(--board-top)_+_14px)] pl-[calc(var(--board-left,0px)_+_var(--table-gap))]'
+            : 'items-center justify-center pt-[calc(var(--board-top)_+_14px)] pl-[calc(var(--board-left,0px)_+_var(--table-gap))]'
+      } pr-[calc(var(--board-right,0px)_+_var(--table-gap))] pb-[calc(var(--board-foot,0px)_+_var(--table-gap))]`}
       /** **Le plan des fenêtres vient de l'échelle, pas d'ici** (`--z-window`, `tokens.css`) : un
        *  40 écrit à la main ne se comparait à rien, et le bandeau des ressources est passé
        *  par-dessus une modale en prod. Le rang n'empile que les fenêtres entre elles, et il

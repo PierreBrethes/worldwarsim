@@ -132,7 +132,14 @@ export function Shell({
   );
 }
 
-const PUBLISHED_EDGES = ['--board-top', '--band-bottom', '--board-bottom', '--board-left'];
+const PUBLISHED_EDGES = [
+  '--board-top',
+  '--band-bottom',
+  '--board-bottom',
+  '--board-left',
+  '--board-foot',
+  '--board-right',
+];
 
 /**
  * **Les bords du plateau, publiés deux fois.** En pixels d'écran pour ce qui se pose en `fixed`
@@ -199,6 +206,10 @@ export function usePublishedEdges(
         ),
         left,
       };
+      // Windows stop above what covers the map's foot and short of the map's buttons (interface
+      // review, 29/11): one rule for every window, read from the same measure as the insets.
+      root.setProperty('--board-foot', `${next.bottom}px`);
+      root.setProperty('--board-right', `${next.right}px`);
       setInsets((held) =>
         held.top === next.top &&
         held.right === next.right &&
@@ -236,7 +247,7 @@ export function usePublishedEdges(
       window.removeEventListener('resize', publish);
     };
   }, [board, top, side, foot, narrow, card, chips, strip, entering]);
-  // Withdrawn when the shell leaves, not between two readings: each reading writes all four.
+  // Withdrawn when the shell leaves, not between two readings: each reading writes them all.
   useEffect(
     () => () => {
       for (const edge of PUBLISHED_EDGES) document.documentElement.style.removeProperty(edge);

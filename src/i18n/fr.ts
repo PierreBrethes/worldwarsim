@@ -1229,6 +1229,12 @@ export const fr = {
 
   unexpectedError: 'une erreur imprévue est survenue — réessayez',
 
+  /** Un onglet resté ouvert pendant un déploiement (`src/data/edition.ts`). */
+  edition: {
+    stale: 'une nouvelle édition du journal est parue — rechargez la page pour la lire',
+    reloading: 'nouvelle édition du journal : rechargement de la page',
+  },
+
   notifications: {
     kicker: 'dépêche — incident',
     /** Un avis n'est pas un incident : il dit qu'une action a pris, ailleurs. Un mot, comme le
@@ -3728,6 +3734,9 @@ export const fr = {
   nextActions: {
     header: 'à faire maintenant',
     count: (count: number) => `${count} en attente`,
+    /** La pastille des lignes que la rangée n'a pas la place de dire : elle déplie la liste. */
+    more: (count: number) => `${count} autre${plural(count, '', 's')} à faire : voir la liste`,
+    moreWord: 'à faire',
     toMap: 'carte',
     toPersonalBoard: 'économie',
     toSite: 'au site',
