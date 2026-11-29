@@ -1,7 +1,7 @@
 import { convexTest } from 'convex-test';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { api, internal } from './_generated/api';
-import { INCIDENTS_PER_HOUR, INCIDENT_MESSAGE_CHARS } from './incidents';
+import { INCIDENTS_PER_HOUR, INCIDENT_MESSAGE_CHARS, INCIDENT_RETENTION_MS } from './incidents';
 import schema from './schema';
 import { signIn } from './seats.fixture';
 import { modules } from './test.setup';
@@ -48,5 +48,21 @@ describe('le compte rendu d’un échec imprévu', () => {
     const rows = await t.query(internal.incidents.recent, {});
     expect(rows).toHaveLength(INCIDENTS_PER_HOUR);
     expect(rows[0]!.message).toHaveLength(INCIDENT_MESSAGE_CHARS);
+  });
+
+  it('oublie les lignes du compte plus vieilles qu’une semaine', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = boot();
+      const token = await signIn(t, 'Pierre');
+      await t.mutation(api.incidents.report, { token, ...failure, message: 'ancien' });
+      vi.advanceTimersByTime(INCIDENT_RETENTION_MS + 1);
+      await t.mutation(api.incidents.report, { token, ...failure, message: 'récent' });
+
+      const rows = await t.run((ctx) => ctx.db.query('incidents').collect());
+      expect(rows.map((row) => row.message)).toEqual(['récent']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
