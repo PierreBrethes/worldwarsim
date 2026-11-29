@@ -5,7 +5,8 @@ import { api } from '../../convex/_generated/api';
 import { fr } from '@/i18n/fr';
 import { ErrorScreen } from '@/shell/ErrorScreen';
 import { convexClient } from '@/data/convexClient';
-import { errorMessage } from '@/data/errors';
+import { errorMessage, notifyUnexpected } from '@/data/errors';
+import { onStale, watchEdition } from '@/data/edition';
 import { useMapMotion } from '@/data/mapMotion';
 import { useSession } from '@/data/session';
 import { Notifications, notify } from '@/shell/notifications';
@@ -32,11 +33,23 @@ function Root() {
   useEffect(() => {
     const onRejection = (event: PromiseRejectionEvent) => {
       event.preventDefault();
-      console.error(event.reason);
-      notify(errorMessage(event.reason) ?? fr.unexpectedError);
+      const said = errorMessage(event.reason);
+      if (said === null) notifyUnexpected(event.reason);
+      else notify(said);
     };
     window.addEventListener('unhandledrejection', onRejection);
     return () => window.removeEventListener('unhandledrejection', onRejection);
+  }, []);
+
+  // Une fusion redéploie pendant qu'on joue : l'onglet se sait périmé et le dit, avant que son
+  // premier ordre ne revienne en « erreur imprévue » (`src/data/edition.ts`).
+  useEffect(() => {
+    const stopWatching = watchEdition();
+    const stopListening = onStale(() => notify(fr.edition.stale));
+    return () => {
+      stopWatching();
+      stopListening();
+    };
   }, []);
 
   /** **Le réglage d'animations vaut pour tout le jeu**, hors-saison compris : posé sur la racine,

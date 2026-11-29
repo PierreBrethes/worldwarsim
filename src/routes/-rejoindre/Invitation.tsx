@@ -9,7 +9,7 @@ import { Wordmark } from '@/shell/Masthead';
 import { FlagChip, OffSeasonPage } from '@/shell/OffSeason';
 import { Telegram } from '@/shell/Telegram';
 import { convexClient } from '@/data/convexClient';
-import { errorCode, errorMessage } from '@/data/errors';
+import { errorCode, errorMessage, unexpected } from '@/data/errors';
 import { resumeSeat } from '@/data/resumeSeat';
 import { downloadRendezvous } from '@/data/rendezvous';
 import { forgetSession, keepSeat, useSession } from '@/data/session';
@@ -78,7 +78,7 @@ export function InvitationPage({ code: raw }: { code: string }) {
       const refusal = errorCode(problem);
       setLate({
         refusal: refusal !== null && refusal in fr.table.refusals ? (refusal as Refusal) : null,
-        message: errorMessage(problem) ?? fr.unexpectedError,
+        message: errorMessage(problem) ?? unexpected(problem),
         accountCreated,
       });
     }

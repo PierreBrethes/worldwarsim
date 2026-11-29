@@ -14,6 +14,12 @@ process.env.TZ = 'UTC';
 // absente laisserait `%VITE_PUBLIC_ORIGIN%` en clair dans la page servie.
 process.env.VITE_PUBLIC_ORIGIN ||= 'https://wws.pierrebrethes.cloud';
 
+// **L'édition du build** : un onglet resté ouvert garde son JavaScript après un déploiement et
+// parle aux nouvelles fonctions avec les arguments d'avant (`src/data/edition.ts`). Le même
+// identifiant part dans le bundle et dans `version.json`, que l'onglet relit pour se savoir périmé.
+process.env.VITE_BUILD_ID ||= Date.now().toString(36);
+const buildId = process.env.VITE_BUILD_ID;
+
 // `npm run banc:client` (#189) : le build de profilage de React, qui chronomètre chaque rendu, et
 // les noms de fonctions gardés, pour lire quel composant a rendu, et les cartes de source.
 const bench = process.env.VITE_BANC === '1';
@@ -26,6 +32,17 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset({ target: '19' })] }),
     tailwind(),
+    {
+      name: 'wws-edition',
+      apply: 'build',
+      generateBundle() {
+        this.emitFile({
+          type: 'asset',
+          fileName: 'version.json',
+          source: JSON.stringify({ build: buildId }),
+        });
+      },
+    },
   ],
   // Les figurines sculptées dans Claude Design arrivent en GLB, importées comme les planches.
   assetsInclude: ['**/*.glb'],

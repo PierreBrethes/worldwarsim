@@ -31,6 +31,7 @@ import type * as firstSteps from "../firstSteps.js";
 import type * as heapFull from "../heapFull.js";
 import type * as heaps from "../heaps.js";
 import type * as holding from "../holding.js";
+import type * as incidents from "../incidents.js";
 import type * as industry from "../industry.js";
 import type * as journal from "../journal.js";
 import type * as listening from "../listening.js";
@@ -120,6 +121,7 @@ declare const fullApi: ApiFromModules<{
   heapFull: typeof heapFull;
   heaps: typeof heaps;
   holding: typeof holding;
+  incidents: typeof incidents;
   industry: typeof industry;
   journal: typeof journal;
   listening: typeof listening;
