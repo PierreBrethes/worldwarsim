@@ -434,6 +434,7 @@ export function PersonalBoard({
           ref={barRef}
           aria-label={fr.footBar.label}
           className="hud paper-grain float fixed z-[var(--z-band)] flex items-stretch border border-[var(--ink)] text-[var(--ink)]"
+          data-enter="foot"
           style={{
             left: 0,
             right: 0,
@@ -526,6 +527,7 @@ export function PersonalBoard({
         ref={board}
         aria-label={fr.personalBoard.header}
         className="hud paper-grain float fixed flex flex-col border border-[var(--ink)] text-[var(--ink)]"
+        data-enter="foot"
         style={{
           left: 'calc((var(--board-left) + var(--table-gap)) / var(--hud-scale))',
           right: 'calc((var(--board-left) + var(--table-gap)) / var(--hud-scale))',

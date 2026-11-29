@@ -22,8 +22,9 @@ export type TourBand =
 
 /** @a-mesurer : le temps que la bande « Rejeu arrêté » reste lue. */
 const STOPPED_BAND_MS = 2200;
-/** Le rideau de la page (`curtain-rise .9s`, `plateau.tsx`) : rien ne se dit dessous, et la feuille
- *  du journal qui s'ouvre d'elle-même au téléphone a le temps de se déclarer. */
+/** A beat once the board is shown, its entrance over (`useEntering`, `WorldMap`), before anything
+ *  is said on it: the journal's sheet that opens by itself on a phone has the time to declare
+ *  itself. It was the page's curtain, which rose on this clock. */
 export const CURTAIN_MS = 900;
 
 /**

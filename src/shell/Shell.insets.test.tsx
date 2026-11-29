@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beginEntrance, boardReady, dismissEntrance, entranceNow } from '@/data/entrance';
+import { HUD_ENTER_MS } from '@/domain/entrance';
 import { usePublishedEdges } from './Shell';
 
 /**
@@ -14,7 +16,11 @@ vi.stubGlobal(
     disconnect() {}
   },
 );
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  dismissEntrance();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 const box = (left: number, right: number, top = 0, bottom = 900) => {
   const el = document.createElement('div');
@@ -84,5 +90,54 @@ describe('the board insets', () => {
     insetsWith(null, null, box(20, 1420, 226, 272), unfolded);
     expect(document.documentElement.style.getPropertyValue('--band-bottom')).toBe('218px');
     expect(document.documentElement.style.getPropertyValue('--board-top')).toBe('272px');
+  });
+});
+
+/**
+ * **The HUD slides in, and a sliding box lies** (#752): read mid-slide, the band would publish a
+ * board top seventy pixels too high, and nothing would read it again. The edges are left as they
+ * were measured under the veil, and read once more when the entrance is over.
+ */
+describe('the board insets while the HUD comes in', () => {
+  it('are not read from a sliding box, and are read again once the entrance is over', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    let bottom = 60;
+    const band = document.createElement('div');
+    band.getBoundingClientRect = () =>
+      ({ left: 0, right: 1440, top: bottom - 60, bottom, width: 1440, height: 60 }) as DOMRect;
+    beginEntrance({ kind: 'direct' });
+    const { result } = renderHook(() =>
+      usePublishedEdges(
+        { current: box(0, 1440) },
+        { current: band },
+        { current: box(0, 75, 700, 900) },
+        null,
+        false,
+      ),
+    );
+    // Held under the veil, the pieces are in place: measured as ever.
+    expect(result.current.top).toBe(60);
+
+    act(() => boardReady(true));
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(document.documentElement.dataset.entry).toBe('entering');
+    bottom = 20;
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(result.current.top).toBe(60);
+    expect(document.documentElement.style.getPropertyValue('--board-top')).toBe('60px');
+
+    // The slide over, the band has grown a line meanwhile: that is read.
+    bottom = 84;
+    act(() => {
+      vi.advanceTimersByTime(520 + HUD_ENTER_MS);
+    });
+    expect(entranceNow()).toBeNull();
+    expect(result.current.top).toBe(84);
+    expect(document.documentElement.style.getPropertyValue('--board-top')).toBe('84px');
   });
 });

@@ -1,4 +1,4 @@
-import { Navigate, useNavigate } from '@tanstack/react-router';
+import { Navigate, useNavigate, useRouter } from '@tanstack/react-router';
 import { useAction, useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
 import {
@@ -45,13 +45,13 @@ import { invitationUrl } from '@/domain/off-season';
 import { toLocalMinutes, toUtcMinutes } from '@/domain/rest-window';
 import { spriteUrl } from '@/emblems/units/manifest';
 import { convexClient } from '@/data/convexClient';
+import { beginEntrance } from '@/data/entrance';
 import { handleError } from '@/data/errors';
 import { useSingleFlight } from '@/data/useSingleFlight';
 import { forgetSeat, useSeat, type Seat } from '@/data/session';
 import { useTelegraph } from '@/data/telegraph';
 import { useClock } from '@/shell/clock';
 import { DestroyButton } from '@/shell/DestroyButton';
-import { LaunchSequence } from '@/shell/LaunchSequence';
 import { Wordmark } from '@/shell/Masthead';
 import { notify } from '@/shell/notifications';
 import { NARROW, useCoarsePointer, usePhoneScreen } from '@/shell/viewport';
@@ -59,6 +59,7 @@ import { CompassRoseMark, EngravedMap, WORLD_BOX, projectOn } from '@/emblems/En
 import { marksOf, phoneBoxOf, phoneSheetOf, salonBoxOf, sheetOf, tintsOf } from './nation-sheet';
 import { FlagChip, OffSeasonPage, boxOf, localInput } from '@/shell/OffSeason';
 import { TelegraphPanel, useReadOnUnmount, useTelegraphTabs } from '@/shell/TelegraphPanel';
+import { warmBoard, warmView } from '../-plateau/warm';
 import './lobby.css';
 
 export function Lobby() {
@@ -100,6 +101,13 @@ export function ConnectedLobby({ seat }: { seat: Seat }) {
   const blitzLobby = lobby?.mode === 'blitz' && lobby.status === 'lobby';
   useLobbyBeat(seat, blitzLobby);
   const toBoard = useCallback(() => void navigate({ to: '/plateau', replace: true }), [navigate]);
+  /**
+   * **The table stays as it was under the seal** (#751): launched, the season's lobby loses its
+   * step, its rendezvous, its listing and its orders at once, and the seal fell on a table that
+   * was emptying. The last lobby served open is the one shown until the veil covers it.
+   */
+  const [open, setOpen] = useState<LobbyView | null>(null);
+  if (lobby?.status === 'lobby' && lobby !== open) setOpen(lobby);
 
   if (lobby === undefined) {
     return (
@@ -113,17 +121,50 @@ export function ConnectedLobby({ seat }: { seat: Seat }) {
   const launching = lobby.status === 'launched';
   return (
     <OffSeasonPage>
-      <Table seat={seat} lobby={lobby} />
+      <Table seat={seat} lobby={launching ? (open ?? lobby) : lobby} sealed={launching} />
       {launching && (
-        <LaunchSequence
+        <Launch
+          seat={seat}
           region={placeLabel(lobby.mode, lobby.theatre, fr.launchSequence.world)}
           pace={clockLabel(lobby.durationHours)}
           players={lobby.players.length}
-          onEnd={toBoard}
+          blitz={lobby.mode === 'blitz'}
+          onCovered={toBoard}
         />
       )}
     </OffSeasonPage>
   );
+}
+
+/**
+ * **The launch is the veil's** (#751). The lobby used to play the ceremony itself, then cut to a
+ * black loading screen: it now hands the entrance what the title says and the way to the board,
+ * and asks for the board's files and view while the seal falls. Left before the veil covers it
+ * (the browser's Back), the lobby has nothing to take back: the veil ends a passage whose page is
+ * gone (`EntranceVeil`).
+ */
+function Launch({
+  seat,
+  region,
+  pace,
+  players,
+  blitz,
+  onCovered,
+}: {
+  seat: Seat;
+  region: string;
+  pace: string;
+  players: number;
+  blitz: boolean;
+  onCovered: () => void;
+}) {
+  const router = useRouter();
+  useEffect(() => {
+    warmBoard(router, { personalBoard: !blitz });
+    warmView(seat);
+    beginEntrance({ kind: 'launch', region, pace, players }, onCovered);
+  }, [router, seat, region, pace, players, blitz, onCovered]);
+  return null;
 }
 
 const theatreName = (theatre: string | null): string =>
@@ -131,8 +172,18 @@ const theatreName = (theatre: string | null): string =>
     ? fr.table.draw
     : ((fr.modes.theatres as Record<string, string>)[theatre] ?? theatre);
 
-function Table({ seat, lobby }: { seat: Seat; lobby: LobbyView }) {
+function Table({
+  seat,
+  lobby,
+  sealed = false,
+}: {
+  seat: Seat;
+  lobby: LobbyView;
+  /** Under the launch's seal the table is an image: nothing on it answers any more. */
+  sealed?: boolean;
+}) {
   const navigate = useNavigate();
+  const router = useRouter();
   const reserve = useMutation(api.players.reserveNation);
   const declareReady = useMutation(api.players.declareReady);
   const launch = useMutation(api.seasons.launch);
@@ -253,6 +304,12 @@ function Table({ seat, lobby }: { seat: Seat; lobby: LobbyView }) {
         listed: lobby.listing !== null,
       })
     : null;
+  /** A table the founder can launch is a click from the board: its files are asked for now, so
+   *  that the entrance's veil only waits for a map to draw (#751). */
+  const complete = open && plan.refusal === null;
+  useEffect(() => {
+    if (complete) warmBoard(router, { personalBoard: !blitz });
+  }, [complete, router, blitz]);
   /** A Mondiale on a phone reads its eight nations in a registry; a touch only looks. */
   const registry = phone && !blitz;
   const looked =
@@ -308,7 +365,12 @@ function Table({ seat, lobby }: { seat: Seat; lobby: LobbyView }) {
   };
 
   return (
-    <div className="sl" data-step={step ?? undefined} data-registry={registry || undefined}>
+    <div
+      className="sl"
+      data-step={step ?? undefined}
+      data-registry={registry || undefined}
+      inert={sealed}
+    >
       <header className="sl-bar">
         <Wordmark size={19} />
         <div className="sl-title">

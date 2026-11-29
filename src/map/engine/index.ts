@@ -218,6 +218,8 @@ import {
   steepestTiltAt,
 } from './camera-tilt';
 import { CLOSEST_DISTANCE } from './closest-distance';
+import { StillPointer } from './still-pointer';
+import { descentDistance } from '@/domain/entrance';
 import { castShadows, Lamp, LAMP_EXPOSURE, SHADOW_MAP } from './lamp';
 import { NightSky } from './night';
 import { brightest, Halos, warmPieces } from './halo';
@@ -985,6 +987,10 @@ export class MapEngine {
   private screenHeight = 1;
   private restTimer: ReturnType<typeof setTimeout> | null = null;
   private journey: Journey | null = null;
+  /** Where `openOn` held the camera back from: what `descend` brings it down to (#750). */
+  private opening: { readonly arrival: Vector3; readonly distance: number } | null = null;
+  private readonly drawnListeners = new Set<() => void>();
+  private readonly stillPointer = new StillPointer();
   private replay: Replay | null = null;
   /** The pawns a replay hid: unlike piles and blocks, nothing shows them again each frame. */
   private readonly replayHidden = new Set<Object3D>();
@@ -2500,13 +2506,125 @@ export class MapEngine {
     onPiece = false,
   ): void {
     this.invalidate();
+    const framed = this.framedArrival(ids, places, lift, distance, onPiece);
+    if (framed === null) return;
+    if (this.ambience.motion !== 'full') {
+      this.travel(framed.arrival, framed.orientation, framed.distance, 0);
+      return;
+    }
+    this.journey = {
+      departure: this.controls.target.clone(),
+      arrival: framed.arrival,
+      orientation: framed.orientation,
+      departureDistance: this.camera.position.distanceTo(this.controls.target),
+      arrivalDistance: framed.distance,
+      startMs: performance.now(),
+    };
+  }
+
+  /**
+   * **Where the board opens** (#750): the camera put on these anchors and places at once, with no
+   * journey — the entrance veil is still down —, `back` times farther than their framing when a
+   * descent follows (`descend`), within the orbit's ceiling. It says whether a descent is left to
+   * play: none when nothing was framed, or when the framing is the ceiling already. A pointer left
+   * alone hovers nothing from here on (`StillPointer`).
+   */
+  openOn(
+    ids: ReadonlyArray<string>,
+    places: ReadonlyArray<LonLat> = [],
+    lift = 0,
+    distance?: number,
+    onPiece = false,
+    back = 1,
+  ): boolean {
+    this.invalidate();
+    this.stillPointer.arm();
+    const framed = this.framedArrival(ids, places, lift, distance, onPiece);
+    if (framed === null) return false;
+    const from = Math.min(this.controls.maxDistance, framed.distance * Math.max(1, back));
+    this.journey = null;
+    this.opening =
+      from > framed.distance ? { arrival: framed.arrival, distance: framed.distance } : null;
+    this.controls.target.copy(framed.arrival);
+    this.camera.position.copy(framed.arrival).addScaledVector(framed.orientation, from);
+    this.hoverDirty = true;
+    this.postponeRest();
+    return this.opening !== null;
+  }
+
+  /**
+   * **The opening descent** (#750): from where `openOn` held the camera back down to its framing,
+   * each instant closer by the same ratio (`descentDistance`). It leaves `delayMs` from now, lands
+   * at the first hand on the board (`yieldJourney`), and is at its framing at once when motion is
+   * not full. Longer than `SETTLE_MS`: like any journey, it asks the loop for each of its images.
+   */
+  descend(durationMs: number, delayMs: number, ease: (share: number) => number): void {
+    this.invalidate();
+    const opening = this.opening;
+    this.opening = null;
+    if (opening === null) return;
+    const orientation = this.camera.position.clone().sub(this.controls.target).normalize();
+    if (this.ambience.motion !== 'full') {
+      this.travel(opening.arrival, orientation, opening.distance, 0);
+      return;
+    }
+    this.journey = {
+      departure: this.controls.target.clone(),
+      arrival: opening.arrival.clone(),
+      orientation,
+      departureDistance: this.camera.position.distanceTo(this.controls.target),
+      arrivalDistance: opening.distance,
+      startMs: performance.now() + delayMs,
+      durationMs,
+      ease,
+      descends: true,
+    };
+  }
+
+  /** **The opening cut short** (« passer », #751): the camera at its framing at once, whether the
+   *  descent was in flight or still to come. Any other journey goes on. */
+  land(): void {
+    this.invalidate();
+    if (this.journey?.descends === true) this.yieldJourney();
+    const opening = this.opening;
+    this.opening = null;
+    if (opening === null) return;
+    const orientation = this.camera.position.clone().sub(this.controls.target).normalize();
+    this.controls.target.copy(opening.arrival);
+    this.camera.position.copy(opening.arrival).addScaledVector(orientation, opening.distance);
+    this.hoverDirty = true;
+    this.postponeRest();
+  }
+
+  /**
+   * **Told once, when the next whole image is on the canvas** (#750): the entrance veil lifts on a
+   * map that is drawn, where the page's curtain rose on a clock. No image is drawn under a sheet
+   * that covers the map or in a hidden tab, and nothing is told then: the caller bounds its wait.
+   */
+  whenDrawn(listener: () => void): () => void {
+    this.invalidate();
+    this.drawnListeners.add(listener);
+    return () => {
+      this.drawnListeners.delete(listener);
+    };
+  }
+
+  /** Where a journey to these anchors and places ends, seen from where the camera looks now:
+   *  their middle, far enough to hold them all; `null` when none of them is on the board. */
+  private framedArrival(
+    ids: ReadonlyArray<string>,
+    places: ReadonlyArray<LonLat>,
+    lift: number,
+    distance: number | undefined,
+    onPiece: boolean,
+  ): { arrival: Vector3; distance: number; orientation: Vector3 } | null {
     const points = [
       ...ids
         .map((id) => this.anchorPoint(id, onPiece))
         .filter((point): point is Vector3 => point !== undefined),
       ...places.map((place) => this.frame.projectLonLat(place)),
     ];
-    if (points.length === 0) return;
+    if (points.length === 0) return null;
 
     const arrival = points
       .reduce((sum, point) => sum.add(point), new Vector3())
@@ -2527,18 +2645,7 @@ export class MapEngine {
     /** **Le sujet monte au-dessus de ce qui le couvrirait** : une feuille basse cache le bas de
      *  la carte, et un point cadré au centre tomberait dessous. */
     arrival.add(this.groundShift(0, -lift, arrivalDistance, orientation));
-    if (this.ambience.motion !== 'full') {
-      this.travel(arrival, orientation, arrivalDistance, 0);
-      return;
-    }
-    this.journey = {
-      departure: this.controls.target.clone(),
-      arrival,
-      orientation,
-      departureDistance: currentDistance,
-      arrivalDistance,
-      startMs: performance.now(),
-    };
+    return { arrival, distance: arrivalDistance, orientation };
   }
 
   /** Où un ancrage se tient sur le plateau : son étiquette, ou la pièce là où elle est dessinée. */
@@ -2602,7 +2709,8 @@ export class MapEngine {
   nudge(dx: number, dy: number): void {
     this.invalidate();
     if (dx === 0 && dy === 0) return;
-    this.journey = null;
+    // A journey yields as it does to a hand: the opening descent lands first (#750).
+    this.yieldJourney();
     const distance = this.camera.position.distanceTo(this.controls.target);
     const orientation = this.camera.position.clone().sub(this.controls.target).normalize();
     const shift = this.groundShift(dx, dy, distance, orientation);
@@ -2984,7 +3092,8 @@ export class MapEngine {
     });
     canvas.addEventListener('pointerdown', (event) => {
       this.onHandOnBoard?.();
-      this.journey = null;
+      this.yieldJourney();
+      this.stillPointer.release();
       this.onReportsLift?.();
       this.fingerOnBoard = event.pointerType === 'touch';
       // A second finger makes it a pinch: the press it joins can no longer be a clean one.
@@ -3016,7 +3125,7 @@ export class MapEngine {
     });
     canvas.addEventListener('wheel', () => {
       this.onHandOnBoard?.();
-      this.journey = null;
+      this.yieldJourney();
       this.onReportsLift?.();
     });
     // The browser's autoscroll arms on the middle button and plants itself over the map.
@@ -3677,6 +3786,8 @@ export class MapEngine {
   /** The pointer moved over the board: the aim, and what a piece held by a click reads. */
   private pointerMove(event: PointerEvent): void {
     if (this.gesture?.carrying === true) return;
+    if (event.pointerType === 'mouse' && this.stillPointer.holds(event.clientX, event.clientY))
+      return;
     this.fingerOnBoard = event.pointerType === 'touch';
     // A tile carried under a finger is aimed above it: the finger would hide the point. A press
     // on the canvas is put down under the finger at its release (`endGesture`), so aims there.
@@ -6309,20 +6420,37 @@ export class MapEngine {
     }, CAMERA_REST_MS);
   }
 
-  /** The journey yields to the first hand on the camera: we do not fight the player. */
+  /**
+   * The first hand takes the camera, and we do not fight the player: a journey stops where it
+   * is. The opening descent lands instead (#750), or the board would hang between the world and
+   * the nation, at a distance nobody chose.
+   */
+  private yieldJourney(): void {
+    const journey = this.journey;
+    this.journey = null;
+    if (journey?.descends !== true) return;
+    this.controls.target.copy(journey.arrival);
+    this.camera.position
+      .copy(journey.arrival)
+      .addScaledVector(journey.orientation, journey.arrivalDistance);
+    this.hoverDirty = true;
+    this.postponeRest();
+  }
+
   private animateJourney(): void {
     if (this.journey === null) return;
     this.invalidate();
-    const share = Math.min(
-      1,
-      (performance.now() - this.journey.startMs) / (this.journey.durationMs ?? JOURNEY_MS),
-    );
-    const eased = share * share * (3 - 2 * share);
+    const duration = this.journey.durationMs ?? JOURNEY_MS;
+    const elapsed = performance.now() - this.journey.startMs;
+    // A descent waits for its hour where it is, and a journey of no length is over at once.
+    const share = elapsed >= duration ? 1 : Math.max(0, elapsed / duration);
+    const eased = this.journey.ease?.(share) ?? share * share * (3 - 2 * share);
 
     this.controls.target.copy(this.journey.departure).lerp(this.journey.arrival, eased);
-    const distance =
-      this.journey.departureDistance +
-      (this.journey.arrivalDistance - this.journey.departureDistance) * eased;
+    const distance = this.journey.descends
+      ? descentDistance(this.journey.departureDistance, this.journey.arrivalDistance, eased)
+      : this.journey.departureDistance +
+        (this.journey.arrivalDistance - this.journey.departureDistance) * eased;
     const orientation = this.journey.fromOrientation
       ? this.journey.fromOrientation.clone().lerp(this.journey.orientation, eased).normalize()
       : this.journey.orientation;
@@ -6846,6 +6974,10 @@ export class MapEngine {
         ? projections
         : projections.map((projection) => ({ ...projection, atEdge: false })),
     );
+    if (this.drawnListeners.size === 0) return;
+    const told = [...this.drawnListeners];
+    this.drawnListeners.clear();
+    for (const listener of told) listener();
   };
 }
 
@@ -6920,6 +7052,10 @@ type Journey = {
   /** The eye turns from this one to `orientation` on the way; it keeps `orientation` without. */
   readonly fromOrientation?: Vector3;
   readonly durationMs?: number;
+  /** The share of the way at each share of the time; the usual smooth step without. */
+  readonly ease?: (share: number) => number;
+  /** The opening descent (`descend`): closer by ratio, and landed by the first hand. */
+  readonly descends?: true;
 };
 
 type Replay = {

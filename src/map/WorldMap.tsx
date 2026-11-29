@@ -42,6 +42,10 @@ import type { Atlas } from '@/domain/atlas';
 import type { Foundation } from './engine/sea';
 import type { MastPoint } from './engine/strategic-masts';
 import { loadNearAtlas } from '@/data/atlas';
+import { handOnBoard, useEntering } from '@/data/entrance';
+import { DRESS_BOUND_MS } from '@/domain/entrance';
+import { OpeningShot } from './OpeningShot';
+import { useBoardOpening } from './useBoardOpening';
 import type { Theatre } from '@/domain/theatres';
 import type { MapLabel, Reach } from '@/domain/labels';
 import { chasedArcOf } from '@/domain/labels';
@@ -717,6 +721,16 @@ export function WorldMap({
   // The label layer can only attach once the engine exists: it needs the instance, not a
   // ref that triggers no render.
   const [readyEngine, setReadyEngine] = useState<MapEngine | null>(null);
+  /** The engine whose regions are inked and whose near level is drawn, or that stopped waiting. */
+  const [dressed, setDressed] = useState<MapEngine | null>(null);
+  const putCamera = useBoardOpening(readyEngine, {
+    dressed: readyEngine !== null && dressed === readyEngine,
+    covered,
+    still: blitz !== null,
+  });
+  /** While the entrance plays, nothing else speaks on the map: neither the absence tour nor a
+   *  moment's scene has an engine to start on. */
+  const entering = useEntering();
   useEffect(() => {
     if (readyEngine) onMaquetteLookup?.((x, y) => readyEngine.maquetteAtPoint(x, y));
   }, [readyEngine, onMaquetteLookup]);
@@ -748,37 +762,48 @@ export function WorldMap({
     // The board does not wait for the regions' facts, and their failure is mute — but the
     // possession colour hangs on them too since ADR 0020: no regions, no ground to ink.
     let abandoned = false;
+    let bound: ReturnType<typeof setTimeout> | undefined;
+    const bounded = new Promise<void>((resolve) => {
+      bound = setTimeout(resolve, DRESS_BOUND_MS);
+    });
     // Two frames on: the sea and the countries are drawn before anything else is asked for.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
-        Promise.all([loadRegionTypes(), loadRegionIndex()])
+        const regions = Promise.all([loadRegionTypes(), loadRegionIndex()])
           .then(([types, { point }]) => {
             if (abandoned) return;
             instance.displayRegions(types, point);
             regionsLoaded.current?.((lonLat) => instance.regionAtLonLat(lonLat));
           })
           .catch(() => {});
-        loadNearAtlas()
-          .then((near) => {
-            if (!abandoned) instance.displayNearAtlas(near);
+        const near = loadNearAtlas()
+          .then((level) => {
+            if (!abandoned) instance.displayNearAtlas(level);
           })
-          .catch(() => {})
-          // The coast at rest (#224), never racing the near level: Safari has no idle callback.
-          .finally(() =>
-            (window.requestIdleCallback ?? setTimeout)(() => {
-              if (!abandoned) instance.loadCoast();
-            }),
-          );
+          .catch(() => {});
+        // The coast at rest (#224), never racing the near level: Safari has no idle callback.
+        void near.finally(() =>
+          (window.requestIdleCallback ?? setTimeout)(() => {
+            if (!abandoned) instance.loadCoast();
+          }),
+        );
+        // The entrance lifts on a map in its colours and at its near level (#750), not on the
+        // bare far one that used to fill in under the player's eyes — within a bound.
+        void Promise.race([Promise.all([regions, near]), bounded]).then(() => {
+          if (!abandoned) setDressed(instance);
+        });
       });
     });
 
     return () => {
       abandoned = true;
+      clearTimeout(bound);
       cancelAnimationFrame(frame);
       observer.disconnect();
       instance.dispose();
       engine.current = null;
       setReadyEngine(null);
+      setDressed(null);
     };
   }, [atlas, ground]);
 
@@ -1591,6 +1616,7 @@ export function WorldMap({
     }
     stopTourNow.current();
     if (finger.current) setRose(null);
+    if (putCamera(focus)) return;
     readyEngine?.journeyTo(
       focus.ids,
       focus.places ?? [],
@@ -1598,7 +1624,7 @@ export function WorldMap({
       focus.distance,
       focus.onPiece,
     );
-  }, [readyEngine, focus]);
+  }, [readyEngine, focus, putCamera]);
 
   const replayStep = useRef(onReplayStep);
   /** Lu au lancement : la caméra ne bouge pas si l'écran tourne en plein rejeu. */
@@ -2059,7 +2085,7 @@ export function WorldMap({
     tour,
     band: tourBand,
     stop: stopTour,
-  } = useAbsenceTour(readyEngine, absenceTour?.queue ?? null, {
+  } = useAbsenceTour(entering ? null : readyEngine, absenceTour?.queue ?? null, {
     covered,
     motion,
     lift: absenceTour?.lift ?? 0,
@@ -2075,7 +2101,7 @@ export function WorldMap({
     big,
     sepiaHeld,
     skip: skipMoment,
-  } = useMomentScene(readyEngine, moment?.moment ?? null, {
+  } = useMomentScene(entering ? null : readyEngine, moment?.moment ?? null, {
     covered,
     motion,
     lift: moment?.lift ?? 0,
@@ -2087,6 +2113,7 @@ export function WorldMap({
     if (readyEngine === null) return;
     readyEngine.onHandOnBoard = () => {
       onHandOnBoard?.();
+      handOnBoard();
       return skipMoment() || stopTour();
     };
     return () => {
@@ -2305,6 +2332,7 @@ export function WorldMap({
       <div aria-hidden className="map-veil" />
       <div aria-hidden className="map-grain" />
       {concluded && !sepiaHeld && <div aria-hidden className="map-sepia" />}
+      <OpeningShot engine={readyEngine} />
       {big !== null && <BigStamp moment={big} />}
       {tour !== null && tourBand !== null && <AbsenceTourBand tour={tour} band={tourBand} />}
       <MapLabels

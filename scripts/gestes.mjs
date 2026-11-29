@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { ConvexHttpClient } from 'convex/browser';
 import { api } from '../convex/_generated/api.js';
 import { chromiumPath } from './chromium.mjs';
+import { boardEntered } from './entree-plateau.mjs';
 import { hourOf } from './capture-cible.mjs';
 
 const args = process.argv.slice(2);
@@ -120,7 +121,8 @@ async function runProfile(profile) {
       `${origin}/plateau?season=${accounts.seasonId}&heure=${encodeURIComponent(heure)}`,
     );
     await page.waitForFunction(() => globalThis.mapEngine, null, { timeout: 20000 });
-    await page.waitForTimeout(4000);
+    await boardEntered(page);
+    await page.waitForTimeout(2500);
 
     const cdp = await page.context().newCDPSession(page);
     const touch = (type, points) =>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import type { ResourceKey } from '@/domain/ids';
 import type { PlayerView } from '@/domain/player-view';
 import type { RecruitmentDue, UnderwayPlace } from '@/domain/underway';
+import { entranceNow, useEntering } from '@/data/entrance';
 import { ConsumptionTickets, MAX_TICKETS, pinToggled } from './ConsumptionTickets';
 import { FootBar, FootContext, type Foot } from './foot';
 import { NarrowBand } from './NarrowBand';
@@ -131,6 +132,15 @@ export function Shell({
   );
 }
 
+const PUBLISHED_EDGES = [
+  '--board-top',
+  '--band-bottom',
+  '--board-bottom',
+  '--board-left',
+  '--board-foot',
+  '--board-right',
+];
+
 /**
  * **Les bords du plateau, publiés deux fois.** En pixels d'écran pour ce qui se pose en `fixed`
  * (`--board-top`, `--board-bottom`, `--board-left`) : feuilles et fenêtres se posent sous la
@@ -152,9 +162,13 @@ export function usePublishedEdges(
   strip: HTMLElement | null = null,
 ): BoardInsets {
   const [insets, setInsets] = useState<BoardInsets>({ top: 0, right: 0, bottom: 0, left: 0 });
+  const entering = useEntering();
   useEffect(() => {
     const root = document.documentElement.style;
     const publish = () => {
+      // The HUD slides in at the end of the entrance (#752), and a sliding box is not an edge:
+      // what was read under the veil stands, and this effect reads again once the passage is over.
+      if (entranceNow()?.hud === 'entering') return;
       const map = board.current?.getBoundingClientRect();
       const band = top.current?.getBoundingClientRect();
       const column = side.current?.getBoundingClientRect();
@@ -244,13 +258,14 @@ export function usePublishedEdges(
       rides?.disconnect();
       observer.disconnect();
       window.removeEventListener('resize', publish);
-      root.removeProperty('--board-top');
-      root.removeProperty('--band-bottom');
-      root.removeProperty('--board-bottom');
-      root.removeProperty('--board-left');
-      root.removeProperty('--board-foot');
-      root.removeProperty('--board-right');
     };
-  }, [board, top, side, foot, narrow, card, chips, strip]);
+  }, [board, top, side, foot, narrow, card, chips, strip, entering]);
+  // Withdrawn when the shell leaves, not between two readings: each reading writes them all.
+  useEffect(
+    () => () => {
+      for (const edge of PUBLISHED_EDGES) document.documentElement.style.removeProperty(edge);
+    },
+    [],
+  );
   return insets;
 }

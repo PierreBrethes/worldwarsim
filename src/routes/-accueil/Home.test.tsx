@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   Outlet,
   RouterProvider,
@@ -13,12 +13,23 @@ import { getFunctionName } from 'convex/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fr } from '@/i18n/fr';
 import { announceArrival, takeArrival } from '@/data/arrival';
+import { dismissEntrance, entranceNow } from '@/data/entrance';
 import { forgetSeat, keepSession, readSeat } from '@/data/session';
 import { ConnectedHome } from './Home';
+
+/**
+ * The board asked for ahead is `warm.test.ts`'s to check: here the home only has to ask. Left
+ * real, the warm-up subscribes on the backend a developer's `.env.local` names.
+ */
+const warm = vi.hoisted(() => ({ warmBoard: vi.fn(), warmView: vi.fn() }));
+vi.mock('../-plateau/warm', () => warm);
 
 beforeEach(() => keepSession('jeton'));
 afterEach(() => {
   cleanup();
+  dismissEntrance();
+  warm.warmBoard.mockClear();
+  warm.warmView.mockClear();
   forgetSeat();
   takeArrival();
 });
@@ -158,6 +169,10 @@ it('mène droit au plateau qui arrive avec une seule guerre en cours', async () 
   await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
   expect(readSeat()?.seasonId).toBe('season-war');
   expect(screen.queryByText(fr.finalEdition.recent.title)).toBeNull();
+  // Through the entrance too: the nation is named while its board comes.
+  expect(entranceNow()?.card).toMatchObject({ kind: 'resume', name: 'France' });
+  expect(warm.warmBoard).toHaveBeenCalledWith(router, { personalBoard: true });
+  expect(warm.warmView).toHaveBeenCalledWith({ token: 'jeton', seasonId: 'season-war' });
 });
 
 it('mène droit au salon qui arrive avec un seul salon ouvert', async () => {
@@ -184,14 +199,79 @@ it('garde à l’accueil qui y vient sans arriver, même avec une seule partie',
   expect(router.state.location.pathname).toBe('/accueil');
 });
 
-/** Le sceau du lancement ne se rejoue pas à chaque visite : reprendre ouvre le plateau. */
-it('reprend une guerre droit sur le plateau, sans sas', async () => {
+/**
+ * **A resumed war goes through the entrance** (#751): the launch's seal is not played again, but
+ * the front page no longer cuts to a black loading screen. The seat is kept at the click, the
+ * nation's card is handed to the veil in the front page's own words, the sheet lifts, and the
+ * board opens once the veil covers the page.
+ */
+it('resumes a war through the entrance: its nation’s card, then the board once covered', async () => {
   const router = mount([WAR]);
 
-  fireEvent.click(await screen.findByRole('button', { name: fr.home.resumeAs('France') }));
+  const article = await screen.findByRole('button', { name: fr.home.resumeAs('France') });
+  // The board's files are asked for while the front page is read, its view at the click.
+  expect(warm.warmBoard).toHaveBeenCalledWith(router, { personalBoard: true });
+  expect(warm.warmView).not.toHaveBeenCalled();
+  fireEvent.click(article);
+
+  expect(warm.warmView).toHaveBeenCalledWith({ token: 'jeton', seasonId: 'season-war' });
+  expect(readSeat()?.seasonId).toBe('season-war');
+  expect(entranceNow()).toMatchObject({
+    phase: 'covering',
+    card: { kind: 'resume', name: 'France', seed: expect.stringContaining(fr.modes.mondiale.name) },
+  });
+  expect(router.state.location.pathname).toBe('/accueil');
+  expect(document.querySelector('.front-wrap')?.classList.contains('leaving')).toBe(true);
 
   await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
+  expect(entranceNow()?.phase).toBe('held');
+});
+
+/**
+ * **One seat is resumed at a time, and the click can be taken back**: the sheet that lifts
+ * answers nothing more — a key on another article would keep that seat under a veil that names
+ * the first — and it comes back when the passage is given up.
+ */
+const OTHER_WAR = { ...WAR, seasonId: 'season-other', code: 'WAR004', nation: 'germany' };
+
+it('answers nothing more once a seat is resumed: the board that comes is the first one’s', async () => {
+  mount([WAR, OTHER_WAR]);
+  const wrap = () => document.querySelector('.front-wrap');
+  const first = await screen.findByRole('button', { name: fr.home.resumeAs('France') });
+  expect(wrap()?.hasAttribute('inert')).toBe(false);
+
+  fireEvent.click(first);
+  expect(wrap()?.hasAttribute('inert')).toBe(true);
+  // jsdom lets a click through an inert sheet: the order itself is refused.
+  fireEvent.click(screen.getByRole('button', { name: fr.home.resumeAs('Allemagne') }));
+
   expect(readSeat()?.seasonId).toBe('season-war');
+  expect(entranceNow()?.card).toMatchObject({ kind: 'resume', name: 'France' });
+  expect(warm.warmView).toHaveBeenCalledTimes(1);
+});
+
+it('puts the sheet back when the passage is given up', async () => {
+  mount([WAR]);
+  fireEvent.click(await screen.findByRole('button', { name: fr.home.resumeAs('France') }));
+  const wrap = document.querySelector('.front-wrap');
+  expect(wrap?.classList.contains('leaving')).toBe(true);
+
+  act(() => dismissEntrance());
+
+  expect(wrap?.classList.contains('leaving')).toBe(false);
+  expect(wrap?.hasAttribute('inert')).toBe(false);
+});
+
+it('opens a lobby from its article without any veil', async () => {
+  const router = mount([LOBBY]);
+
+  fireEvent.click(await screen.findByRole('button', { name: fr.home.toLobby }));
+
+  await waitFor(() => expect(router.state.location.pathname).toBe('/salon'));
+  expect(entranceNow()).toBeNull();
+  // No board is a click away from a front page that holds a lobby alone.
+  expect(warm.warmBoard).not.toHaveBeenCalled();
+  expect(warm.warmView).not.toHaveBeenCalled();
 });
 
 it('ouvre l’invitation au sixième caractère du code, et offre de fonder', async () => {

@@ -37,3 +37,7 @@ const usePrefersReducedMotion = (): boolean =>
 export function useMapMotion(): MapMotion {
   return resolveMapMotion(useMapMotionSetting(), usePrefersReducedMotion());
 }
+
+/** The motion in force, for what is not a component: the entrance reads it once, as it starts. */
+export const mapMotionNow = (): MapMotion =>
+  resolveMapMotion(snapshot(), matchMedia(REDUCED_QUERY).matches);

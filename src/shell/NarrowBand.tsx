@@ -52,6 +52,7 @@ export function NarrowBand({
     <header
       ref={ref}
       className="hud paper-grain float absolute top-[calc(6px/var(--hud-scale))] right-[calc(6px/var(--hud-scale))] left-[calc(6px/var(--hud-scale))] z-[var(--z-band)] border border-[var(--ink)] text-[var(--ink)]"
+      data-enter="top"
       style={{ fontFamily: 'var(--font-body)' }}
     >
       <div className="flex h-[40px] items-center gap-[6px] overflow-hidden px-[10px]">

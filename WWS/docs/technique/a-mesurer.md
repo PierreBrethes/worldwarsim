@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 2ddbdeb -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : b66952b -->
 
 # Les constantes à mesurer
 
@@ -8,7 +8,7 @@ Les issues portent les questions, les prompts portent le travail. Quand le simul
 mesure une, on retire son marqueur et la ligne disparaît à la régénération : le registre a
 vocation à se vider, et sa taille mesure la dette de calibrage.
 
-198 valeurs marquées dans `convex/` et `src/domain/`.
+205 valeurs marquées dans `convex/` et `src/domain/`.
 
 **Les tables économiques n'y figurent pas** — `BUILDING_SPEC`, `COST_BY_ROLE`,
 `EXTRACTION_PER_HOUR`, `FACTORY_LINES` et leurs voisines : l'en-tête de `convex/constants.ts` les
@@ -144,6 +144,12 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `SWEEP_RANGE_KM` | `1000` | `src/domain/deposit-sweep.ts:16` | décisions du 23/10 sur #249 : l'Europe de l'Ouest d'un coup d'œil |
 | `SWEEP_MS` | `3000` | `src/domain/deposit-sweep.ts:19` | décisions du 23/10 sur #249 : assez long pour suivre le front |
 | `BUILDING_SPACING_KM` | `30` | `src/domain/economy.ts:101` | l'ordre de grandeur de l'ADR 0029, à rejouer sur une saison test |
+| `IMAGE_BOUND_MS` | `1000` | `src/domain/entrance.ts:46` | a second, well over a slow image and short for a tab nobody looks at |
+| `READY_BOUND_MS` | `12_000` | `src/domain/entrance.ts:53` | a slow line's atlas (1.8 MB) and the engine's first image, with a margin |
+| `DRESS_BOUND_MS` | `2500` | `src/domain/entrance.ts:61` | the near level's 1.8 MB on a line of some megabits; to adjust on the preprod |
+| `LAUNCH` | `{ coveredAtMs: 1700, holdMs: 3400, liftMs: 700, shot: { back: 5, delayMs: 350, durationMs: 2200, ease: launchEase }, hudAtMs: 350 + 2200 - 380 }` | `src/domain/entrance.ts:96` | the mock-up's durations (interface review of 29/11); to validate on the preprod |
+| `RESUME` | `{ coveredAtMs: 440, holdMs: 750, liftMs: 520, shot: { back: 1.25, delayMs: 0, durationMs: 1150, ease: paperEase }, hudAtMs: 480 }` | `src/domain/entrance.ts:109` | the mock-up's durations (interface review of 29/11); to validate on the preprod |
+| `DIRECT` | `{ coveredAtMs: 0, holdMs: 0, liftMs: 520, shot: null, hudAtMs: 200 }` | `src/domain/entrance.ts:122` | no mock-up for this one: the resume's lift, the HUD shortly after it starts |
 | `FRAMES` | `{ world: [0, 0, 400, 208], europe: [187, 14, 248, 61], 'europe-med': [180, 14, 271, 89] }` | `src/domain/final-edition-read.ts:66` | cadres posés à l'œil, sans capture |
 | `FLAG_FADE_MS` | `600` | `src/domain/flag-swap.ts:9` | the ink's fade in reduced motion, where the flame stays put (#682) |
 | `NEAR_KM` | `250` | `src/domain/front-sound.ts:43` | 250 et 550 km, maquette D du 02/11, jamais jouée |
@@ -151,6 +157,7 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `QUEUE_MAX` | `6` | `src/domain/front-sound.ts:148` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `HEARD_ON_RETURN` | `3` | `src/domain/front-sound.ts:149` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `PHRASE_GAP_MS` | `6_000` | `src/domain/front-sound.ts:150` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
+| `DESK_HUD_SCALES` | `[ { from: 1500, scale: 120 }, { from: 1400, scale: 110 }, ] as const` | `src/domain/hud-scale.ts:25` | read on one demo Mondiale's top band (29/11, 1366 to 1600 px); to adjust on the preprod |
 | `GLIDE_MS` | `80` | `src/domain/indicators.ts:357` | How long a token takes to close most of the way to its place (ms). |
 | `FLAG_SWAP_MS` | `1600` | `src/domain/ink-bursts.ts:76` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |
 | `SEAL_HOLD_MS` | `3400` | `src/domain/ink-bursts.ts:77` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |

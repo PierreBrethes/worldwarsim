@@ -67,6 +67,7 @@ export function Reglette({
       // Collée au haut, à gauche et à droite : un filet d'encre en bas, ni marge de table ni ombre.
       // Elle porte la barre et la feuille : `Shell` mesure le tout, la feuille déplie le bas de bande.
       className="hud absolute inset-x-0 top-0 z-[var(--z-band)] text-[var(--ink)]"
+      data-enter="top"
       style={{ fontFamily: 'var(--font-body)' }}
     >
       <div

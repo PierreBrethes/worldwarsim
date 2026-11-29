@@ -28,11 +28,17 @@ const loadGround = once(async (): Promise<Foundation> => {
   return { ...shore, far };
 });
 
+/**
+ * What no seat changes: the page before the board asks for it ahead (`warmBoard`), and the board
+ * finds it there. The grid comes with the atlas — without it, aiming would read all land as sea —
+ * and so does the far sheet: the screen never shows the map without its countries.
+ */
+export const loadGeometry = (): Promise<[Atlas, Foundation]> =>
+  Promise.all([loadAtlas(), loadGround()]);
+
 export async function loadGame(): Promise<GameEntry> {
   const seat = readSeat();
   if (!seat || !convexClient) return { state: 'none' };
-  /** La grille vient avec l'atlas : sans elle, la visée lirait toute la terre comme de la mer. La
-   *  feuille « loin » aussi : l'écran ne montre jamais la carte sans ses pays. */
-  const [atlas, ground] = await Promise.all([loadAtlas(), loadGround()]);
+  const [atlas, ground] = await loadGeometry();
   return { state: 'active', atlas, ground, seat };
 }
