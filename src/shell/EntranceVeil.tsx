@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
 import {
   beginEntrance,
   dismissEntrance,
-  entranceNow,
   holdEntrance,
   skipEntrance,
   useEntrance,
@@ -26,13 +25,15 @@ export function EntranceVeil() {
   /**
    * **The board's address reached with no passage under way** — a reload, a link, a notification —
    * is covered from its first image, before the paint: the board would show its loading under
-   * nothing. Any other page ends a passage that is past its cover: its board will not come (an
-   * error's way out, a seat the server dropped, the browser's Back). A passage still covering is
-   * on the page it started from.
+   * nothing. Any other page reached ends the passage: its board will not come (an error's way
+   * out, a seat the server dropped), or the page that began it was left before the veil covered
+   * it (the browser's Back) and nobody is pulled to a board they left. A page begins its passage
+   * after this effect — in an effect of its own, at a click — so a passage met here is never the
+   * page's own.
    */
   useLayoutEffect(() => {
     if (pathname === BOARD) beginEntrance({ kind: 'direct' });
-    else if (entranceNow() !== null && entranceNow()?.phase !== 'covering') dismissEntrance();
+    else dismissEntrance();
   }, [pathname]);
   return entrance === null ? null : <Veil entrance={entrance} />;
 }

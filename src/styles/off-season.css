@@ -611,10 +611,8 @@
       padding: 0 32px 20px;
     }
     /* A seat is resumed (#751): the sheet lifts off the desk while the entrance's veil comes
-       over. On the sheet and not its wrap, whose phone bar is fixed to the screen. */
-    .front-wrap.leaving {
-      pointer-events: none;
-    }
+       over, and answers nothing more (`inert`, on the wrap). On the sheet and not its wrap, whose
+       phone bar is fixed to the screen. */
     .front-wrap.leaving .front {
       animation: os-sheet-lift 230ms cubic-bezier(0.4, 0, 1, 1) 60ms forwards;
     }

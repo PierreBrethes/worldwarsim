@@ -18,7 +18,7 @@ import { nationImage } from '@/emblems/Flag';
 import { FlagChip, OffSeasonPage, boxOf, romanDate } from '@/shell/OffSeason';
 import { peekArrival, takeArrival } from '@/data/arrival';
 import { convexClient } from '@/data/convexClient';
-import { beginEntrance, type EntranceCard } from '@/data/entrance';
+import { beginEntrance, entranceNow, useEntering, type EntranceCard } from '@/data/entrance';
 import { handleError } from '@/data/errors';
 import { resumeSeat } from '@/data/resumeSeat';
 import { forgetSession, keepSeat, useSession } from '@/data/session';
@@ -176,14 +176,19 @@ function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) 
   useEffect(() => {
     if (toBoard) warmBoard(router, { personalBoard });
   }, [toBoard, personalBoard, router]);
-  /** The sheet lifts off the desk as a seat is resumed, and the entrance's veil comes over. */
-  const [leaving, setLeaving] = useState(false);
+  /**
+   * The sheet lifts off the desk as a seat is resumed, and the entrance's veil comes over. Read
+   * from the passage and not kept here: given up before the cover, it puts the sheet back.
+   */
+  const leaving = useEntering();
   /**
    * Resuming leads to the lobby, or to the board through the entrance: the launch's seal is not
    * played again at each visit, but the nation is named while its board comes, where the page
-   * used to cut to a black loading screen.
+   * used to cut to a black loading screen. One seat at a time: while a board comes, another
+   * article would keep its own seat under a veil that names the first.
    */
   const resume = (seat: Seat) => {
+    if (entranceNow() !== null) return;
     const editionId = seat.status === 'concluded' ? editionOf.get(seat.seasonId) : undefined;
     if (editionId !== undefined) {
       void navigate({ to: '/edition/$id', params: { id: editionId } });
@@ -192,7 +197,6 @@ function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) 
     resumeSeat(seat, {
       salon: () => void navigate({ to: '/salon' }),
       plateau: () => {
-        setLeaving(true);
         warmView({ token, seasonId: seat.seasonId });
         beginEntrance(cardOf(seat, Date.now()), () => void navigate({ to: '/plateau' }));
       },
@@ -210,7 +214,7 @@ function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) 
 
   return (
     <OffSeasonPage>
-      <div className={leaving ? 'front-wrap leaving' : 'front-wrap'}>
+      <div className={leaving ? 'front-wrap leaving' : 'front-wrap'} inert={leaving}>
         <article className="sheet pile front" aria-labelledby="t-front">
           <div className="ears">
             <span className="eyebrow">

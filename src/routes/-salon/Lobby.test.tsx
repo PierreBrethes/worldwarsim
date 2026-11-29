@@ -639,14 +639,3 @@ it('plays the launch for whoever opens the lobby of a season already at war', as
   mount(TABLE, undefined, { status: 'launched' });
   await waitFor(() => expect(entranceNow()?.card.kind).toBe('launch'));
 });
-
-it('takes its launch back when the lobby is left before the veil covers it', async () => {
-  const { serve } = mount(TABLE);
-  await screen.findByText(fr.table.allReadyYou);
-  act(() => serve(lobbyOf(TABLE, { status: 'launched' })));
-  await waitFor(() => expect(entranceNow()?.phase).toBe('covering'));
-
-  cleanup();
-
-  expect(entranceNow()).toBeNull();
-});

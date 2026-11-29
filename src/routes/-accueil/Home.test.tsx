@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import {
   Outlet,
   RouterProvider,
@@ -225,6 +225,41 @@ it('resumes a war through the entrance: its nation’s card, then the board once
 
   await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
   expect(entranceNow()?.phase).toBe('held');
+});
+
+/**
+ * **One seat is resumed at a time, and the click can be taken back**: the sheet that lifts
+ * answers nothing more — a key on another article would keep that seat under a veil that names
+ * the first — and it comes back when the passage is given up.
+ */
+const OTHER_WAR = { ...WAR, seasonId: 'season-other', code: 'WAR004', nation: 'germany' };
+
+it('answers nothing more once a seat is resumed: the board that comes is the first one’s', async () => {
+  mount([WAR, OTHER_WAR]);
+  const wrap = () => document.querySelector('.front-wrap');
+  const first = await screen.findByRole('button', { name: fr.home.resumeAs('France') });
+  expect(wrap()?.hasAttribute('inert')).toBe(false);
+
+  fireEvent.click(first);
+  expect(wrap()?.hasAttribute('inert')).toBe(true);
+  // jsdom lets a click through an inert sheet: the order itself is refused.
+  fireEvent.click(screen.getByRole('button', { name: fr.home.resumeAs('Allemagne') }));
+
+  expect(readSeat()?.seasonId).toBe('season-war');
+  expect(entranceNow()?.card).toMatchObject({ kind: 'resume', name: 'France' });
+  expect(warm.warmView).toHaveBeenCalledTimes(1);
+});
+
+it('puts the sheet back when the passage is given up', async () => {
+  mount([WAR]);
+  fireEvent.click(await screen.findByRole('button', { name: fr.home.resumeAs('France') }));
+  const wrap = document.querySelector('.front-wrap');
+  expect(wrap?.classList.contains('leaving')).toBe(true);
+
+  act(() => dismissEntrance());
+
+  expect(wrap?.classList.contains('leaving')).toBe(false);
+  expect(wrap?.hasAttribute('inert')).toBe(false);
 });
 
 it('opens a lobby from its article without any veil', async () => {

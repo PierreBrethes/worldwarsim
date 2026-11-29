@@ -8,6 +8,7 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
+import { Suspense, lazy, useEffect, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   beginEntrance,
@@ -18,7 +19,7 @@ import {
 } from '@/data/entrance';
 import { HUD_ENTER_MS } from '@/domain/entrance';
 import { fr } from '@/i18n/fr';
-import { EntranceVeil } from './EntranceVeil';
+import { EntranceVeil, HoldEntrance } from './EntranceVeil';
 
 /**
  * **One veil above the pages** (#751): it covers a direct arrival on the board from its first
@@ -34,7 +35,10 @@ const RESUME: EntranceCard = {
   sum: 'fin dans 6 j 23 h',
 };
 
-function mount(path: string) {
+type Pages = Partial<Record<string, () => ReactNode>>;
+
+/** `own`: a page of the test's own in place of the bare one, by its path. */
+function mount(path: string, own: Pages = {}) {
   const root = createRootRoute({
     component: () => (
       <>
@@ -44,7 +48,11 @@ function mount(path: string) {
     ),
   });
   const page = (at: string) =>
-    createRoute({ getParentRoute: () => root, path: at, component: () => <p>page {at}</p> });
+    createRoute({
+      getParentRoute: () => root,
+      path: at,
+      component: own[at] ?? (() => <p>page {at}</p>),
+    });
   const router = createRouter({
     routeTree: root.addChildren([page('/accueil'), page('/salon'), page('/plateau')]),
     history: createMemoryHistory({ initialEntries: [path] }),
@@ -53,9 +61,16 @@ function mount(path: string) {
   return router;
 }
 
+/** A page that begins its passage as it shows, as the home does for a straight entry. */
+const straightToBoard = vi.fn();
+function Straight() {
+  useEffect(() => beginEntrance(RESUME, straightToBoard), []);
+  return <p>page /accueil</p>;
+}
+
 const veil = () => document.querySelector<HTMLElement>('.entrance');
-const shown = async (path: string) => {
-  const router = mount(path);
+const shown = async (path: string, own: Pages = {}) => {
+  const router = mount(path, own);
   await screen.findByText(`page ${path}`);
   return router;
 };
@@ -70,6 +85,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   dismissEntrance();
+  straightToBoard.mockClear();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -117,6 +133,61 @@ describe('a passage whose board will not come', () => {
     await shown('/accueil');
     act(() => beginEntrance(RESUME, () => {}));
     expect(veil()?.dataset).toMatchObject({ kind: 'resume', phase: 'covering' });
+  });
+
+  it('is the page’s own when the page begins it as it shows: a straight entry is not ended', async () => {
+    const router = await shown('/salon', { '/accueil': Straight });
+    await act(() => router.navigate({ to: '/accueil' }));
+    await screen.findByText('page /accueil');
+    expect(veil()?.dataset).toMatchObject({ kind: 'resume', phase: 'covering' });
+    act(() => {
+      vi.advanceTimersByTime(440);
+    });
+    expect(straightToBoard).toHaveBeenCalledTimes(1);
+  });
+
+  it('ends when its page is left before the veil covers it: nobody is pulled to a board they left', async () => {
+    const router = await shown('/accueil');
+    const toBoard = vi.fn();
+    act(() => beginEntrance(RESUME, toBoard));
+    await act(() => router.navigate({ to: '/salon' }));
+    await waitFor(() => expect(veil()).toBeNull());
+    expect(entranceNow()).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(440);
+    });
+    expect(toBoard).not.toHaveBeenCalled();
+  });
+});
+
+describe('a part of the board that is still loading', () => {
+  it('holds the veil over a drawn map, and lets it lift once the part has come', async () => {
+    let arrive: (part: { default: () => ReactNode }) => void = () => {};
+    const Part = lazy(
+      () =>
+        new Promise<{ default: () => ReactNode }>((resolve) => {
+          arrive = resolve;
+        }),
+    );
+    await shown('/plateau', {
+      '/plateau': () => (
+        <>
+          <p>page /plateau</p>
+          <Suspense fallback={<HoldEntrance />}>
+            <Part />
+          </Suspense>
+        </>
+      ),
+    });
+    act(() => boardReady(true));
+    expect(veil()?.dataset.phase).toBe('held');
+
+    await act(async () => {
+      arrive({ default: () => <p>part</p> });
+      await Promise.resolve();
+    });
+    await screen.findByText('part');
+    expect(veil()?.dataset.phase).toBe('lifting');
   });
 });
 

@@ -45,7 +45,7 @@ import { invitationUrl } from '@/domain/off-season';
 import { toLocalMinutes, toUtcMinutes } from '@/domain/rest-window';
 import { spriteUrl } from '@/emblems/units/manifest';
 import { convexClient } from '@/data/convexClient';
-import { beginEntrance, dismissEntrance, entranceNow } from '@/data/entrance';
+import { beginEntrance } from '@/data/entrance';
 import { handleError } from '@/data/errors';
 import { useSingleFlight } from '@/data/useSingleFlight';
 import { forgetSeat, useSeat, type Seat } from '@/data/session';
@@ -140,7 +140,8 @@ export function ConnectedLobby({ seat }: { seat: Seat }) {
  * **The launch is the veil's** (#751). The lobby used to play the ceremony itself, then cut to a
  * black loading screen: it now hands the entrance what the title says and the way to the board,
  * and asks for the board's files and view while the seal falls. Left before the veil covers it
- * (the browser's Back), the lobby takes its launch back: nobody is pulled to a board they left.
+ * (the browser's Back), the lobby has nothing to take back: the veil ends a passage whose page is
+ * gone (`EntranceVeil`).
  */
 function Launch({
   seat,
@@ -162,9 +163,6 @@ function Launch({
     warmBoard(router, { personalBoard: !blitz });
     warmView(seat);
     beginEntrance({ kind: 'launch', region, pace, players }, onCovered);
-    return () => {
-      if (entranceNow()?.phase === 'covering') dismissEntrance();
-    };
   }, [router, seat, region, pace, players, blitz, onCovered]);
   return null;
 }
