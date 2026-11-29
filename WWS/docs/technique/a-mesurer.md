@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : b66952b -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 8a3a784 -->
 
 # Les constantes à mesurer
 
@@ -158,7 +158,7 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `HEARD_ON_RETURN` | `3` | `src/domain/front-sound.ts:149` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `PHRASE_GAP_MS` | `6_000` | `src/domain/front-sound.ts:150` | six en file, trois au retour, six secondes entre deux phrases (maquette D) |
 | `DESK_HUD_SCALES` | `[ { from: 1500, scale: 120 }, { from: 1400, scale: 110 }, ] as const` | `src/domain/hud-scale.ts:25` | read on one demo Mondiale's top band (29/11, 1366 to 1600 px); to adjust on the preprod |
-| `GLIDE_MS` | `80` | `src/domain/indicators.ts:357` | How long a token takes to close most of the way to its place (ms). |
+| `GLIDE_MS` | `80` | `src/domain/indicators.ts:359` | How long a token takes to close most of the way to its place (ms). |
 | `FLAG_SWAP_MS` | `1600` | `src/domain/ink-bursts.ts:76` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |
 | `SEAL_HOLD_MS` | `3400` | `src/domain/ink-bursts.ts:77` | `storyboard-moments/commun/scenes.js`, un des Sept — le drapeau descend puis |
 | `TWIN_DEGREES` | `0.5` | `src/domain/ink-bursts.ts:80` | la capture que la prise d'un point ou la chute d'un QG dit déjà, au même instant |

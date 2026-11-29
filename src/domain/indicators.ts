@@ -163,12 +163,14 @@ export function clampToEdge(
  * left side is ever covered; `leftBelow` says that only the part from `from` down is covered that
  * wide (the unfolded « à faire » card), the rest being covered `above` wide (the column alone).
  */
+export type LeftBelow = { readonly from: number; readonly width: number; readonly above: number };
+
 export type RimInsets = {
   readonly top: number;
   readonly right: number;
   readonly bottom: number;
   readonly left: number;
-  readonly leftBelow?: { readonly from: number; readonly width: number; readonly above: number };
+  readonly leftBelow?: LeftBelow;
 };
 
 /**

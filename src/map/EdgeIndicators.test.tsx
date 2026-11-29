@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_TOGGLES } from '@/domain/indicators';
 import { fr } from '@/i18n/fr';
@@ -197,7 +198,7 @@ describe('EdgeIndicators, a name sliding clear of the bubble (#623)', () => {
     return { ...box, width: box.right - box.left, height: box.bottom - box.top } as DOMRect;
   }
 
-  function scene(insets = { top: 0, right: 0, bottom: 0, left: 0 }) {
+  function scene(insets = { top: 0, right: 0, bottom: 0, left: 0 }, tags: ReactNode = null) {
     vi.stubGlobal('performance', { now: () => clock });
     (Element.prototype as unknown as { checkVisibility: () => boolean }).checkVisibility = () =>
       true;
@@ -205,6 +206,8 @@ describe('EdgeIndicators, a name sliding clear of the bubble (#623)', () => {
       this: Element,
     ) {
       if (this.classList.contains('cargo-tag-body')) return boxOf(BUBBLE);
+      if (this.classList.contains('label-block') && this.parentElement?.matches('.label--building'))
+        return boxOf(BUBBLE);
       if (this.classList.contains('label-block')) return boxOf(COLUMN);
       if (this.classList.contains('destination-edge')) return boxOf(PILL);
       return boxOf({ left: 0, top: 0, right: 390, bottom: 844 });
@@ -218,11 +221,13 @@ describe('EdgeIndicators, a name sliding clear of the bubble (#623)', () => {
     };
     const view = render(
       <BoardInsetsContext.Provider value={insets}>
-        <div className="cargo-tags">
-          <div className="cargo-tag">
-            <div className="cargo-tag-body" />
+        {tags ?? (
+          <div className="cargo-tags">
+            <div className="cargo-tag">
+              <div className="cargo-tag-body" />
+            </div>
           </div>
-        </div>
+        )}
         <EdgeIndicators
           labels={[]}
           engine={engine as never}
@@ -275,6 +280,24 @@ describe('EdgeIndicators, a name sliding clear of the bubble (#623)', () => {
     draw();
     expect(anchor.style.transform).toContain('translate3d(390px, 426px, 0)');
   });
+
+  it.each(['label--selected', 'label--pointed', 'label--idle'])(
+    'clears the touched building label on a phone (%s, #669)',
+    (state) => {
+      setMapMotionSetting('reduced');
+      const { anchor, draw } = scene(
+        undefined,
+        <div className={`label--building ${state}`}>
+          <div className="label-block" />
+        </div>,
+      );
+      draw();
+      const cleared = state !== 'label--idle';
+      expect(anchor.style.transform).toContain(
+        cleared ? 'translate3d(390px, 426px, 0)' : 'translate3d(390px, 300px, 0)',
+      );
+    },
+  );
 
   it('leaves the desk alone: no bubble to clear off a wide screen', () => {
     narrow = false;

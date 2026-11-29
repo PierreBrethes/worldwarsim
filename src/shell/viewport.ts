@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import type { LeftBelow } from '@/domain/indicators';
 
 /**
  * **Un seuil, jamais un agent.** Sous cette largeur les surfaces du plateau cessent d'être des
@@ -58,7 +59,7 @@ export type BoardInsets = {
    * l'est de `width`, le haut ne l'étant que de `above` (la colonne seule). Les repères qui se
    * rangent au bord le lisent (`clampToInsets`) ; ce qui garde un rectangle lit `left`.
    */
-  readonly leftBelow?: { readonly from: number; readonly width: number; readonly above: number };
+  readonly leftBelow?: LeftBelow;
 };
 
 export const BoardInsetsContext = createContext<BoardInsets>({

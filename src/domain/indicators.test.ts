@@ -11,6 +11,7 @@ import {
   alertMark,
   clampToEdge,
   clampToInsets,
+  HALF_BADGE,
   cluster,
   idleConstruction,
   raceInkOf,
@@ -162,6 +163,20 @@ describe('clampToInsets', () => {
   it('parks off the card level with it', () => {
     const edge = clampToInsets(-4000, 450, WIDTH, HEIGHT, insets);
     expect(edge.x).toBeCloseTo(380 + EDGE_MARGIN, 6);
+  });
+
+  it('steps where the badge would touch the card top, one pixel either side', () => {
+    // An anchor just past the left edge parks within a pixel of its own height.
+    const at = (y: number) => clampToInsets(98, y, WIDTH, HEIGHT, insets);
+    const limit = insets.leftBelow.from - HALF_BADGE;
+    expect(at(limit - 1).x).toBeCloseTo(60 + EDGE_MARGIN, 0);
+    expect(at(limit + 1).x).toBeCloseTo(380 + EDGE_MARGIN, 0);
+  });
+
+  it('keeps the rectangle when the column alone is the wider', () => {
+    const odd = { ...insets, left: 50, leftBelow: { from: 300, width: 50, above: 120 } };
+    expect(clampToInsets(-4000, 0, WIDTH, HEIGHT, odd).x).toBeCloseTo(120 + EDGE_MARGIN, 6);
+    expect(clampToInsets(-4000, 450, WIDTH, HEIGHT, odd).x).toBeCloseTo(50 + EDGE_MARGIN, 6);
   });
 
   it('is the plain rectangle without a card', () => {

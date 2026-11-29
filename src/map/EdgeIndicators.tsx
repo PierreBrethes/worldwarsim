@@ -172,7 +172,7 @@ export function EdgeIndicators({
         origin !== undefined && nameAtEdge && narrow.current
           ? shownBoxes(
               parent,
-              '.cargo-tags .cargo-tag-body, .label--building.label--selected .label-block',
+              '.cargo-tags .cargo-tag-body, .label--building:is(.label--selected, .label--pointed) .label-block',
               origin,
             )
           : [];
