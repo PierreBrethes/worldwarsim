@@ -4,7 +4,7 @@ import { api } from '../../../convex/_generated/api';
 import { countdownLabel, fr, nationLabel } from '@/i18n/fr';
 import { RESOURCES, type ResourceKey } from '@/domain/ids';
 import { TANGIER_LOT } from '@/domain/strategic-points';
-import { errorMessage } from '@/data/errors';
+import { errorMessage, unexpected } from '@/data/errors';
 import type { Seat } from '@/data/session';
 import { useClock } from '@/shell/clock';
 import { notify } from '@/shell/notifications';
@@ -135,7 +135,7 @@ function Listen({ seat, nations }: { seat: Seat; nations: ReadonlyArray<string> 
             : fr.points.istanbul.read(nationLabel(heard.from), nationLabel(heard.to), heard.text),
         ),
       )
-      .catch((problem: unknown) => setSaid(errorMessage(problem) ?? fr.unexpectedError));
+      .catch((problem: unknown) => setSaid(errorMessage(problem) ?? unexpected(problem)));
   return (
     <section className="mt-[8px] border-t border-(--ink)/30 pt-[6px]">
       <p className="text-[10px] font-bold tracking-[.16em] uppercase">{fr.points.istanbul.title}</p>
@@ -187,7 +187,7 @@ function Trade({ seat }: { seat: Seat }) {
         setSaid(null);
         notify(fr.points.tangier.done(got), 'info');
       })
-      .catch((problem: unknown) => setSaid(errorMessage(problem) ?? fr.unexpectedError));
+      .catch((problem: unknown) => setSaid(errorMessage(problem) ?? unexpected(problem)));
   const pick = (value: ResourceKey, set: (key: ResourceKey) => void, label: string) => (
     <label className="flex items-center gap-[4px] text-[11px]">
       {label}

@@ -217,7 +217,9 @@ void main() {
   if (vWake < 0.5) {
     float dim = mix(1.0, ${NIGHT_INK.toFixed(2)}, night);
     float wash = mix(${FAR_WASH.toFixed(2)}, ${NEAR_WASH.toFixed(2)}, near) * (1.0 - smoothstep(0.8, 1.0, edge));
-    color = over(vec4(uInk * dim, pen * ${PEN_ALPHA.toFixed(2)}), vec4(res * dim, wash));
+    // The wash sinks into the night, the pen climbs toward the moon as the woken one does: dimmed
+    // too, the marks were dark on the night's blue (interface review, 29/11).
+    color = over(vec4(moonlit(uInk, night), pen * ${PEN_ALPHA.toFixed(2)}), vec4(res * dim, wash));
   } else {
     // Woken by a key in hand (#239): the resource's own ink, a pen line round it — dashed red
     // when the pose would refuse it.
