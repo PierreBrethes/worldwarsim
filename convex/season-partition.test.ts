@@ -8,7 +8,7 @@ import type { Doc } from './_generated/dataModel';
 import type { LonLat } from '../src/domain/geo';
 import { landCostOf } from '../src/domain/movement-orders';
 import { DETECTION_RANGE_KM, nominalStrength, routeMinutes } from './constants';
-import { ARCHIVE_TABLES, GAME_TABLES, IDENTITY_TABLES } from './dev';
+import { ARCHIVE_TABLES, DIAGNOSTIC_TABLES, GAME_TABLES, IDENTITY_TABLES } from './dev';
 import { regionFacts, pointOfRegion } from './regions';
 import { routeBetween } from './routes';
 import schema from './schema';
@@ -330,10 +330,10 @@ describe('no table is swept whole', () => {
   it('classifies every schema table as game, identity or archive state', () => {
     expect(IDENTITY_TABLES).toEqual(['accounts', 'sessions', 'pushSubscriptions', 'authThrottle']);
     expect(ARCHIVE_TABLES).toEqual(['finalEditions', 'finalEditionReaders']);
-    const durable = new Set<string>([...IDENTITY_TABLES, ...ARCHIVE_TABLES]);
+    const durable = new Set<string>([...IDENTITY_TABLES, ...ARCHIVE_TABLES, ...DIAGNOSTIC_TABLES]);
     expect(GAME_TABLES.filter((table) => durable.has(table))).toEqual([]);
-    expect([...GAME_TABLES, ...IDENTITY_TABLES, ...ARCHIVE_TABLES].sort()).toEqual(
-      Object.keys(schema.tables).sort(),
-    );
+    expect(
+      [...GAME_TABLES, ...IDENTITY_TABLES, ...ARCHIVE_TABLES, ...DIAGNOSTIC_TABLES].sort(),
+    ).toEqual(Object.keys(schema.tables).sort());
   });
 });
