@@ -214,6 +214,8 @@ describe('every public method of the engine asks for a frame', () => {
     'reserveNames',
     'cameraDistance',
     'cameraPose',
+    /** A count of the frames already drawn, read by `?mesure`. */
+    'frameReading',
     'settlesIn',
     'sweepOrigin',
     'atZoomFloor',

@@ -221,6 +221,7 @@ import { CLOSEST_DISTANCE } from './closest-distance';
 import { StillPointer } from './still-pointer';
 import { descentDistance } from '@/domain/entrance';
 import { castShadows, Lamp, LAMP_EXPOSURE, SHADOW_MAP } from './lamp';
+import { FrameMeter, type FrameReading } from './frame-meter';
 import { NightSky } from './night';
 import { brightest, Halos, warmPieces } from './halo';
 import { InkLayer } from './ink';
@@ -537,6 +538,9 @@ const SEARCH_AREA_MARGIN = 1.3;
  *  @a-mesurer */
 const SEARCH_AREA_MIN_DISTANCE = 18;
 const DEFAULT_MAX_DISTANCE = 300;
+/** **Une tranche de compilation par tâche** (`warmPrograms`) : la carte au repos n'en sent
+ *  rien, et les trois cents couches passent en quelques tâches. @a-mesurer */
+const WARM_SLICE_MS = 4;
 /** The share of its overshoot a target past the board's edge takes back each frame (#187).
  *  @a-mesurer */
 const BOARD_HOLD_RATE = 0.12;
@@ -733,6 +737,8 @@ export class MapEngine {
   private warmed = 0;
   /** A figurine or a maquette landed since the programs were last compiled ahead (`warmPrograms`). */
   private programsStale = true;
+  /** The warm under way (`warmPrograms`): a later one stops it. */
+  private warms = 0;
   /** The screen's edge cast on the board (`fullDayInView`). */
   private readonly sight = new Ray();
   private readonly onGround = new Vector3();
@@ -924,6 +930,7 @@ export class MapEngine {
   private lassoPath: SVGPathElement | null = null;
   private aimedPile: string | null = null;
   private lastFrame = performance.now();
+  private readonly meter = new FrameMeter(performance.now());
   private readonly searchArea: SearchAreaLayer;
   private readonly labels: LabelLayer;
   private readonly regions: RegionLayer;
@@ -1524,25 +1531,35 @@ export class MapEngine {
    * **Les programmes se compilent au repos, pas au premier rapproché** (#199). De loin la lampe ne
    * porte pas d'ombre et les pièces ne se dessinent pas : le premier zoom compilait d'un coup une
    * quarantaine de programmes — pièces, et tout ce qui reçoit l'ombre —, une demi-seconde figée
-   * au banc du téléphone. Au battement qui suit l'arrivée d'une pièce, de loin, chaque couche du
-   * plateau se compile à son tour, lampe portante, sans rien dessiner ; restent les programmes de
-   * la carte d'ombres.
+   * au banc du téléphone. Au battement qui suit l'arrivée d'une pièce, de loin comme de près,
+   * chaque couche du plateau se compile à son tour, lampe portante, sans rien dessiner ; restent
+   * les programmes de la carte d'ombres. De près aussi : la distance d'ouverture porte déjà
+   * l'ombre, et ce que le cadre n'y montre pas se compilait au premier zoom.
    */
   private warmPrograms(): void {
     this.programsStale = false;
+    // A piece landing meanwhile starts the warm over: the warm before it has nothing left to do.
+    const warm = ++this.warms;
     const roots = [...this.scene.children];
     const next = (): void => {
-      const root = roots.shift();
       // Disposed meanwhile: the scene was cleared, and the context is gone with it.
-      if (root === undefined || root.parent !== this.scene) return;
+      if (this.disposed || warm !== this.warms) return;
       const light = this.lamp.light;
       const cast = light.castShadow;
       light.castShadow = true;
-      // `compile` and not `compileAsync`: the latter polls each material until its program is
-      // ready, and throws from a timer when a pile is taken away meanwhile.
-      this.renderer.compile(root, this.eye, this.scene);
+      // A slice of roots per task, not one: the figurines come last of three hundred layers, and
+      // one root a task, a task between two frames, reached them half a minute later or never,
+      // the warm starting over at each piece that landed.
+      const until = performance.now() + WARM_SLICE_MS;
+      while (roots.length > 0 && performance.now() < until) {
+        const root = roots.shift()!;
+        // A layer taken out meanwhile (a pile gone, a cue over) is skipped, not compiled.
+        // `compile` and not `compileAsync`: the latter polls each material until its program is
+        // ready, and throws from a timer when a pile is taken away meanwhile.
+        if (root.parent === this.scene) this.renderer.compile(root, this.eye, this.scene);
+      }
       light.castShadow = cast;
-      setTimeout(next, 0);
+      if (roots.length > 0) setTimeout(next, 0);
     };
     next();
   }
@@ -6633,6 +6650,20 @@ export class MapEngine {
 
   private loop = (): void => {
     this.animation = requestAnimationFrame(this.loop);
+    const start = performance.now();
+    this.meter.beat(start);
+    const drawn = this.renderer.info.render.frame;
+    this.step();
+    const { frame, calls, triangles } = this.renderer.info.render;
+    if (frame !== drawn) this.meter.frame(performance.now() - start, calls, triangles);
+  };
+
+  /** **Ce que la carte coûte** (`?mesure`, `frame-meter.ts`) depuis la lecture d'avant. */
+  frameReading(): FrameReading {
+    return this.meter.read(performance.now());
+  }
+
+  private step(): void {
     this.animateJourney();
     // Held orbit (a pile carried, the lasso): the map must not slide under the hand.
     if (this.journey === null && !this.orbitHeld) this.holdTargetOnBoard();
@@ -6698,9 +6729,10 @@ export class MapEngine {
       document.hidden ? Number.POSITIVE_INFINITY : flowing ? flowPace : HEARTBEAT_MS,
     );
     if (reason === null) return;
-    // Close in, the lamp already casts and each frame compiles what it draws.
-    if (reason === 'heartbeat' && this.programsStale && !this.lamp.light.castShadow)
-      this.warmPrograms();
+    // Close in too: a lamp that already casts does not draw what is out of frame or not shown
+    // at this distance, and the first zoom compiled it (13 programs, a frame of 230 to 330 ms
+    // at the cloud bench, opening at the default distance where the lamp casts).
+    if (reason === 'heartbeat' && this.programsStale) this.warmPrograms();
     const whole = reason !== 'ambient';
     this.ambience.frame();
     // The sun crosses a few degrees a minute at most: the heartbeat is enough, no frame is ever
@@ -6978,7 +7010,7 @@ export class MapEngine {
     const told = [...this.drawnListeners];
     this.drawnListeners.clear();
     for (const listener of told) listener();
-  };
+  }
 }
 
 /** The working point `nameSpots` projects each city and river spot with, every image. */

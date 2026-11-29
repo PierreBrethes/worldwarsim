@@ -4,6 +4,7 @@
 'use no memo';
 
 import { SweepOverlay, type SweepRequest } from './SweepOverlay';
+import { FrameMeterReadout, wantsFrameMeter } from './FrameMeterReadout';
 import { AbsenceTourBand, useAbsenceTour } from './AbsenceTour';
 import { BigStamp, useMomentScene } from './MomentScene';
 import type { Moment } from '@/domain/moments';
@@ -731,6 +732,7 @@ export function WorldMap({
   /** While the entrance plays, nothing else speaks on the map: neither the absence tour nor a
    *  moment's scene has an engine to start on. */
   const entering = useEntering();
+  const [frameMeter] = useState(() => wantsFrameMeter(window.location.search));
   useEffect(() => {
     if (readyEngine) onMaquetteLookup?.((x, y) => readyEngine.maquetteAtPoint(x, y));
   }, [readyEngine, onMaquetteLookup]);
@@ -2335,6 +2337,7 @@ export function WorldMap({
       <OpeningShot engine={readyEngine} />
       {big !== null && <BigStamp moment={big} />}
       {tour !== null && tourBand !== null && <AbsenceTourBand tour={tour} band={tourBand} />}
+      {frameMeter && readyEngine !== null && <FrameMeterReadout engine={readyEngine} />}
       <MapLabels
         labels={labels}
         engine={readyEngine}
