@@ -18,10 +18,21 @@ import { forgetSession, keepSession, readSeat } from '@/data/session';
 import { Route as FoundRoute } from '../fonder';
 import { Found } from './Found';
 
+/**
+ * The neighbours' code asked for ahead is `ahead.test.ts`'s to check: here the page only has to
+ * ask. Left real, it would load the pages of the real route tree.
+ */
+const ahead = vi.hoisted(() => ({ warmPages: vi.fn() }));
+vi.mock('@/data/ahead', async (original) => ({
+  ...(await original<typeof import('@/data/ahead')>()),
+  ...ahead,
+}));
+
 beforeEach(() => keepSession('jeton'));
 afterEach(() => {
   cleanup();
   forgetSession();
+  ahead.warmPages.mockClear();
   vi.useRealTimers();
 });
 vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }));
@@ -155,4 +166,10 @@ it('gives each war a heading of its own and a button named after it', async () =
   expect(button.getAttribute('aria-describedby')).toBe(
     screen.getByRole('heading', { name: /Mondiale/ }).id,
   );
+});
+
+it('asks for the code of the lobby, where founding leads', async () => {
+  const { router } = mount();
+  await screen.findByRole('link', { name: fr.found.back });
+  expect(ahead.warmPages).toHaveBeenCalledWith(router, ['/salon']);
 });

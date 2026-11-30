@@ -14,11 +14,25 @@ import { getFunctionName } from 'convex/server';
 import { ConvexError } from 'convex/values';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fr } from '@/i18n/fr';
+import { invitationAsks } from '@/data/ahead';
 import { forgetSession, keepSession, readSeat } from '@/data/session';
 import { InvitationPage } from './Invitation';
 
 beforeEach(() => forgetSession());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  ahead.warmPages.mockClear();
+});
+
+/**
+ * The neighbours' code asked for ahead is `ahead.test.ts`'s to check: here the page only has to
+ * ask. Left real, it would load the pages of the real route tree.
+ */
+const ahead = vi.hoisted(() => ({ warmPages: vi.fn() }));
+vi.mock('@/data/ahead', async (original) => ({
+  ...(await original<typeof import('@/data/ahead')>()),
+  ...ahead,
+}));
 
 /** jsdom n'évalue aucune requête média : la feuille d'entrée en lit une pour choisir son fond. */
 vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query }));
@@ -56,12 +70,17 @@ function mount(options: {
     (options.join ?? (() => Promise.resolve({ seasonId: 'season-1' })))(),
   );
   const action = vi.fn(() => Promise.resolve({ token: 'jeton-neuf' }));
+  /** What the page reads, as `name {args}`: its loader asks for the same ahead (#761). */
+  const read: string[] = [];
   const client = {
-    watchQuery: (query: Parameters<typeof getFunctionName>[0]) => ({
-      localQueryResult: () => answers[getFunctionName(query)],
-      onUpdate: () => () => {},
-      journal: () => undefined,
-    }),
+    watchQuery: (query: Parameters<typeof getFunctionName>[0], args: unknown) => {
+      read.push(`${getFunctionName(query)} ${JSON.stringify(args)}`);
+      return {
+        localQueryResult: () => answers[getFunctionName(query)],
+        onUpdate: () => () => {},
+        journal: () => undefined,
+      };
+    },
     mutation: join,
     action,
   } as unknown as ConvexReactClient;
@@ -83,7 +102,7 @@ function mount(options: {
       />
     </ConvexProvider>,
   );
-  return { join, action };
+  return { join, action, read };
 }
 
 /**
@@ -263,4 +282,31 @@ it('chains the sign-up, the join and the lobby in one send', async () => {
   await waitFor(() => expect(readSeat()).toEqual({ token: 'jeton-neuf', seasonId: 'season-1' }));
   expect(action).toHaveBeenCalledOnce();
   expect(join).toHaveBeenCalledOnce();
+});
+
+/**
+ * **The invitation arrives with its telegram** (#761): its loader asks ahead for what the page
+ * reads, with the same arguments — the code as typed in the address, normalised, with the
+ * session when there is one.
+ */
+const named = (asks: ReturnType<typeof invitationAsks>) =>
+  asks.map(({ query, args }) => `${getFunctionName(query)} ${JSON.stringify(args)}`).sort();
+
+it('reads at its first render exactly what its loader asks for ahead, as a stranger', async () => {
+  const { read } = mount({ invitation: OPEN, code: 'k7q2px' });
+  await screen.findByText(fr.invitation.takeSeat('Pierre'));
+  expect([...new Set(read)].sort()).toEqual(named(invitationAsks('k7q2px', null)));
+});
+
+it('reads at its first render exactly what its loader asks for ahead, with an account', async () => {
+  keepSession('jeton');
+  const { read } = mount({ invitation: OPEN, me: { nickname: 'Léa' }, code: 'k7q2px' });
+  await screen.findByText(fr.invitation.takeSeat('Pierre'));
+  expect([...new Set(read)].sort()).toEqual(named(invitationAsks('k7q2px', 'jeton')));
+});
+
+it('asks for the code of the lobby, where a seat taken leads', async () => {
+  mount({ invitation: OPEN });
+  await screen.findByText(fr.invitation.takeSeat('Pierre'));
+  expect(ahead.warmPages).toHaveBeenCalledWith(expect.anything(), ['/salon']);
 });

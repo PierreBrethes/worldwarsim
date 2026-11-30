@@ -1,35 +1,37 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { nationImage } from '@/emblems/Flag';
 import { nationLabel } from '@/i18n/fr';
-import { EngravedDefs, EngravedMap, type Box } from '@/emblems/EngravedMap';
+import type { Box } from '@/emblems/EngravedMap';
+import { useLifting } from '@/data/sheets';
+import { BLOCK_LAND_MS, BLOCK_STAGGER_MS, SHEET_LAND_MS, SHEET_LIFT_MS } from '@/domain/desk';
 
 /**
  * **Le hors-saison : la une pour lire, la table pour jouer** (prototype validé du 14/10,
  * `WWS/prototypes/connexion-salon.html`). Chaque écran est un objet de l'état-major posé sur un
  * bureau sombre où le monde est gravé ; les règles visuelles sont dans `styles/off-season.css`,
- * toutes sous `.os`.
+ * toutes sous `.os`. Le bureau lui-même est à la racine (`Desk`) : il reste quand la page change.
+ *
+ * **Une page se soulève avant de céder la place** (#760) : ce qui porte `.laid` s'enlève du
+ * bureau quand la suivante est prête, et ne répond plus à rien pendant ce temps.
  */
 export function OffSeasonPage({ children }: { children: ReactNode }) {
+  const lifting = useLifting(children !== null && children !== undefined);
   return (
-    <div className="os">
-      <EngravedDefs />
-      <div className="os-desk" aria-hidden>
-        <EngravedMap
-          box={[-150, -50, 170, 76]}
-          px={1500}
-          dark
-          fit="slice"
-          flat
-          gratStep={15}
-          rings={[10, 6, 2.8]}
-          pad={0}
-        />
-      </div>
-      <div className="grain" aria-hidden />
-      <main className="os-main">{children}</main>
+    <div className="os" style={TURN}>
+      <main className="os-main" data-lifting={lifting || undefined} inert={lifting}>
+        {children}
+      </main>
     </div>
   );
 }
+
+/** The page turn's durations, said once: the rules play what the page change waits for. */
+const TURN = {
+  '--sheet-lift': `${SHEET_LIFT_MS}ms`,
+  '--sheet-land': `${SHEET_LAND_MS}ms`,
+  '--block-land': `${BLOCK_LAND_MS}ms`,
+  '--block-stagger': `${BLOCK_STAGGER_MS}ms`,
+} as CSSProperties;
 
 /** Le drapeau, 3:2, jamais déformé ; sans nation, un cadre hachuré. */
 export function FlagChip({ nation, width = 33 }: { nation: string | null; width?: number }) {

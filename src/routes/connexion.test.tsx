@@ -13,15 +13,28 @@ import type { ConvexReactClient } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { afterEach, expect, it, vi } from 'vitest';
 import { fr } from '@/i18n/fr';
+import { foundAsks, homeAsks } from '@/data/ahead';
 import { takeArrival, peekArrival } from '@/data/arrival';
 import { forgetSession } from '@/data/session';
 import { ConnectedSignIn } from './-connexion/SignIn';
 import { Route } from './connexion';
 
+/**
+ * What is asked ahead is `ahead.test.ts`'s to check: here the page only has to ask. Left real,
+ * it would subscribe on the backend a developer's `.env.local` names.
+ */
+const ahead = vi.hoisted(() => ({ askAhead: vi.fn(() => Promise.resolve()), warmPages: vi.fn() }));
+vi.mock('@/data/ahead', async (original) => ({
+  ...(await original<typeof import('@/data/ahead')>()),
+  ...ahead,
+}));
+
 afterEach(() => {
   cleanup();
   forgetSession();
   takeArrival();
+  ahead.askAhead.mockClear();
+  ahead.warmPages.mockClear();
 });
 
 /** jsdom n'évalue aucune requête média : la feuille d'entrée en lit une pour choisir son fond. */
@@ -181,4 +194,41 @@ it('leads the others home, and says they are arriving', async () => {
 
   await waitFor(() => expect(router.state.location.pathname).toBe('/accueil'));
   expect(peekArrival()).toBe(true);
+});
+
+/**
+ * **The home is asked for while the stamp falls** (#761): the session is a moment old, the page
+ * turns in less than half a second, and what the home reads is on its way meanwhile.
+ */
+it('asks for what the home reads as soon as the account is accredited, before the page turns', async () => {
+  const router = mount('/', acceptingClient);
+  await signIn();
+
+  await waitFor(() => expect(ahead.askAhead).toHaveBeenCalledWith(homeAsks('jeton-neuf')));
+  expect(router.state.location.pathname).toBe('/');
+});
+
+it('asks only for the account’s door when the player came to found', async () => {
+  mount('/?ouvrir&suite=fonder', acceptingClient);
+  fireEvent.change(await screen.findByLabelText(fr.auth.nicknameLabel), {
+    target: { value: 'Pierre' },
+  });
+  fireEvent.change(screen.getByLabelText(fr.auth.passwordLabel), {
+    target: { value: 'un-mot-de-passe' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: fr.auth.registerSubmit }));
+
+  await waitFor(() => expect(ahead.askAhead).toHaveBeenCalledWith(foundAsks('jeton-neuf')));
+});
+
+it('asks for the code of the page that follows: the home, or founding for whoever came to found', async () => {
+  const router = mount();
+  await screen.findByLabelText(fr.auth.nicknameLabel);
+  expect(ahead.warmPages).toHaveBeenCalledWith(router, ['/accueil']);
+  cleanup();
+  ahead.warmPages.mockClear();
+
+  const founding = mount('/?ouvrir&suite=fonder');
+  await screen.findByText(fr.auth.foundNext);
+  expect(ahead.warmPages).toHaveBeenCalledWith(founding, ['/fonder']);
 });

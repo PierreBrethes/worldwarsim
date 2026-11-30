@@ -1,13 +1,14 @@
-import { Link, getRouteApi, useNavigate } from '@tanstack/react-router';
+import { Link, getRouteApi, useNavigate, useRouter } from '@tanstack/react-router';
 import { useMutation, useQuery } from 'convex/react';
 import type { FunctionReturnType } from 'convex/server';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../../convex/_generated/api';
 import { fr, nationLabel, rendezvousLabel } from '@/i18n/fr';
 import { AccountForm } from '@/shell/AccountForm';
 import { Wordmark } from '@/shell/Masthead';
 import { FlagChip, OffSeasonPage } from '@/shell/OffSeason';
 import { Telegram } from '@/shell/Telegram';
+import { warmPages } from '@/data/ahead';
 import { convexClient } from '@/data/convexClient';
 import { errorCode, errorMessage, unexpected } from '@/data/errors';
 import { resumeSeat } from '@/data/resumeSeat';
@@ -51,6 +52,9 @@ const theatreName = (theatre: string | null): string | null =>
  */
 export function InvitationPage({ code: raw }: { code: string }) {
   const navigate = useNavigate();
+  const router = useRouter();
+  /** The lobby's code, where a seat taken leads, asked for while the telegram is read (#761). */
+  useEffect(() => warmPages(router, ['/salon']), [router]);
   const token = useSession();
   const code = normalizeGameCode(raw);
   const me = useQuery(api.accounts.me, token === null ? 'skip' : { token });
@@ -154,7 +158,7 @@ export function InvitationPage({ code: raw }: { code: string }) {
   return (
     <OffSeasonPage>
       <div className="invit-wrap">
-        <div className="invit">
+        <div className="invit laid small">
           <div className="masthin">
             <Wordmark size={26} />
             <span className="eyebrow">{fr.invitation.tagline}</span>
@@ -315,7 +319,7 @@ function RefusalPage({
   return (
     <OffSeasonPage>
       <div className="invit-wrap refus">
-        <div className="invit">
+        <div className="invit laid small">
           <div className="masthin">
             <Wordmark size={26} />
             <span className="eyebrow">{fr.invitation.bureauAnswer}</span>

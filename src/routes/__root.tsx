@@ -1,8 +1,17 @@
-import { Navigate, Outlet, createRootRoute, useRouterState } from '@tanstack/react-router';
+import {
+  Navigate,
+  Outlet,
+  createRootRoute,
+  rootRouteId,
+  useRouterState,
+  type RouterState,
+} from '@tanstack/react-router';
 import { useQueries } from 'convex/react';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { api } from '../../convex/_generated/api';
 import { fr } from '@/i18n/fr';
+import { onDesk } from '@/domain/desk';
+import { Desk } from '@/shell/Desk';
 import { EntranceVeil } from '@/shell/EntranceVeil';
 import { ErrorScreen } from '@/shell/ErrorScreen';
 import { convexClient } from '@/data/convexClient';
@@ -26,6 +35,23 @@ export const opensWithoutAccount = (pathname: string): boolean =>
   pathname === '/connexion' ||
   pathname === '/credits' ||
   pathname.startsWith('/rejoindre/');
+
+/**
+ * **The page on screen, which is not the address asked for** (#759). The router keeps the page
+ * being left on screen while the next one loads, and the address changes at the click: a door
+ * decided on the address changed under the page still shown and remounted it — nothing for a
+ * moment, then the page just left again — or opened over a guarded page on its way out. The
+ * door and the desk follow what is rendered.
+ *
+ * An address no route answers renders the root alone: there the address asked for is all there
+ * is to read, and the door keeps the not-found page as it did.
+ */
+const shownPathname = (state: RouterState): string => {
+  const leaf = state.matches[state.matches.length - 1];
+  return leaf === undefined || leaf.routeId === rootRouteId
+    ? state.location.pathname
+    : leaf.pathname;
+};
 
 function Root() {
   // The last-row net: an orphan promise (mutation without `.catch`, timer…) becomes a
@@ -62,12 +88,13 @@ function Root() {
     document.documentElement.dataset.motion = motion;
   }, [motion]);
 
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useRouterState({ select: shownPathname });
   /** Sans backend, personne ne garde rien : l'accueil dit déjà ce qui manque. */
   const open = !convexClient || opensWithoutAccount(pathname);
 
   return (
     <>
+      {onDesk(pathname) && <Desk />}
       {open ? <Outlet /> : <SignedIn />}
       <EntranceVeil />
       <Notifications />

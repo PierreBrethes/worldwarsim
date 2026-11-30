@@ -359,10 +359,10 @@ function Table({
       await launch(seat);
     });
 
-  const quit = () => {
-    forgetSeat();
-    void navigate({ to: '/accueil' });
-  };
+  /** The seat is forgotten once the home has taken the table's place: forgotten first, the
+   *  lobby had no seat left to show, and the table was gone before it could lift (#760).
+   *  Forgotten whatever became of the page change: leaving is what was asked for. */
+  const quit = () => void navigate({ to: '/accueil' }).finally(forgetSeat);
 
   return (
     <div
