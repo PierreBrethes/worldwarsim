@@ -15,7 +15,7 @@ import { BLOCK_LAND_MS, BLOCK_STAGGER_MS, SHEET_LAND_MS, SHEET_LIFT_MS } from '@
  * bureau quand la suivante est prête, et ne répond plus à rien pendant ce temps.
  */
 export function OffSeasonPage({ children }: { children: ReactNode }) {
-  const lifting = useLifting();
+  const lifting = useLifting(children !== null && children !== undefined);
   return (
     <div className="os" style={TURN}>
       <main className="os-main" data-lifting={lifting || undefined} inert={lifting}>

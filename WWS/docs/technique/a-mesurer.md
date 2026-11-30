@@ -1,4 +1,4 @@
-<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : 2af0d04 -->
+<!-- Généré par `node scripts/generate-a-mesurer.mjs` depuis les marqueurs `@a-mesurer` — ne pas éditer à la main. Empreinte du contenu source : e2f5ba6 -->
 
 # Les constantes à mesurer
 
@@ -8,7 +8,7 @@ Les issues portent les questions, les prompts portent le travail. Quand le simul
 mesure une, on retire son marqueur et la ligne disparaît à la régénération : le registre a
 vocation à se vider, et sa taille mesure la dette de calibrage.
 
-209 valeurs marquées dans `convex/` et `src/domain/`.
+210 valeurs marquées dans `convex/` et `src/domain/`.
 
 **Les tables économiques n'y figurent pas** — `BUILDING_SPEC`, `COST_BY_ROLE`,
 `EXTRACTION_PER_HOUR`, `FACTORY_LINES` et leurs voisines : l'en-tête de `convex/constants.ts` les
@@ -147,6 +147,7 @@ exhaustive par table. Le registre sert les valeurs que rien ne mesure encore.
 | `SHEET_LAND_MS` | `280` | `src/domain/desk.ts:26` | the review's mock-up of 29/11 (280 ms, 260 ms, 45 ms); to tune on the preprod |
 | `BLOCK_LAND_MS` | `260` | `src/domain/desk.ts:27` | the review's mock-up of 29/11 (280 ms, 260 ms, 45 ms); to tune on the preprod |
 | `BLOCK_STAGGER_MS` | `45` | `src/domain/desk.ts:28` | the review's mock-up of 29/11 (280 ms, 260 ms, 45 ms); to tune on the preprod |
+| `AHEAD_BOUND_MS` | `1000` | `src/domain/desk.ts:54` | one second, about where a click starts to read as unanswered; to tune on the preprod, on a slow line |
 | `BUILDING_SPACING_KM` | `30` | `src/domain/economy.ts:101` | l'ordre de grandeur de l'ADR 0029, à rejouer sur une saison test |
 | `IMAGE_BOUND_MS` | `1000` | `src/domain/entrance.ts:46` | a second, well over a slow image and short for a tab nobody looks at |
 | `READY_BOUND_MS` | `12_000` | `src/domain/entrance.ts:53` | a slow line's atlas (1.8 MB) and the engine's first image, with a margin |

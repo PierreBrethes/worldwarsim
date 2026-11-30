@@ -12,6 +12,7 @@ import { ConvexProvider, type ConvexReactClient } from 'convex/react';
 import { getFunctionName } from 'convex/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fr } from '@/i18n/fr';
+import { homeAsks } from '@/data/ahead';
 import { announceArrival, takeArrival } from '@/data/arrival';
 import { dismissEntrance, entranceNow } from '@/data/entrance';
 import { forgetSeat, keepSession, readSeat } from '@/data/session';
@@ -24,12 +25,23 @@ import { ConnectedHome } from './Home';
 const warm = vi.hoisted(() => ({ warmBoard: vi.fn(), warmView: vi.fn() }));
 vi.mock('../-plateau/warm', () => warm);
 
+/**
+ * The neighbours' code asked for ahead is `ahead.test.ts`'s to check: here the page only has to
+ * ask. Left real, it would load the pages of the real route tree.
+ */
+const ahead = vi.hoisted(() => ({ warmPages: vi.fn() }));
+vi.mock('@/data/ahead', async (original) => ({
+  ...(await original<typeof import('@/data/ahead')>()),
+  ...ahead,
+}));
+
 beforeEach(() => keepSession('jeton'));
 afterEach(() => {
   cleanup();
   dismissEntrance();
   warm.warmBoard.mockClear();
   warm.warmView.mockClear();
+  ahead.warmPages.mockClear();
   forgetSeat();
   takeArrival();
 });
@@ -99,12 +111,17 @@ function mount(seats: ReadonlyArray<object> = [SEAT], listings: ReadonlyArray<ob
       ),
     ],
   };
+  /** What the page reads, as `name {args}`: its loader asks for the same ahead (#761). */
+  const readings: string[] = [];
   const client = {
-    watchQuery: (query: Parameters<typeof getFunctionName>[0]) => ({
-      localQueryResult: () => answers[getFunctionName(query)],
-      onUpdate: () => () => {},
-      journal: () => undefined,
-    }),
+    watchQuery: (query: Parameters<typeof getFunctionName>[0], args: unknown) => {
+      readings.push(`${getFunctionName(query)} ${JSON.stringify(args)}`);
+      return {
+        localQueryResult: () => answers[getFunctionName(query)],
+        onUpdate: () => () => {},
+        journal: () => undefined,
+      };
+    },
     mutation: join,
   } as unknown as ConvexReactClient;
   const root = createRootRoute({ component: Outlet });
@@ -138,7 +155,7 @@ function mount(seats: ReadonlyArray<object> = [SEAT], listings: ReadonlyArray<ob
       <RouterProvider router={router} />
     </ConvexProvider>,
   );
-  return Object.assign(router, { join });
+  return Object.assign(router, { join, readings });
 }
 
 it('montre les dernières éditions finales, sans doubler la saison encore là', async () => {
@@ -363,4 +380,32 @@ it('lit les petites annonces et prend place depuis l’une d’elles', async () 
 it('dit qu’aucune Mondiale n’est publiée plutôt qu’un blanc', async () => {
   mount();
   expect(await screen.findByText(fr.home.listings.none)).toBeTruthy();
+});
+
+/**
+ * **The home arrives written** (#761): its loader asks ahead for what the page reads, with the
+ * same arguments, and the page finds the answers at its first render. A reading added to the
+ * page and not to `homeAsks` would bring the empty desk back.
+ */
+it('reads at its first render exactly what its loader asks for ahead', async () => {
+  const { readings } = mount();
+  await screen.findByText(fr.finalEdition.recent.title);
+
+  const asked = homeAsks('jeton').map(
+    ({ query, args }) => `${getFunctionName(query)} ${JSON.stringify(args)}`,
+  );
+  expect([...new Set(readings)].sort()).toEqual(asked.sort());
+});
+
+it('asks for the code of the pages one goes to from the home: founding and the lobby', async () => {
+  const router = mount();
+  await screen.findByText(fr.finalEdition.recent.title);
+  expect(ahead.warmPages).toHaveBeenCalledWith(router, ['/fonder', '/salon']);
+});
+
+it('asks for no page when the home only leads straight to the seat that waits', async () => {
+  announceArrival();
+  const router = mount([WAR, SEAT]);
+  await waitFor(() => expect(router.state.location.pathname).toBe('/plateau'));
+  expect(ahead.warmPages).not.toHaveBeenCalled();
 });

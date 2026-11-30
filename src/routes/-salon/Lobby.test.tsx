@@ -13,6 +13,7 @@ import { getFunctionName } from 'convex/server';
 import { ConvexError } from 'convex/values';
 import { afterEach, expect, it, vi } from 'vitest';
 import { clockLabel, fr, placeLabel } from '@/i18n/fr';
+import { lobbyAsks } from '@/data/ahead';
 import { dismissEntrance, entranceNow } from '@/data/entrance';
 import { invitationUrl } from '@/domain/off-season';
 import { forgetSession, keepSeat, keepSession, readSeat, type Seat } from '@/data/session';
@@ -126,15 +127,20 @@ function mount(
   const mutation = vi.fn((reference: unknown, _args: unknown) =>
     answer(getFunctionName(reference as Parameters<typeof getFunctionName>[0]), serve),
   );
+  /** What the page reads, as `name {args}`: its loader asks for the same ahead (#761). */
+  const read: string[] = [];
   const client = {
-    watchQuery: (query: Parameters<typeof getFunctionName>[0]) => ({
-      localQueryResult: () => answers[getFunctionName(query)],
-      onUpdate: (listener: () => void) => {
-        listeners.add(listener);
-        return () => listeners.delete(listener);
-      },
-      journal: () => undefined,
-    }),
+    watchQuery: (query: Parameters<typeof getFunctionName>[0], args: unknown) => {
+      read.push(`${getFunctionName(query)} ${JSON.stringify(args)}`);
+      return {
+        localQueryResult: () => answers[getFunctionName(query)],
+        onUpdate: (listener: () => void) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        },
+        journal: () => undefined,
+      };
+    },
     mutation,
     action: mutation,
   } as unknown as ConvexReactClient;
@@ -174,7 +180,7 @@ function mount(
       getFunctionName(reference as Parameters<typeof getFunctionName>[0]),
       args,
     ]);
-  return { sent, serve, router, homeArrives };
+  return { sent, serve, router, homeArrives, read };
 }
 
 /** Les boutons de la place : ce que la table me propose de faire, hors drapeaux et télégraphe. */
@@ -669,4 +675,20 @@ it('leaves the table on the desk, seat in hand, until the home has come', async 
   act(() => homeArrives());
   await screen.findByText('accueil');
   await waitFor(() => expect(readSeat()).toBeNull());
+});
+
+/**
+ * **The lobby arrives with its table** (#761): its loader asks ahead for what the page reads,
+ * with the same arguments, and for the account the door reads before any guarded page. A reading
+ * added to the page and not to `lobbyAsks` would bring « Ouverture du salon… » back.
+ */
+it('reads at its first render exactly what its loader asks for ahead, the door’s account aside', async () => {
+  const { read } = mount([player('moi', { mine: true, creator: true })]);
+  await screen.findByRole('button', { name: fr.lobby.quit });
+
+  const asked = lobbyAsks(SEAT).map(
+    ({ query, args }) => `${getFunctionName(query)} ${JSON.stringify(args)}`,
+  );
+  const door = `accounts:me ${JSON.stringify({ token: SEAT.token })}`;
+  expect([...new Set(read), door].sort()).toEqual(asked.sort());
 });

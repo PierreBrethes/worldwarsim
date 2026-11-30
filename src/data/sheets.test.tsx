@@ -14,6 +14,8 @@ import { holdForSheets, useLifting } from './sheets';
 
 const motion = vi.hoisted(() => ({ now: 'full' as MapMotion }));
 vi.mock('./mapMotion', () => ({ mapMotionNow: () => motion.now }));
+/** jsdom does not scroll: the router restores the scroll at each page, and jsdom says so each time. */
+vi.stubGlobal('scrollTo', () => {});
 
 afterEach(() => {
   cleanup();
@@ -23,11 +25,11 @@ afterEach(() => {
 /** What each sheet was told, render after render. */
 type Told = Record<string, boolean[]>;
 
-function mount(at: string) {
+function mount(at: string, { laid = true }: { laid?: boolean } = {}) {
   const told: Told = {};
   const sheet = (label: string) =>
     function Sheet() {
-      const lifting = useLifting();
+      const lifting = useLifting(laid);
       (told[label] ??= []).push(lifting);
       return <p data-lifting={lifting || undefined}>{label}</p>;
     };
@@ -74,7 +76,7 @@ it('holds nothing toward the board: the entrance covers the page itself', async 
   const { router, told } = mount('/accueil');
   await screen.findByText('accueil');
 
-  await act(() => router.navigate({ to: '/plateau' }));
+  act(() => void router.navigate({ to: '/plateau' }));
 
   await screen.findByText('plateau');
   expect(told.accueil).not.toContain(true);
@@ -85,7 +87,7 @@ it('holds nothing with animations off', async () => {
   const { router, told } = mount('/accueil');
   await screen.findByText('accueil');
 
-  await act(() => router.navigate({ to: '/fonder' }));
+  act(() => void router.navigate({ to: '/fonder' }));
 
   await screen.findByText('fonder');
   expect(told.accueil).not.toContain(true);
@@ -101,4 +103,14 @@ it('puts the sheet back when the change gives way to another that keeps the page
 
   await waitFor(() => expect(lifting('accueil')).toBe(false));
   expect(screen.queryByText('fonder')).toBeNull();
+});
+
+it('holds nothing for a page that has laid nothing on the desk: there is no sheet to lift', async () => {
+  const { router, told } = mount('/accueil', { laid: false });
+  await screen.findByText('accueil');
+
+  act(() => void router.navigate({ to: '/fonder' }));
+
+  await screen.findByText('fonder');
+  expect(told.accueil).not.toContain(true);
 });

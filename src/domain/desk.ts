@@ -45,3 +45,10 @@ export function liftHoldOf({
   if (motion === 'off' || from === undefined || from === to) return 0;
   return onDesk(from) && onDesk(to) ? SHEET_LIFT_MS : 0;
 }
+
+/**
+ * How long a page change waits for what the next page reads: past it the page comes anyway, and
+ * says it is loading. The page before stays in place, and answers, meanwhile.
+ * @a-mesurer one second, about where a click starts to read as unanswered; to tune on the preprod, on a slow line
+ */
+export const AHEAD_BOUND_MS = 1000;

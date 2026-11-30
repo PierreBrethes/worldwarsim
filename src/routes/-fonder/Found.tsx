@@ -1,6 +1,6 @@
-import { Link, getRouteApi, useNavigate } from '@tanstack/react-router';
+import { Link, getRouteApi, useNavigate, useRouter } from '@tanstack/react-router';
 import { useMutation } from 'convex/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../../../convex/_generated/api';
 import { fr, rendezvousLabel } from '@/i18n/fr';
 import { DEFAULT_HQ_CAPTURE_HOURS, nextEvening } from '@/domain/operation-order';
@@ -10,6 +10,7 @@ import { Wordmark } from '@/shell/Masthead';
 import { EngravedMap, WORLD_BOX } from '@/emblems/EngravedMap';
 import { OffSeasonPage, boxOf } from '@/shell/OffSeason';
 import { useClock } from '@/shell/clock';
+import { warmPages } from '@/data/ahead';
 import { handleError } from '@/data/errors';
 import { keepSeat, useSession } from '@/data/session';
 import { useSingleFlight } from '@/data/useSingleFlight';
@@ -26,6 +27,9 @@ const route = getRouteApi('/fonder');
 export function Found() {
   const search = route.useSearch();
   const navigate = useNavigate();
+  const router = useRouter();
+  /** The lobby's code, where founding leads, asked for while the order is read (#761). */
+  useEffect(() => warmPages(router, ['/salon']), [router]);
   const token = useSession() ?? '';
   const create = useMutation(api.seasons.create);
   const { run, pending } = useSingleFlight();

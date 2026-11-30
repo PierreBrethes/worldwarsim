@@ -12,17 +12,19 @@ const laid = new Set<Sheet>();
 /**
  * **A sheet of the desk knows when it is being lifted** (#760): true from the moment the next
  * page is ready until it takes its place. The sheet plays its lift on it and answers nothing
- * meanwhile.
+ * meanwhile. A page that has laid nothing yet (it waits for its own answers, or only leads
+ * elsewhere) is not on the desk: nothing is held for it.
  */
-export function useLifting(): boolean {
+export function useLifting(isLaid: boolean): boolean {
   const [lifting, setLifting] = useState(false);
   // A layout effect: a page gone must be off the desk before the change that removed it settles.
   useLayoutEffect(() => {
+    if (!isLaid) return;
     laid.add(setLifting);
     return () => {
       laid.delete(setLifting);
     };
-  }, []);
+  }, [isLaid]);
   return lifting;
 }
 

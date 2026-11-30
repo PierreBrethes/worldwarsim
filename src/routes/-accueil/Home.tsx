@@ -16,6 +16,7 @@ import { DestroyButton } from '@/shell/DestroyButton';
 import { EngravedMap } from '@/emblems/EngravedMap';
 import { nationImage } from '@/emblems/Flag';
 import { FlagChip, OffSeasonPage, boxOf, romanDate } from '@/shell/OffSeason';
+import { warmPages } from '@/data/ahead';
 import { peekArrival, takeArrival } from '@/data/arrival';
 import { convexClient } from '@/data/convexClient';
 import { beginEntrance, entranceNow, useEntering, type EntranceCard } from '@/data/entrance';
@@ -146,6 +147,8 @@ function cardOf(seat: Seat, now: number): EntranceCard {
 function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) {
   const navigate = useNavigate();
   const router = useRouter();
+  /** The code of the pages one goes to from here, asked for while this one is read (#761). */
+  useEffect(() => warmPages(router, ['/fonder', '/salon']), [router]);
   const destroy = useMutation(api.seasons.destroy);
   const logout = useMutation(api.accounts.logout);
   const me = useQuery(api.accounts.me, { token });
