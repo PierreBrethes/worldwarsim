@@ -111,7 +111,7 @@ const mute = (): void => {};
  */
 export function warmPages(
   router: AnyRouter,
-  paths: ReadonlyArray<'/accueil' | '/fonder' | '/salon'>,
+  paths: ReadonlyArray<'/accueil' | '/fonder' | '/salon' | '/plateau'>,
 ): void {
   for (const path of paths) {
     void Promise.resolve(router.loadRouteChunk(router.routesByPath[path])).catch(mute);

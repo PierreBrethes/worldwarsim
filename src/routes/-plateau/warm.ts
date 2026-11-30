@@ -1,5 +1,6 @@
 import type { AnyRouter } from '@tanstack/react-router';
 import { api } from '../../../convex/_generated/api';
+import { warmPages } from '@/data/ahead';
 import { convexClient } from '@/data/convexClient';
 import type { Seat } from '@/data/session';
 import { READY_BOUND_MS } from '@/domain/entrance';
@@ -12,16 +13,16 @@ const mute = (): void => {};
  * has to be drawn. None of it depends on a seat, each loader keeps what it fetched for the board
  * to find, and a failure is mute: the board asks again.
  *
- * The route's code is asked from the router without its loader (`loadRouteChunk`, never
- * `preloadRoute`): the loader reads the active seat, which the page before the board has not set
- * yet, and its answer would be kept. Everything is imported at the call: these modules reach the
- * engine's frame, so three.js, and the pages that warm the board must not carry it.
+ * The route's code is asked without its loader (`warmPages`): the loader reads the active seat,
+ * which the page before the board has not set yet, and its answer would be kept. Everything is
+ * imported at the call: these modules reach the engine's frame, so three.js, and the pages that
+ * warm the board must not carry it.
  */
 export function warmBoard(
   router: AnyRouter,
   { personalBoard }: { readonly personalBoard: boolean },
 ): void {
-  void Promise.resolve(router.loadRouteChunk(router.routesByPath['/plateau'])).catch(mute);
+  warmPages(router, ['/plateau']);
   void import('@/data/loadGame').then((module) => module.loadGeometry()).catch(mute);
   void import('@/data/atlas').then((module) => module.loadNearAtlas()).catch(mute);
   void import('@/domain/world')
