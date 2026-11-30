@@ -215,99 +215,101 @@ function Front({ seats, token }: { seats: ReadonlyArray<Seat>; token: string }) 
   return (
     <OffSeasonPage>
       <div className={leaving ? 'front-wrap leaving' : 'front-wrap'} inert={leaving}>
-        <article className="sheet pile front" aria-labelledby="t-front">
-          <div className="ears">
-            <span className="eyebrow">
-              {fr.auth.signedIn(me?.nickname ?? '')} ·{' '}
-              <button type="button" className="link" style={EAR_LINK} onClick={signOut}>
-                {fr.auth.logout}
-              </button>
-            </span>
-            <span className="eyebrow">{fr.front.date(new Date(now))}</span>
-          </div>
-          <header className="mast">
-            <div className="top" />
-            <div className="top2" />
-            <div className="wm" id="t-front">
-              <Wordmark size={76} />
+        <div className="laid">
+          <article className="sheet pile front" aria-labelledby="t-front">
+            <div className="ears">
+              <span className="eyebrow">
+                {fr.auth.signedIn(me?.nickname ?? '')} ·{' '}
+                <button type="button" className="link" style={EAR_LINK} onClick={signOut}>
+                  {fr.auth.logout}
+                </button>
+              </span>
+              <span className="eyebrow">{fr.front.date(new Date(now))}</span>
             </div>
-            <div className="rule" />
-            <div className="dl">
-              <span>{fr.home.edition(me?.nickname ?? '')}</span>
-              <span>{romanDate(new Date(now))}</span>
-            </div>
-          </header>
-          <div className="rule double" />
-
-          <div className="front-grid">
-            {lead === undefined ? (
-              <section className="lead" aria-labelledby="t-lead">
-                <div>
-                  <h1 id="t-lead">{typo(fr.home.emptyHeadline)}</h1>
-                  <p className="italic stand">{fr.home.emptyStand}</p>
-                </div>
-              </section>
-            ) : (
-              <Lead seat={lead} now={now} onResume={() => resume(lead)} />
-            )}
-
-            <aside className="ads vrule" aria-label={fr.home.adsLabel}>
-              <div className="ad ad-found">
-                <span className="corner">{fr.home.adCorner}</span>
-                <h3>{typo(fr.home.foundTitle)}</h3>
-                <p className="note">{fr.home.foundNote}</p>
-                <Link className="btn primary wide" to="/fonder">
-                  {fr.home.foundSubmit}
-                </Link>
+            <header className="mast">
+              <div className="top" />
+              <div className="top2" />
+              <div className="wm" id="t-front">
+                <Wordmark size={76} />
               </div>
-              <div className="ad code" id={CODE_AD}>
-                <CodeField
-                  label={fr.home.codeLabel}
-                  onOpen={(code) => void navigate({ to: '/rejoindre/$code', params: { code } })}
-                />
+              <div className="rule" />
+              <div className="dl">
+                <span>{fr.home.edition(me?.nickname ?? '')}</span>
+                <span>{romanDate(new Date(now))}</span>
               </div>
-              <Listings token={token} now={now} onError={setError} />
-              {error && (
-                <p role="alert" className="wire-note">
-                  {error}
-                </p>
+            </header>
+            <div className="rule double" />
+
+            <div className="front-grid">
+              {lead === undefined ? (
+                <section className="lead" aria-labelledby="t-lead">
+                  <div>
+                    <h1 id="t-lead">{typo(fr.home.emptyHeadline)}</h1>
+                    <p className="italic stand">{fr.home.emptyStand}</p>
+                  </div>
+                </section>
+              ) : (
+                <Lead seat={lead} now={now} onResume={() => resume(lead)} />
               )}
-            </aside>
 
-            {others.length > 0 && (
-              <section className="others" aria-labelledby="t-others">
-                <div className="eyebrow h">
-                  <span id="t-others">{fr.home.othersHeader}</span>
-                  <span>{fr.home.othersNote}</span>
+              <aside className="ads vrule" aria-label={fr.home.adsLabel}>
+                <div className="ad ad-found">
+                  <span className="corner">{fr.home.adCorner}</span>
+                  <h3>{typo(fr.home.foundTitle)}</h3>
+                  <p className="note">{fr.home.foundNote}</p>
+                  <Link className="btn primary wide" to="/fonder">
+                    {fr.home.foundSubmit}
+                  </Link>
                 </div>
-                <div className="others-grid">
-                  {others.map((seat) => (
-                    <Story
-                      key={seat.seasonId}
-                      seat={seat}
-                      now={now}
-                      onResume={() => resume(seat)}
-                      onDestroy={() =>
-                        void destroy({ token, seasonId: seat.seasonId }).catch((problem: unknown) =>
-                          handleError(problem, setError),
-                        )
-                      }
-                    />
-                  ))}
+                <div className="ad code" id={CODE_AD}>
+                  <CodeField
+                    label={fr.home.codeLabel}
+                    onOpen={(code) => void navigate({ to: '/rejoindre/$code', params: { code } })}
+                  />
                 </div>
-              </section>
-            )}
-          </div>
-          <RecentEditions
-            editions={(editions ?? [])
-              .filter((edition) => !present.has(edition.seasonId))
-              .slice(0, RECENT_SHOWN)}
-          />
-          <div className="colophon">
-            <span>{fr.home.footerLeft}</span>
-            <Link to="/credits">{fr.credits.open}</Link>
-          </div>
-        </article>
+                <Listings token={token} now={now} onError={setError} />
+                {error && (
+                  <p role="alert" className="wire-note">
+                    {error}
+                  </p>
+                )}
+              </aside>
+
+              {others.length > 0 && (
+                <section className="others" aria-labelledby="t-others">
+                  <div className="eyebrow h">
+                    <span id="t-others">{fr.home.othersHeader}</span>
+                    <span>{fr.home.othersNote}</span>
+                  </div>
+                  <div className="others-grid">
+                    {others.map((seat) => (
+                      <Story
+                        key={seat.seasonId}
+                        seat={seat}
+                        now={now}
+                        onResume={() => resume(seat)}
+                        onDestroy={() =>
+                          void destroy({ token, seasonId: seat.seasonId }).catch(
+                            (problem: unknown) => handleError(problem, setError),
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+            <RecentEditions
+              editions={(editions ?? [])
+                .filter((edition) => !present.has(edition.seasonId))
+                .slice(0, RECENT_SHOWN)}
+            />
+            <div className="colophon">
+              <span>{fr.home.footerLeft}</span>
+              <Link to="/credits">{fr.credits.open}</Link>
+            </div>
+          </article>
+        </div>
         <div className="mbar">
           <Link className="btn primary" to="/fonder">
             {fr.home.foundSubmit}

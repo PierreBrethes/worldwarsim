@@ -154,7 +154,7 @@ export function InvitationPage({ code: raw }: { code: string }) {
   return (
     <OffSeasonPage>
       <div className="invit-wrap">
-        <div className="invit">
+        <div className="invit laid small">
           <div className="masthin">
             <Wordmark size={26} />
             <span className="eyebrow">{fr.invitation.tagline}</span>
@@ -315,7 +315,7 @@ function RefusalPage({
   return (
     <OffSeasonPage>
       <div className="invit-wrap refus">
-        <div className="invit">
+        <div className="invit laid small">
           <div className="masthin">
             <Wordmark size={26} />
             <span className="eyebrow">{fr.invitation.bureauAnswer}</span>

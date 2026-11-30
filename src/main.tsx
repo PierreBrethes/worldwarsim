@@ -5,6 +5,7 @@ import { ConvexProvider } from 'convex/react';
 import { convexClient } from './data/convexClient';
 import { NotFoundScreen } from './shell/ErrorScreen';
 import { followWindow } from './data/hudScale';
+import { holdForSheets } from './data/sheets';
 import { routeTree } from './routeTree.gen';
 import './styles/index.css';
 
@@ -42,6 +43,7 @@ if ('serviceWorker' in navigator) {
 }
 
 const router = createRouter({ routeTree, defaultNotFoundComponent: NotFoundScreen });
+holdForSheets(router);
 
 declare module '@tanstack/react-router' {
   interface Register {

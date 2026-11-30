@@ -15,7 +15,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { clockLabel, fr, placeLabel } from '@/i18n/fr';
 import { dismissEntrance, entranceNow } from '@/data/entrance';
 import { invitationUrl } from '@/domain/off-season';
-import type { Seat } from '@/data/session';
+import { forgetSession, keepSeat, keepSession, readSeat, type Seat } from '@/data/session';
 import { FIRST_SEVEN } from '@/domain/strategic-points';
 import { THEATRE_DRAW } from '@/domain/operation-order';
 import { WORLD_BOX } from '@/emblems/EngravedMap';
@@ -39,6 +39,7 @@ const noMedia = (query: string) => ({
 vi.stubGlobal('matchMedia', noMedia);
 afterEach(() => {
   cleanup();
+  forgetSession();
   dismissEntrance();
   warm.warmBoard.mockClear();
   warm.warmView.mockClear();
@@ -148,8 +149,19 @@ function mount(
     path: '/plateau',
     component: () => <p>plateau</p>,
   });
+  /** The home comes when the test says so: what the lobby does meanwhile is what is read. */
+  let homeArrives = (): void => {};
+  const homeReady = new Promise<void>((resolve) => {
+    homeArrives = resolve;
+  });
+  const home = createRoute({
+    getParentRoute: () => root,
+    path: '/accueil',
+    loader: () => homeReady,
+    component: () => <p>accueil</p>,
+  });
   const router = createRouter({
-    routeTree: root.addChildren([salon, board]),
+    routeTree: root.addChildren([salon, board, home]),
     history: createMemoryHistory({ initialEntries: ['/'] }),
   });
   render(
@@ -162,7 +174,7 @@ function mount(
       getFunctionName(reference as Parameters<typeof getFunctionName>[0]),
       args,
     ]);
-  return { sent, serve, router };
+  return { sent, serve, router, homeArrives };
 }
 
 /** Les boutons de la place : ce que la table me propose de faire, hors drapeaux et télégraphe. */
@@ -638,4 +650,23 @@ it('leaves the table as it was under the seal, then goes to the board once it is
 it('plays the launch for whoever opens the lobby of a season already at war', async () => {
   mount(TABLE, undefined, { status: 'launched' });
   await waitFor(() => expect(entranceNow()?.card.kind).toBe('launch'));
+});
+
+/**
+ * **Quitting keeps the seat until the home has taken the table's place** (#760): forgotten at
+ * the click, the lobby had no seat left to show and the table was gone before it could lift.
+ */
+it('leaves the table on the desk, seat in hand, until the home has come', async () => {
+  keepSession('jeton');
+  keepSeat('season-1' as Seat['seasonId']);
+  const { router, homeArrives } = mount([player('moi', { mine: true, creator: true })]);
+  fireEvent.click(await screen.findByRole('button', { name: fr.lobby.quit }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/accueil'));
+
+  expect(screen.getByRole('button', { name: fr.lobby.quit })).toBeTruthy();
+  expect(readSeat()).not.toBeNull();
+
+  act(() => homeArrives());
+  await screen.findByText('accueil');
+  await waitFor(() => expect(readSeat()).toBeNull());
 });

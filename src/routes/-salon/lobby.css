@@ -17,6 +17,45 @@
   padding: 12px var(--gutter) 16px;
 }
 
+/* The table lands by blocks, one after the other (#760), and lifts as one. A block travels no
+   further than the table's bottom padding: past it, the page would scroll while it lands.
+   Lifting, the blocks drop their landing: laid back, the table lands again. */
+.os .sl > * {
+  animation: os-block-land var(--block-land) var(--ease-out) backwards;
+}
+.os .sl > :nth-child(2) {
+  animation-delay: var(--block-stagger);
+}
+.os .sl > :nth-child(3) {
+  animation-delay: calc(2 * var(--block-stagger));
+}
+.os .sl > :nth-child(4) {
+  animation-delay: calc(3 * var(--block-stagger));
+}
+.os .sl > :nth-child(5) {
+  animation-delay: calc(4 * var(--block-stagger));
+}
+:root[data-motion='reduced'] .os .sl > * {
+  animation-name: surface-fade;
+}
+.os .os-main[data-lifting] .sl {
+  --lift-x: -22px;
+  --lift-turn: -1.1deg;
+  animation: os-sheet-leave var(--sheet-lift) cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+.os .os-main[data-lifting] .sl > * {
+  animation: none;
+}
+:root[data-motion='reduced'] .os .os-main[data-lifting] .sl {
+  animation-name: page-fade-out;
+}
+@keyframes os-block-land {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 /* ---------- la réglette : la partie, son code, inviter ---------- */
 
 .os .sl-bar {

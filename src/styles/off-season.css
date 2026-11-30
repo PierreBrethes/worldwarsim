@@ -112,6 +112,36 @@
       background: var(--paper-pile);
       transform: rotate(0.9deg);
     }
+    /* ---------- the page turn: a sheet lifts off the desk, the next one lands (#760) ----------
+       `.laid` is what moves as one. Around a sheet and not on it: animated, a sheet would paint
+       its own pile over its paper. The landing fills backwards only, for the same reason: filled
+       forwards, the wrap would stay a stacking context once landed. It travels no further than
+       the padding under it, or the page would scroll for the time of a landing. */
+    .laid {
+      --lift-x: -22px;
+      --lift-turn: -1.1deg;
+      animation: os-sheet-land var(--sheet-land) var(--ease-out) backwards;
+    }
+    .laid.small {
+      --lift-x: -30px;
+      --lift-turn: -2deg;
+    }
+    :is(.center, .front-wrap, .fd) > .laid {
+      width: 100%;
+      display: grid;
+      justify-items: center;
+    }
+    .mbar {
+      animation: surface-fade var(--sheet-land) var(--ease-out) backwards;
+    }
+    /* Lifting: `forwards`, the sheet stays off the desk until the next page takes its place. Told
+       to lie back (a change replaced during the lift), it lands again. */
+    .os-main[data-lifting] .laid {
+      animation: os-sheet-leave var(--sheet-lift) cubic-bezier(0.4, 0, 1, 1) forwards;
+    }
+    .os-main[data-lifting] .mbar {
+      animation: page-fade-out var(--sheet-lift) ease forwards;
+    }
     .eyebrow {
       font: 600 10px/1.2 var(--ui);
       letter-spacing: 0.18em;
@@ -613,9 +643,9 @@
       padding: 0 32px 20px;
     }
     /* A seat is resumed (#751): the sheet lifts off the desk while the entrance's veil comes
-       over, and answers nothing more (`inert`, on the wrap). On the sheet and not its wrap, whose
-       phone bar is fixed to the screen. */
-    .front-wrap.leaving .front {
+       over, and answers nothing more (`inert`, on the wrap). On what is laid, pile and all, and
+       not on the wrap, whose phone bar is fixed to the screen. */
+    .front-wrap.leaving .laid {
       animation: os-sheet-lift 230ms cubic-bezier(0.4, 0, 1, 1) 60ms forwards;
     }
     .front-wrap.leaving .mbar {
@@ -1306,7 +1336,10 @@
     :root[data-motion='reduced'] & :is(.stamp.pop, .tape.fresh) {
       animation-name: surface-fade;
     }
-    :root[data-motion='reduced'] & .front-wrap.leaving .front {
+    :root[data-motion='reduced'] & .laid {
+      animation-name: surface-fade;
+    }
+    :root[data-motion='reduced'] & :is(.os-main[data-lifting], .front-wrap.leaving) .laid {
       animation-name: page-fade-out;
     }
     :root[data-motion='off'] & *,
@@ -1426,6 +1459,19 @@
   to {
     opacity: 0;
     transform: translateY(-26px) rotate(-1.1deg);
+  }
+}
+/* The page turn (#760): each sheet says how far aside it slides and how much it turns. */
+@keyframes os-sheet-leave {
+  to {
+    opacity: 0;
+    transform: translate(var(--lift-x), -24px) rotate(var(--lift-turn));
+  }
+}
+@keyframes os-sheet-land {
+  from {
+    opacity: 0;
+    transform: translateY(22px) rotate(0.7deg);
   }
 }
 @keyframes os-tapein {

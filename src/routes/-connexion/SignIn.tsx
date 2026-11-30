@@ -20,29 +20,31 @@ function Card({ children }: { children: ReactNode }) {
   return (
     <OffSeasonPage>
       <div className="center">
-        <article className="sheet pile entry" aria-labelledby="t-cx">
-          <header className="mast">
-            <div className="top" />
-            <div className="top2" />
-            <div className="wm" id="t-cx">
-              <Wordmark size={52} />
+        <div className="laid small">
+          <article className="sheet pile entry" aria-labelledby="t-cx">
+            <header className="mast">
+              <div className="top" />
+              <div className="top2" />
+              <div className="wm" id="t-cx">
+                <Wordmark size={52} />
+              </div>
+              <div className="rule" />
+              <div className="dl">
+                <span>{fr.auth.dateline}</span>
+                <span>{romanDate(new Date())}</span>
+              </div>
+            </header>
+            {children}
+            <div className="foot">
+              <Link className="link" to="/">
+                {fr.front.back}
+              </Link>
+              <Link className="link" to="/credits">
+                {fr.credits.open}
+              </Link>
             </div>
-            <div className="rule" />
-            <div className="dl">
-              <span>{fr.auth.dateline}</span>
-              <span>{romanDate(new Date())}</span>
-            </div>
-          </header>
-          {children}
-          <div className="foot">
-            <Link className="link" to="/">
-              {fr.front.back}
-            </Link>
-            <Link className="link" to="/credits">
-              {fr.credits.open}
-            </Link>
-          </div>
-        </article>
+          </article>
+        </div>
       </div>
     </OffSeasonPage>
   );
