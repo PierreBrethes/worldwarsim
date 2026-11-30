@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import {
   RouterProvider,
   createMemoryHistory,
@@ -9,9 +9,23 @@ import {
 } from '@tanstack/react-router';
 import { ConvexProvider } from 'convex/react';
 import type { ConvexReactClient, Watch } from 'convex/react';
-import { afterEach, expect, it } from 'vitest';
+import { useEffect } from 'react';
+import { afterEach, expect, it, vi } from 'vitest';
+import { dismissEntrance } from '@/data/entrance';
 import { forgetSession, keepSession } from '@/data/session';
-import { SignedIn, opensWithoutAccount } from './__root';
+import { Route, SignedIn, opensWithoutAccount } from './__root';
+
+/** A backend is configured: without one the root keeps no door at all. */
+vi.mock('@/data/convexClient', () => ({ convexClient: {} }));
+/** jsdom evaluates no media query, and the root reads one for the animations setting. */
+vi.stubGlobal('matchMedia', (query: string) => ({
+  matches: false,
+  media: query,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+}));
+/** Nor does it scroll: the router restores the scroll at each page, and jsdom says so each time. */
+vi.stubGlobal('scrollTo', () => {});
 
 /**
  * **La garde de la porte ne doit pas tourner à vide** (ADR 0022). `SignedIn` monte à chaque
@@ -49,6 +63,7 @@ const counting = (renders: { count: number }) => () => {
 afterEach(() => {
   cleanup();
   forgetSession();
+  dismissEntrance();
 });
 
 it('ne rend la porte qu’un nombre borné de fois, session en main', () => {
@@ -114,4 +129,166 @@ it('ouvre la une, la connexion et les invitations, et rien d’autre, sans compt
   ]) {
     expect(opensWithoutAccount(closed), closed).toBe(false);
   }
+});
+
+/**
+ * **The door reads the page on screen, not the address asked for** (#759). The router keeps the
+ * page being left on screen while the next one loads; a door decided on the address asked for
+ * changed under that page at the click, and remounted it: nothing, then the page just left again.
+ */
+
+/** A client whose account query says what it is told to, and tells its listeners. */
+function accountClient(first: unknown) {
+  let me = first;
+  const listeners = new Set<() => void>();
+  const watch: Watch<unknown> = {
+    localQueryResult: () => me,
+    onUpdate: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    journal: () => undefined,
+  };
+  return {
+    client: { watchQuery: () => watch } as unknown as ConvexReactClient,
+    say: (next: unknown) => {
+      me = next;
+      for (const listener of listeners) listener();
+    },
+  };
+}
+
+/** A page that counts its mounts: a remount is what the player saw as a blink. */
+const counted = (label: string, mounts: { count: number }) =>
+  function Page() {
+    useEffect(() => {
+      mounts.count += 1;
+    }, []);
+    return <p>{label}</p>;
+  };
+
+type Page = { component: () => React.ReactNode; loader?: () => Promise<void> };
+
+/** The real root over witness pages. */
+function mountRoot(pages: Record<string, Page>, at: string, client: ConvexReactClient) {
+  const router = createRouter({
+    routeTree: Route.addChildren(
+      Object.entries(pages).map(([path, page]) =>
+        createRoute({ getParentRoute: () => Route, path, ...page }),
+      ),
+    ),
+    history: createMemoryHistory({ initialEntries: [at] }),
+  });
+  const view = render(
+    <ConvexProvider client={client}>
+      <RouterProvider router={router} />
+    </ConvexProvider>,
+  );
+  return { router, ...view };
+}
+
+/** A next page whose code or data is still on its way. */
+function slowPage(label: string): Page & { arrive: () => void } {
+  let arrive = (): void => {};
+  const loaded = new Promise<void>((resolve) => {
+    arrive = resolve;
+  });
+  return { component: () => <p>{label}</p>, loader: () => loaded, arrive: () => arrive() };
+}
+
+it('keeps a guarded page mounted, once, while an open page loads', async () => {
+  keepSession('jeton');
+  const mounts = { count: 0 };
+  const credits = slowPage('crédits');
+  const { router } = mountRoot(
+    { '/accueil': { component: counted('accueil', mounts) }, '/credits': credits },
+    '/accueil',
+    accountClient({ nickname: 'Pierre' }).client,
+  );
+  await screen.findByText('accueil');
+
+  act(() => void router.navigate({ to: '/credits' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/credits'));
+
+  expect(screen.getByText('accueil')).toBeTruthy();
+  expect(mounts.count).toBe(1);
+
+  act(() => credits.arrive());
+  await screen.findByText('crédits');
+});
+
+it('keeps an open page mounted, once, while a guarded page loads and the account is asked', async () => {
+  keepSession('jeton');
+  const mounts = { count: 0 };
+  const home = slowPage('accueil');
+  const { router } = mountRoot(
+    { '/connexion': { component: counted('connexion', mounts) }, '/accueil': home },
+    '/connexion',
+    accountClient(undefined).client,
+  );
+  await screen.findByText('connexion');
+
+  act(() => void router.navigate({ to: '/accueil' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/accueil'));
+
+  expect(screen.getByText('connexion')).toBeTruthy();
+  expect(mounts.count).toBe(1);
+});
+
+it('keeps a guarded page behind its door while the next page loads: a dead session leaves at once', async () => {
+  keepSession('jeton');
+  const account = accountClient({ nickname: 'Pierre' });
+  const { router } = mountRoot(
+    {
+      '/accueil': { component: () => <p>accueil</p> },
+      '/credits': slowPage('crédits'),
+      '/connexion': { component: () => <p>connexion</p> },
+    },
+    '/accueil',
+    account.client,
+  );
+  await screen.findByText('accueil');
+  act(() => void router.navigate({ to: '/credits' }));
+  await waitFor(() => expect(router.state.location.pathname).toBe('/credits'));
+
+  act(() => account.say(null));
+
+  await screen.findByText('connexion');
+  expect(screen.queryByText('accueil')).toBeNull();
+});
+
+it("lays one desk under the desk's pages, the same from one to the next, and none elsewhere", async () => {
+  keepSession('jeton');
+  const { router, container } = mountRoot(
+    {
+      '/accueil': { component: () => <p>accueil</p> },
+      '/fonder': { component: () => <p>fonder</p> },
+      '/credits': { component: () => <p>crédits</p> },
+    },
+    '/accueil',
+    accountClient({ nickname: 'Pierre' }).client,
+  );
+  await screen.findByText('accueil');
+  const desk = container.querySelector('.os-desk');
+  expect(desk).not.toBeNull();
+
+  await act(() => router.navigate({ to: '/fonder' }));
+  await screen.findByText('fonder');
+  expect(container.querySelector('.os-desk')).toBe(desk);
+
+  await act(() => router.navigate({ to: '/credits' }));
+  await screen.findByText('crédits');
+  expect(container.querySelector('.os-desk')).toBeNull();
+});
+
+it('shows the desk while the door asks for the account of a page opened directly', async () => {
+  keepSession('jeton');
+  const { container } = mountRoot(
+    { '/accueil': { component: () => <p>accueil</p> } },
+    '/accueil',
+    accountClient(undefined).client,
+  );
+
+  await waitFor(() => expect(container.querySelector('.os-desk')).not.toBeNull());
+  expect(screen.queryByText('accueil')).toBeNull();
 });

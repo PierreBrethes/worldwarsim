@@ -5,8 +5,40 @@
    Dans la couche `components` : les utilitaires Tailwind des pièces partagées (télégraphe,
    bouton de suppression) l'emportent sur ces règles, comme partout ailleurs. */
 @layer components {
+  /* ---------- the desk: a dark engraved world under the off-game pages ----------
+     Laid once by the root (`Desk`), outside `.os`: it stays while the pages change. Under
+     everything a page draws: an error screen, opaque and not positioned, still covers it. */
+  .os-desk {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: var(--map-desk);
+  }
+  .os-desk svg {
+    position: absolute;
+    inset: -4%;
+    width: 108%;
+    height: 108%;
+    opacity: 0.9;
+  }
+  .os-desk::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 95% at 50% 42%, transparent 40%, rgba(8, 5, 2, 0.78));
+  }
+  .os-desk .grain {
+    position: absolute;
+    inset: -50%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.09;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
   .os {
-    --desk: var(--map-desk);
     --paper-2: #d6c8a8;
     --paper-3: #efe6cf;
     --ochre: var(--arc-mine);
@@ -23,7 +55,6 @@
     height: 100%;
     overflow-x: hidden;
     overflow-y: auto;
-    background: var(--desk);
     color: var(--ink);
     font: 14px/1.35 var(--ui);
     font-variant-numeric: tabular-nums;
@@ -49,35 +80,6 @@
       white-space: nowrap;
     }
 
-    /* ---------- the desk: a dark engraved world under everything ---------- */
-    .os-desk {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .os-desk svg {
-      position: absolute;
-      inset: -4%;
-      width: 108%;
-      height: 108%;
-      opacity: 0.9;
-    }
-    .os-desk::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(120% 95% at 50% 42%, transparent 40%, rgba(8, 5, 2, 0.78));
-    }
-    .grain {
-      position: fixed;
-      inset: -50%;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0.09;
-      mix-blend-mode: overlay;
-      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-    }
     .os-main {
       position: relative;
       z-index: 2;

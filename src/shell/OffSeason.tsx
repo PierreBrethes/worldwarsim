@@ -1,31 +1,17 @@
 import type { ReactNode } from 'react';
 import { nationImage } from '@/emblems/Flag';
 import { nationLabel } from '@/i18n/fr';
-import { EngravedDefs, EngravedMap, type Box } from '@/emblems/EngravedMap';
+import type { Box } from '@/emblems/EngravedMap';
 
 /**
  * **Le hors-saison : la une pour lire, la table pour jouer** (prototype validé du 14/10,
  * `WWS/prototypes/connexion-salon.html`). Chaque écran est un objet de l'état-major posé sur un
  * bureau sombre où le monde est gravé ; les règles visuelles sont dans `styles/off-season.css`,
- * toutes sous `.os`.
+ * toutes sous `.os`. Le bureau lui-même est à la racine (`Desk`) : il reste quand la page change.
  */
 export function OffSeasonPage({ children }: { children: ReactNode }) {
   return (
     <div className="os">
-      <EngravedDefs />
-      <div className="os-desk" aria-hidden>
-        <EngravedMap
-          box={[-150, -50, 170, 76]}
-          px={1500}
-          dark
-          fit="slice"
-          flat
-          gratStep={15}
-          rings={[10, 6, 2.8]}
-          pad={0}
-        />
-      </div>
-      <div className="grain" aria-hidden />
       <main className="os-main">{children}</main>
     </div>
   );
