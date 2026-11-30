@@ -38,7 +38,9 @@ let turn = 0;
  * The sheets are told to lift there, and the change goes on when they are off the desk.
  *
  * A change replaced during the lift commits nothing: its sheets are still on the desk, and are
- * laid back. So is a sheet that stays through the change (one invitation to another).
+ * laid back, unless a newer change is already lifting them. So is a sheet that stays through the
+ * change (one invitation to another). Laid back is the safe state: a replacement still loading
+ * finds its page readable in the meantime, and lifts it again once it is ready.
  */
 export function holdForSheets(router: AnyRouter): void {
   const change = router.startViewTransition;
@@ -60,7 +62,8 @@ export function holdForSheets(router: AnyRouter): void {
     try {
       await change(commit);
     } finally {
-      if (mine === turn) for (const sheet of lifted) if (laid.has(sheet)) sheet(false);
+      // A sheet the change has removed hears nothing: telling it so is a no-op.
+      if (mine === turn) for (const sheet of lifted) sheet(false);
     }
   };
 }

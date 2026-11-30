@@ -33,7 +33,13 @@ const watchQuery = vi.fn((query: Parameters<typeof getFunctionName>[0], args: un
     },
   };
 });
-vi.mock('./convexClient', () => ({ convexClient: { watchQuery } }));
+/** No backend configured (a build without `VITE_CONVEX_URL`): the client is `null`. */
+const backend = { configured: true };
+vi.mock('./convexClient', () => ({
+  get convexClient() {
+    return backend.configured ? { watchQuery } : null;
+  },
+}));
 
 const { askAhead, followPages, homeAsks, invitationAsks, lobbyAsks, warmPages } =
   await import('./ahead');
@@ -70,6 +76,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   served.clear();
   watchQuery.mockClear();
+  backend.configured = true;
   shown(true);
 });
 afterEach(() => vi.useRealTimers());
@@ -134,6 +141,14 @@ describe('askAhead', () => {
 
   it('asks nothing when there is nothing to ask', async () => {
     const wait = settled(askAhead([]));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(wait.done).toBe(true);
+    expect(watchQuery).not.toHaveBeenCalled();
+  });
+
+  it('asks and waits for nothing without a backend: the pages say what is missing', async () => {
+    backend.configured = false;
+    const wait = settled(askAhead(lobbyAsks(SEAT)));
     await vi.advanceTimersByTimeAsync(0);
     expect(wait.done).toBe(true);
     expect(watchQuery).not.toHaveBeenCalled();

@@ -9,6 +9,7 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 import { afterEach, expect, it, vi } from 'vitest';
+import { SHEET_LIFT_MS } from '@/domain/desk';
 import type { MapMotion } from '@/domain/map-motion';
 import { holdForSheets, useLifting } from './sheets';
 
@@ -40,6 +41,7 @@ function mount(at: string, { laid = true }: { laid?: boolean } = {}) {
     routeTree: root.addChildren([
       page('/accueil', sheet('accueil')),
       page('/fonder', sheet('fonder')),
+      page('/salon', sheet('salon')),
       page('/plateau', () => <p>plateau</p>),
     ]),
     history: createMemoryHistory({ initialEntries: [at] }),
@@ -103,6 +105,21 @@ it('puts the sheet back when the change gives way to another that keeps the page
 
   await waitFor(() => expect(lifting('accueil')).toBe(false));
   expect(screen.queryByText('fonder')).toBeNull();
+});
+
+it('leaves the sheet lifted when a newer change has taken it: the older one, ending, does not lay it back', async () => {
+  const { router, told } = mount('/accueil');
+  await screen.findByText('accueil');
+  act(() => void router.navigate({ to: '/fonder' }));
+  await waitFor(() => expect(lifting('accueil')).toBe(true));
+
+  // Half-way through the first lift, another page of the desk is asked for: it holds in turn.
+  await new Promise((resolve) => setTimeout(resolve, SHEET_LIFT_MS / 2));
+  act(() => void router.navigate({ to: '/salon' }));
+
+  await screen.findByText('salon');
+  expect(screen.queryByText('fonder')).toBeNull();
+  expect(told.accueil!.slice(told.accueil!.indexOf(true))).not.toContain(false);
 });
 
 it('holds nothing for a page that has laid nothing on the desk: there is no sheet to lift', async () => {

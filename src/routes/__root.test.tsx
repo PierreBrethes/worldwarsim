@@ -257,6 +257,17 @@ it('keeps a guarded page behind its door while the next page loads: a dead sessi
   expect(screen.queryByText('accueil')).toBeNull();
 });
 
+it('keeps its door on an address no route answers: without an account, it leads to the sign-in', async () => {
+  const { router } = mountRoot(
+    { '/connexion': { component: () => <p>connexion</p> } },
+    '/nulle-part',
+    accountClient(undefined).client,
+  );
+
+  await screen.findByText('connexion');
+  expect(router.state.location.pathname).toBe('/connexion');
+});
+
 it("lays one desk under the desk's pages, the same from one to the next, and none elsewhere", async () => {
   keepSession('jeton');
   const { router, container } = mountRoot(

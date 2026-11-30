@@ -39,8 +39,6 @@
   animation-name: surface-fade;
 }
 .os .os-main[data-lifting] .sl {
-  --lift-x: -22px;
-  --lift-turn: -1.1deg;
   animation: os-sheet-leave var(--sheet-lift) cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 .os .os-main[data-lifting] .sl > * {

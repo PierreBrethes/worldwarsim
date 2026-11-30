@@ -118,8 +118,6 @@
        forwards, the wrap would stay a stacking context once landed. It travels no further than
        the padding under it, or the page would scroll for the time of a landing. */
     .laid {
-      --lift-x: -22px;
-      --lift-turn: -1.1deg;
       animation: os-sheet-land var(--sheet-land) var(--ease-out) backwards;
     }
     .laid.small {
@@ -646,7 +644,9 @@
        over, and answers nothing more (`inert`, on the wrap). On what is laid, pile and all, and
        not on the wrap, whose phone bar is fixed to the screen. */
     .front-wrap.leaving .laid {
-      animation: os-sheet-lift 230ms cubic-bezier(0.4, 0, 1, 1) 60ms forwards;
+      --lift-x: 0px;
+      --lift-y: -26px;
+      animation: os-sheet-leave 230ms cubic-bezier(0.4, 0, 1, 1) 60ms forwards;
     }
     .front-wrap.leaving .mbar {
       animation: page-fade-out 230ms ease 60ms forwards;
@@ -1455,17 +1455,13 @@
     transform: rotate(-8deg) scale(1);
   }
 }
-@keyframes os-sheet-lift {
-  to {
-    opacity: 0;
-    transform: translateY(-26px) rotate(-1.1deg);
-  }
-}
-/* The page turn (#760): each sheet says how far aside it slides and how much it turns. */
+/* A sheet leaves the desk (#751, #760): each one may say how far aside it slides, how high it
+   rises and how much it turns; unsaid, the travel of a large sheet at a page turn. */
 @keyframes os-sheet-leave {
   to {
     opacity: 0;
-    transform: translate(var(--lift-x), -24px) rotate(var(--lift-turn));
+    transform: translate(var(--lift-x, -22px), var(--lift-y, -24px))
+      rotate(var(--lift-turn, -1.1deg));
   }
 }
 @keyframes os-sheet-land {
