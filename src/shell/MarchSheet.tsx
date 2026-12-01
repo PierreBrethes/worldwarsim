@@ -35,6 +35,10 @@ import { slotsRefusalOf, type Underway, type UnderwayPlace } from '@/domain/unde
  * qui le coupe.
  */
 const u = (px: number): string => `max(calc(${px}px / var(--hud-scale)), ${px / 1.2}px)`;
+/** Une taille de texte : `u` la ferait tomber à 10 px au zoom de 1,2, sous le plancher du HUD (#675). */
+const TEXT_FLOOR = 11;
+const uText = (px: number): string =>
+  `max(calc(${px}px / var(--hud-scale)), ${Math.max(px / 1.2, TEXT_FLOOR)}px)`;
 
 /** Maquette : gouttière de 148, règle de 26, barres de 18 sur un pas de 22. */
 const GUTTER = 148;
@@ -595,7 +599,7 @@ function Works({
             {trackWidth === 0 || trackWidth * (to - from) >= 48 * hudScale() ? (
               <span
                 className={`${TEXT} min-w-0 truncate leading-none ${solid ? '' : 'font-medium'}`}
-                style={{ fontSize: solid ? undefined : u(12) }}
+                style={{ fontSize: solid ? undefined : uText(12) }}
               >
                 {label}
               </span>

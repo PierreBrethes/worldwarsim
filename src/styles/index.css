@@ -316,6 +316,20 @@ body {
   color: var(--paper-dim);
 }
 
+/* **Sur le plateau, un surtitre ne descend pas sous 11 px** (#675). Les règles du dessus servent
+   aussi la connexion, l'accueil et la carte, qui gardent leurs 10 et 9 px ; `.on-board` est posé
+   par `Shell` sur la racine tant que le plateau est monté. L'espacement baisse pour que la
+   cellule d'un surtitre ne s'élargisse pas avec sa taille. */
+.on-board .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.on-board .eyebrow-dark {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
 /* Something is coming in. A light runs the length of the fill, left to right, the way the
    resource does — the gauge already says how full, never that it is still filling, and a
    stalled chain and a running one drew the same bar. Clipped by the fill itself, so the

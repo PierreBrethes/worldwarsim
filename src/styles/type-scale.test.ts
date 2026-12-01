@@ -71,6 +71,12 @@ const ARBITRARY_IN_SOURCE = [
 ];
 const ARBITRARY_IN_CSS = [/font-size:\s*[0-9.]+px/g, /font:[^;]*?\b[0-9.]+px/g];
 
+const SCALE_CLASS = /(?<![\w-])text-(fine|small|body|lead|title|head|display)(?![\w-])/g;
+/** Les tailles par défaut de Tailwind (`text-sm`…) restent dans le thème et n'ont rien à faire dans le HUD. */
+const DEFAULT_TAILWIND_SIZE = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl)(?![\w-])/g;
+/** Un `fontSize` calculé par l'aide `u(N)` ou `uText(N)` : le nombre est la taille au zoom de 100 %. */
+const FONT_SIZE_THROUGH_U = /fontSize:[^\n]*?\bu(?:Text)?\((\d+(?:\.\d+)?)\)/g;
+
 const offenders = (path: string, text: string, patterns: ReadonlyArray<RegExp>) =>
   patterns.flatMap((pattern) => [...text.matchAll(pattern)].map((match) => `${path}: ${match[0]}`));
 
@@ -100,5 +106,51 @@ describe('l’échelle typographique du HUD', () => {
         offenders(`index.css ${selector}`, ruleOf(index, selector), ARBITRARY_IN_CSS),
       ),
     ]).toEqual([]);
+  });
+
+  it('n’utilise que des classes de l’échelle qui existent dans le thème', () => {
+    const declared = new Set(steps.map((step) => step.name));
+    const used = HUD_SOURCES.flatMap((path) =>
+      [...read(path).matchAll(SCALE_CLASS)].map((match) => ({ path, name: match[1]! })),
+    );
+    expect(used.length).toBeGreaterThan(0);
+    expect(
+      used
+        .filter(({ name }) => !declared.has(name))
+        .map(({ path, name }) => `${path}: text-${name}`),
+    ).toEqual([]);
+    expect(
+      HUD_SOURCES.flatMap((path) => offenders(path, read(path), [DEFAULT_TAILWIND_SIZE])),
+    ).toEqual([]);
+  });
+
+  it('ne calcule aucune taille de texte sous le plancher par l’aide u(N)', () => {
+    const tooSmall = HUD_SOURCES.flatMap((path) =>
+      [...read(path).matchAll(FONT_SIZE_THROUGH_U)]
+        .filter((match) => Number(match[1]) < FLOOR_PX)
+        .map((match) => `${path}: ${match[0]}`),
+    );
+    expect(tooSmall).toEqual([]);
+  });
+
+  it('tient la taille de texte de la feuille de marche au plancher quel que soit le zoom', () => {
+    const sheet = read('src/shell/MarchSheet.tsx');
+    // `u` borne les longueurs à px / 1,2 : à 12 px cela tombe à 10. Un texte passe par `uText`.
+    expect(sheet).not.toMatch(/fontSize:[^\n]*\bu\(/);
+    const floor = /const TEXT_FLOOR = (\d+);/.exec(sheet);
+    expect(floor, 'TEXT_FLOOR absent de MarchSheet').not.toBeNull();
+    expect(Number(floor![1])).toBeGreaterThanOrEqual(FLOOR_PX);
+    expect(sheet).toMatch(/const uText[\s\S]*?TEXT_FLOOR/);
+  });
+
+  it('porte les surtitres du plateau à 11 px au moins, sans toucher à la règle des pages hors jeu', () => {
+    const index = read('src/styles/index.css');
+    for (const selector of ['.on-board .eyebrow', '.on-board .eyebrow-dark']) {
+      const size = /font-size:\s*([0-9.]+)px/.exec(ruleOf(index, selector));
+      expect(size, `${selector} sans font-size en px`).not.toBeNull();
+      expect(Number(size![1])).toBeGreaterThanOrEqual(FLOOR_PX);
+    }
+    // La règle globale sert aussi la connexion, l'accueil et la carte : elle garde ses 10 px.
+    expect(ruleOf(index, '.eyebrow')).toMatch(/font-size:\s*10px/);
   });
 });
