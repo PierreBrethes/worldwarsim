@@ -365,7 +365,7 @@ function TelexLine({
         {dispatch.t.slice(0, 5)}
       </span>
       <span
-        className="col-start-3 row-start-1 line-clamp-2 text-fine leading-[1.25] font-semibold tracking-[.08em] uppercase"
+        className="col-start-3 row-start-1 line-clamp-2 text-fine leading-[1.25] font-semibold tracking-normal uppercase"
         style={{ color: isAlarm(dispatch.kind) ? 'var(--critical)' : 'var(--ink-soft)' }}
       >
         {fr.stamps.dispatches[dispatch.kind]}
