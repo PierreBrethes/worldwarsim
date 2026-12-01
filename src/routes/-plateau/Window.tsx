@@ -325,7 +325,7 @@ function CloseButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="shrink-0 cursor-pointer border border-[var(--ink)] px-[9px] py-1 text-[9px] tracking-[.18em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+      className="shrink-0 cursor-pointer border border-[var(--ink)] px-[9px] py-1 text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
     >
       {fr.common.close}
     </button>
@@ -360,10 +360,10 @@ export function WindowHead({
   if (dense)
     return (
       <DragHandle className="flex shrink-0 items-center gap-[10px] border-b-2 border-[var(--ink)] py-[6px] pr-[10px] pl-3">
-        <Heading className="shrink-0 font-(family-name:--font-display) text-[17px] leading-none font-extrabold tracking-[.06em] text-[var(--ink)] uppercase">
+        <Heading className="shrink-0 font-(family-name:--font-display) text-lead leading-none font-extrabold tracking-[.06em] text-[var(--ink)] uppercase">
           {title}
         </Heading>
-        <span className="min-w-0 flex-1 font-(family-name:--font-mono) text-[9.5px] leading-[1.3] text-[var(--ink-soft)]">
+        <span className="min-w-0 flex-1 font-(family-name:--font-mono) text-fine leading-[1.3] text-[var(--ink-soft)]">
           {eyebrow}
         </span>
         {children}
@@ -379,7 +379,7 @@ export function WindowHead({
         <div className="flex min-w-0 flex-col gap-[5px]">
           {eyebrow !== undefined && <span className="eyebrow">{eyebrow}</span>}
           {title !== undefined && (
-            <Heading className="font-(family-name:--font-display) text-[22px] leading-none font-bold text-[var(--ink)] first-letter:uppercase">
+            <Heading className="font-(family-name:--font-display) text-head leading-none font-bold text-[var(--ink)] first-letter:uppercase">
               {title}
             </Heading>
           )}

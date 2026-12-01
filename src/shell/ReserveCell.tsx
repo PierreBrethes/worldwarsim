@@ -105,7 +105,7 @@ function StateTag({
 }) {
   return (
     <span
-      className={`px-[3px] py-[1px] text-[12px] leading-none font-bold tracking-[.04em] whitespace-normal @max-[70px]:px-0 @max-[70px]:tracking-normal text-center uppercase text-[var(--paper)] ${
+      className={`px-[3px] py-[1px] text-small leading-none font-bold tracking-[.04em] whitespace-normal @max-[70px]:px-0 @max-[70px]:tracking-normal text-center uppercase text-[var(--paper)] ${
         tone === 'dry' ? 'bg-[var(--critical)]' : 'bg-[var(--ink)]'
       }`}
     >
@@ -215,7 +215,7 @@ export function ReserveCell({
         </span>
         <span
           aria-hidden
-          className="relative inline-flex font-(family-name:--font-mono) text-[13px] leading-none font-semibold tabular-nums"
+          className="relative inline-flex font-(family-name:--font-mono) text-body leading-none font-semibold tabular-nums"
           style={{ color: ink }}
         >
           <Odometer
@@ -241,7 +241,7 @@ export function ReserveCell({
       ) : (
         <span
           aria-hidden
-          className="font-(family-name:--font-mono) text-[12px] leading-none whitespace-nowrap"
+          className="font-(family-name:--font-mono) text-small leading-none whitespace-nowrap"
           style={{ color: reserve.ratePerHour < 0 ? 'var(--critical)' : 'var(--ink-soft)' }}
         >
           {fr.personalBoard.rateShort(reserve.ratePerHour)}
@@ -453,14 +453,14 @@ export function ReserveLine({
       title={title}
       aria-label={title}
       {...usePinning(resource, null)}
-      className="mat-line flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-[6px] gap-y-[1px] border-b border-(color:--ink)/14 pt-[1px] text-left text-[12px] leading-[1.15] aria-pressed:shadow-[inset_0_-2px_0_var(--ink)]"
+      className="mat-line flex w-full min-w-0 cursor-pointer flex-wrap items-center gap-x-[6px] gap-y-[1px] border-b border-(color:--ink)/14 pt-[1px] text-left text-small leading-[1.15] aria-pressed:shadow-[inset_0_-2px_0_var(--ink)]"
     >
       <span className="shrink-0">
         <ResourcePlate resource={resource} height={PLATE} width={PLATE} />
       </span>
       <span>{fr.resources[resource]}</span>
       <span aria-hidden className="font-(family-name:--font-mono) whitespace-nowrap">
-        <b className="text-[13px] font-semibold" style={{ color: ink }}>
+        <b className="text-body font-semibold" style={{ color: ink }}>
           {displayed.toLocaleString('fr-FR')}
         </b>{' '}
         <span className="text-[var(--ink-soft)]">/ {reserve.cap.toLocaleString('fr-FR')}</span>
@@ -478,7 +478,7 @@ export function ReserveLine({
           <StateTag label={fr.resourceBand.full} tone="full" />
         ) : null}
       </span>
-      <small aria-hidden className="ml-auto text-right text-[11px]">
+      <small aria-hidden className="ml-auto text-right text-fine">
         <HeapLong heap={heap} />
       </small>
       <span aria-hidden className="block h-[3px] w-full bg-(--ink)/15">

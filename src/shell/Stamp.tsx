@@ -51,8 +51,8 @@ export function Stamp({
         transform: `rotate(${tiltOf(label)}deg)`,
         fontFamily: 'var(--font-display)',
         fontWeight: 700,
-        fontSize: small ? 9 : 12,
-        letterSpacing: small ? '.2em' : '.24em',
+        fontSize: small ? 'var(--text-fine)' : 'var(--text-small)',
+        letterSpacing: small ? '.06em' : '.24em',
         lineHeight: 1,
         padding: small ? '3px 6px 2px 7px' : '6px 12px 5px 14px',
       }}

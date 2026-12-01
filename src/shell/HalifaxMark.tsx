@@ -6,7 +6,7 @@ import type { PlayerView } from '@/domain/player-view';
 export function HalifaxMark({ slots }: { slots: PlayerView['me']['slots'] }) {
   if (halifaxNoteOf(slots)?.sparing !== true) return null;
   return (
-    <span className="text-[10px] leading-none font-semibold tracking-[.08em] text-[var(--ink-soft)] uppercase">
+    <span className="text-fine leading-none font-semibold tracking-[.08em] text-[var(--ink-soft)] uppercase">
       {fr.banner.halifaxSpared}
     </span>
   );

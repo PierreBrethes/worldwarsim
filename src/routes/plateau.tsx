@@ -403,17 +403,17 @@ function NoGame() {
   return (
     <div className="flex h-full items-center justify-center bg-[var(--desk)] px-6">
       <div className="hud paper-grain w-[520px] max-w-full border border-[var(--ink)] px-[30px] pt-[22px] pb-6 text-center">
-        <p className="text-[10px] tracking-[.2em] text-[var(--ink-soft)] uppercase">
+        <p className="text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
           {fr.board.unavailableKicker}
         </p>
-        <h1 className="mt-3 border-t-2 border-b border-[var(--ink)] py-3 font-(family-name:--font-display) text-[26px] leading-none font-extrabold tracking-[.03em] text-[var(--ink)] uppercase">
+        <h1 className="mt-3 border-t-2 border-b border-[var(--ink)] py-3 font-(family-name:--font-display) text-head leading-none font-extrabold tracking-[.03em] text-[var(--ink)] uppercase">
           {fr.board.noGameTitle}
         </h1>
-        <p className="mt-4 text-[13px] leading-[1.55] text-[var(--ink)]">{fr.board.noGameBody}</p>
+        <p className="mt-4 text-body leading-[1.55] text-[var(--ink)]">{fr.board.noGameBody}</p>
         <button
           type="button"
           onClick={() => void navigate({ to: '/accueil' })}
-          className="mt-5 w-full cursor-pointer border border-[var(--ink)] py-[10px] text-[10px] tracking-[.2em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+          className="mt-5 w-full cursor-pointer border border-[var(--ink)] py-[10px] text-fine tracking-[.06em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
         >
           {fr.board.backHome}
         </button>
@@ -441,7 +441,7 @@ function LiveBoard({ atlas, ground, seat }: { atlas: Atlas; ground: Foundation; 
       {interrupted && (
         <div
           role="status"
-          className="hud paper-grain fixed top-[calc(var(--board-top)/var(--hud-scale)_+_12px)] left-1/2 z-[var(--z-notice)] -translate-x-1/2 border border-l-[3px] border-[var(--critical)] px-3 py-2 text-[11px] text-[var(--ink)] float"
+          className="hud paper-grain fixed top-[calc(var(--board-top)/var(--hud-scale)_+_12px)] left-1/2 z-[var(--z-notice)] -translate-x-1/2 border border-l-[3px] border-[var(--critical)] px-3 py-2 text-fine text-[var(--ink)] float"
         >
           {fr.board.linkLost}
         </div>
@@ -3655,7 +3655,7 @@ function BoardContent({
                   quietRouteScale={blitz}
                   underRouteScale={
                     orderError !== null && !narrow && !windows.includes('journal') ? (
-                      <div className="hud paper-grain float border border-l-[3px] border-[var(--critical)] px-3 py-2 text-[11px] text-[var(--ink)]">
+                      <div className="hud paper-grain float border border-l-[3px] border-[var(--critical)] px-3 py-2 text-fine text-[var(--ink)]">
                         {orderError}
                       </div>
                     ) : undefined
@@ -3955,7 +3955,7 @@ function BoardContent({
             téléphone et quand le journal tient la marge droite (piste 1c) : centré en haut. */}
                 {orderError !== null && (narrow || windows.includes('journal')) && (
                   <div
-                    className={`hud paper-grain absolute z-[var(--z-band)] border border-l-[3px] border-[var(--critical)] px-3 py-2 text-[11px] text-[var(--ink)] float left-1/2 -translate-x-1/2 ${
+                    className={`hud paper-grain absolute z-[var(--z-band)] border border-l-[3px] border-[var(--critical)] px-3 py-2 text-fine text-[var(--ink)] float left-1/2 -translate-x-1/2 ${
                       narrow
                         ? 'top-[calc((var(--board-top)_-_var(--safe-top))/var(--hud-scale)_+_40px)]'
                         : 'top-[calc(var(--board-top)/var(--hud-scale)_+_12px)]'

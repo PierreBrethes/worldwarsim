@@ -106,10 +106,10 @@ describe('the ruler stuck to the edges', () => {
     expect(screen.queryByText('Mine')).toBeNull();
   });
 
-  it('names its cells at 9.2 px, and never hides the name with the width', async () => {
+  it('names its cells at the scale floor, and never hides the name with the width', async () => {
     await mount(view(0));
     const label = screen.getByText(fr.resourceBand.slots);
-    expect(label.className).toContain('text-[9.2px]');
+    expect(label.className).toContain('text-fine');
     expect(label.className).not.toContain('hidden');
   });
 });

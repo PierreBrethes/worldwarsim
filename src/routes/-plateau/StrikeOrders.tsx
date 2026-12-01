@@ -50,10 +50,10 @@ export function StrikeOrders({
 }) {
   const [unrolled, setUnrolled] = useState(false);
   const struck = struckOf(offers);
-  const quiet = 'text-[11.5px] leading-[1.4] text-[var(--ink-soft)]';
+  const quiet = 'text-small leading-[1.4] text-[var(--ink-soft)]';
   if (noShipFor(offers))
     return (
-      <p className={`mt-[8px] text-[11.5px] leading-[1.4] text-[var(--critical)]`}>
+      <p className={`mt-[8px] text-small leading-[1.4] text-[var(--critical)]`}>
         {fr.strikes.noShip}
       </p>
     );
@@ -80,13 +80,13 @@ export function StrikeOrders({
                 onClick={() => onOffer(offer)}
                 className="flex min-h-[48px] w-full cursor-pointer flex-col justify-center border border-[var(--ink)] px-[12px] py-[6px] text-left hover:bg-[var(--ink)] hover:text-[var(--paper)]"
               >
-                <span className="text-[11px] font-bold tracking-[.18em] uppercase">{verb}</span>
-                <span className="font-(family-name:--font-mono) text-[10.5px] tracking-normal">
+                <span className="text-fine font-bold tracking-[.18em] uppercase">{verb}</span>
+                <span className="font-(family-name:--font-mono) text-fine tracking-normal">
                   {place}
                 </span>
               </button>
             ) : (
-              <p className="px-[2px] py-[2px] text-[10.5px] leading-[1.4]">
+              <p className="px-[2px] py-[2px] text-fine leading-[1.4]">
                 <span className="font-(family-name:--font-mono) text-[var(--ink-soft)]">
                   {place}
                 </span>
@@ -101,7 +101,7 @@ export function StrikeOrders({
           <button
             type="button"
             onClick={() => setUnrolled(true)}
-            className="min-h-[44px] w-full cursor-pointer border border-dashed border-[var(--ink-soft)] px-[12px] py-[6px] text-left text-[11px] font-bold tracking-[.18em] text-[var(--ink-soft)] uppercase"
+            className="min-h-[44px] w-full cursor-pointer border border-dashed border-[var(--ink-soft)] px-[12px] py-[6px] text-left text-fine font-bold tracking-[.18em] text-[var(--ink-soft)] uppercase"
           >
             {fr.strikes.others(hidden.length)}
           </button>

@@ -154,7 +154,7 @@ export function SurfaceKey({
         fr.rail.press.title,
         <PressGlyph size={18} />,
         rank !== null && (
-          <span className="font-(family-name:--font-mono) text-[10px] text-[var(--ink-soft)]">
+          <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
             {fr.press.ordinal(rank)}
           </span>
         ),
@@ -187,7 +187,7 @@ export function SurfaceKey({
             waiting > 0 ? (
               <>
                 <TodoGlyph size={14} />
-                <span className="font-(family-name:--font-display) text-[20px] leading-none font-bold">
+                <span className="font-(family-name:--font-display) text-title leading-none font-bold">
                   {waiting}
                 </span>
               </>
@@ -197,7 +197,7 @@ export function SurfaceKey({
           ) : (
             <MapGlyph size={20} />
           )}
-          <span className="text-[8px] leading-none font-semibold tracking-[.12em] uppercase">
+          <span className="text-fine leading-none font-semibold tracking-[.04em] uppercase">
             {onMap ? fr.foot.todo : fr.footBar.map}
           </span>
         </span>
@@ -229,7 +229,7 @@ export function SurfaceKey({
           title={fr.nextActions.header}
           aside={
             waiting > 0 && (
-              <span className="font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+              <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                 {waiting}
               </span>
             )
@@ -244,11 +244,11 @@ export function SurfaceKey({
 }
 
 const ENTRY =
-  'press float -mt-px flex min-h-[40px] w-full cursor-pointer items-center gap-[10px] border border-[var(--ink)] px-[12px] text-left text-[12px] font-semibold tracking-[.1em] uppercase';
+  'press float -mt-px flex min-h-[40px] w-full cursor-pointer items-center gap-[10px] border border-[var(--ink)] px-[12px] text-left text-small font-semibold tracking-[.1em] uppercase';
 
 function Count({ value }: { value: number }) {
   return (
-    <span className="grid h-[16px] min-w-[16px] place-items-center bg-[var(--critical)] px-[4px] font-(family-name:--font-mono) text-[10px] leading-none text-[var(--paper)]">
+    <span className="grid h-[16px] min-w-[16px] place-items-center bg-[var(--critical)] px-[4px] font-(family-name:--font-mono) text-fine leading-none text-[var(--paper)]">
       {value > 99 ? '99+' : value}
     </span>
   );

@@ -66,13 +66,13 @@ function SurfaceTab({
       className={strip ? STRIP : SQUARE}
     >
       {icon}
-      <span className="text-[7.5px] leading-none font-semibold tracking-[.1em] uppercase">
+      <span className="text-fine leading-none font-semibold tracking-normal uppercase">
         {surface.label}
       </span>
       {corner}
       {count > 0 && (
         <span
-          className={`absolute grid h-[15px] min-w-[15px] place-items-center rounded-full border border-[var(--paper)] bg-[var(--ink)] px-[3px] font-(family-name:--font-mono) text-[8.5px] leading-none text-[var(--paper)] ${
+          className={`absolute grid h-[15px] min-w-[15px] place-items-center rounded-full border border-[var(--paper)] bg-[var(--ink)] px-[3px] font-(family-name:--font-mono) text-fine leading-none text-[var(--paper)] ${
             strip ? 'top-[3px] right-[3px]' : '-top-[6px] -right-[6px]'
           }`}
         >
@@ -124,7 +124,7 @@ export function SurfaceTabs({
           icon={<PressGlyph size={18} />}
           corner={
             rank !== null && (
-              <span className="absolute top-[4px] right-[4px] font-(family-name:--font-mono) text-[7.5px] leading-none text-[var(--ink-soft)]">
+              <span className="absolute top-[4px] right-[4px] font-(family-name:--font-mono) text-fine leading-none text-[var(--ink-soft)]">
                 {fr.press.ordinal(rank)}
               </span>
             )

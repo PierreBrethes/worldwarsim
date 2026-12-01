@@ -194,20 +194,20 @@ function Line({ row }: { row: StatRow }) {
         className="grid w-full cursor-pointer grid-cols-[17px_72px_minmax(0,1fr)_auto] items-center gap-x-[7px] py-[3px] text-left max-md:grid-cols-[17px_84px_minmax(0,1fr)_auto]"
       >
         <StatGlyph stat={row.key} />
-        <span className="text-[12.5px] leading-[1.1] first-letter:uppercase">{name}</span>
+        <span className="text-body leading-[1.1] first-letter:uppercase">{name}</span>
         <Ruler share={share} />
         <span
           className={`text-right ${
             share === null
-              ? 'text-[12.5px] leading-[1.2] text-[var(--ink-note)] first-letter:uppercase'
-              : 'font-(family-name:--font-mono) text-[13px] leading-none font-semibold whitespace-nowrap'
+              ? 'text-body leading-[1.2] text-[var(--ink-note)] first-letter:uppercase'
+              : 'font-(family-name:--font-mono) text-body leading-none font-semibold whitespace-nowrap'
           }`}
         >
           {statValue(row.key, row.reading)}
         </span>
       </button>
       {open && (
-        <p className="pb-[5px] pl-[24px] text-[11.5px] leading-[1.35] text-[var(--ink-soft)]">
+        <p className="pb-[5px] pl-[24px] text-small leading-[1.35] text-[var(--ink-soft)]">
           {fr.stats.notes[row.key]}
         </p>
       )}
@@ -235,7 +235,7 @@ export function StatLines({
   return (
     <div className="grid gap-px" data-testid="stat-lines">
       {scaled && (
-        <div className="flex justify-between pl-[96px] text-[8.5px] tracking-[.1em] whitespace-nowrap text-[var(--ink-soft)] uppercase">
+        <div className="flex justify-between pl-[96px] text-fine tracking-[.04em] whitespace-nowrap text-[var(--ink-soft)] uppercase">
           <span>{fr.stats.scaleKey.low}</span>
           <span className="max-md:hidden">
             {scale === 'levels' ? fr.stats.scaleKey.levels(MAX_HQ_LEVEL) : fr.stats.scaleKey.range}
@@ -246,7 +246,7 @@ export function StatLines({
       {rubrics.map((rubric) => (
         <div key={rubric ?? 'all'}>
           {rubric !== null && rubrics.length > 1 && (
-            <h4 className="mt-[6px] mb-[2px] text-[9px] tracking-[.2em] text-[var(--ink-soft)] uppercase">
+            <h4 className="mt-[6px] mb-[2px] text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
               {fr.stats.rubrics[rubric]}
             </h4>
           )}

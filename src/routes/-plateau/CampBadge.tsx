@@ -83,26 +83,26 @@ export function CampBadge({
           ))}
         </Glyph>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-bold text-[var(--ink)] max-md:font-(family-name:--font-display) max-md:text-[20px] max-md:leading-[1.15] max-md:font-extrabold">
+          <span className="block truncate text-body font-bold text-[var(--ink)] max-md:font-(family-name:--font-display) max-md:text-title max-md:leading-[1.15] max-md:font-extrabold">
             {fr.camps.marker}
           </span>
-          <span className="block font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+          <span className="block font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
             {fr.camps.medium[camp.medium]}
           </span>
         </span>
       </div>
 
-      <p className="mt-[6px] font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+      <p className="mt-[6px] font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
         {since}
       </p>
 
-      <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">
+      <p className="mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]">
         {camp.detector === 'station' && camp.detectorRegion !== null
           ? fr.camps.byStation(camp.detectorRegion)
           : fr.camps.by(fr.detectors[camp.detector])}
       </p>
 
-      <p className="mt-[6px] text-[10.5px] leading-[1.4] text-[var(--ink-quiet)]">
+      <p className="mt-[6px] text-fine leading-[1.4] text-[var(--ink-quiet)]">
         {camp.identification.pierced
           ? compositionText(camp.identification, Date.now())
           : fr.camps.unknown}
@@ -113,7 +113,7 @@ export function CampBadge({
       <button
         type="button"
         onClick={onOpenGunnery}
-        className="mt-[6px] cursor-pointer text-[11px] text-[var(--interaction)] underline underline-offset-2 max-md:min-h-[44px]"
+        className="mt-[6px] cursor-pointer text-fine text-[var(--interaction)] underline underline-offset-2 max-md:min-h-[44px]"
       >
         {fr.stats.seeGunnery}
       </button>

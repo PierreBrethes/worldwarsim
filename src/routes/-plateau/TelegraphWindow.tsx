@@ -39,17 +39,17 @@ export function TelegraphWindow({
           <div className="flex h-[52px] shrink-0 items-center gap-[10px] border-b border-[var(--ink)] pr-3 pl-4">
             {/* Le canal passe sous le titre : à côté, à 375 px, il ne gardait que « ca… ». */}
             <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-              <span className="font-(family-name:--font-display) text-[21px] leading-none font-extrabold tracking-[.04em] uppercase">
+              <span className="font-(family-name:--font-display) text-title leading-none font-extrabold tracking-[.04em] uppercase">
                 {fr.telegraph.header}
               </span>
-              <span className="truncate font-(family-name:--font-display) text-[13px] leading-none text-[var(--ink-quiet)] italic">
+              <span className="truncate font-(family-name:--font-display) text-body leading-none text-[var(--ink-quiet)] italic">
                 {title}
               </span>
             </span>
             <button
               type="button"
               onClick={close}
-              className="shrink-0 cursor-pointer border border-[var(--ink)] px-3 text-[10px] font-semibold tracking-[.18em] uppercase"
+              className="shrink-0 cursor-pointer border border-[var(--ink)] px-3 text-fine font-semibold tracking-[.06em] uppercase"
             >
               {fr.common.close}
             </button>

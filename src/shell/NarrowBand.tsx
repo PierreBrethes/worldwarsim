@@ -67,12 +67,12 @@ export function NarrowBand({
           {surface !== 'dossier' && unread.size > 0 && (
             <UnreadDot className="top-[2px] left-[28px]" />
           )}
-          <span className="min-w-0 truncate font-(family-name:--font-display) text-[20px] max-[420px]:text-[15px] leading-none font-bold tracking-[.01em] uppercase">
+          <span className="min-w-0 truncate font-(family-name:--font-display) text-title max-[420px]:text-lead leading-none font-bold tracking-[.01em] uppercase">
             {nationLabel(me.nation)}
           </span>
           <span
             aria-hidden
-            className="-ml-[4px] shrink-0 text-[11px] leading-none text-[var(--ink-soft)] max-[420px]:hidden"
+            className="-ml-[4px] shrink-0 text-fine leading-none text-[var(--ink-soft)] max-[420px]:hidden"
           >
             ▾
           </span>
@@ -95,7 +95,7 @@ export function NarrowBand({
             <span className="flex max-[420px]:hidden">
               <SlotBoxes used={me.slots.used} total={me.slots.total} />
             </span>
-            <span className="font-(family-name:--font-mono) text-[14px] max-[420px]:text-[12.5px] leading-none font-medium tabular-nums">
+            <span className="font-(family-name:--font-mono) text-lead max-[420px]:text-body leading-none font-medium tabular-nums">
               {fr.banner.slotsCount(me.slots.used, me.slots.total)}
             </span>
           </span>
@@ -147,7 +147,7 @@ function RaceTouch({ reading, search }: { reading: RaceMarkReading | null; searc
       to="/plateau"
       search={withWindow(search, 'press')}
       title={fr.points.race.cellTitle(mine, said)}
-      className={`flex min-h-[40px] shrink-0 items-center gap-[6px] border-l border-(color:--ink)/25 pl-[7px] font-(family-name:--font-mono) text-[12.5px] max-[420px]:text-[12px] leading-none font-medium whitespace-nowrap tabular-nums ${alert}`}
+      className={`flex min-h-[40px] shrink-0 items-center gap-[6px] border-l border-(color:--ink)/25 pl-[7px] font-(family-name:--font-mono) text-body max-[420px]:text-small leading-none font-medium whitespace-nowrap tabular-nums ${alert}`}
     >
       {phrase?.nation != null && <Flag nation={phrase.nation} width={16} onPaper />}
       {mine}
@@ -214,15 +214,15 @@ function NationDossier({
         <div className="flex items-center gap-3 border-b border-[var(--ink)] px-4 pt-[14px] pb-3">
           <Flag nation={me.nation} width={36} onPaper />
           <div className="min-w-0 flex-1">
-            <div className="font-(family-name:--font-display) text-[22px] leading-none font-extrabold">
+            <div className="font-(family-name:--font-display) text-head leading-none font-extrabold">
               {nationLabel(me.nation)}
             </div>
-            <div className="mt-1 text-[12.5px] text-[var(--ink-soft)]">{identity.join(' · ')}</div>
+            <div className="mt-1 text-body text-[var(--ink-soft)]">{identity.join(' · ')}</div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 cursor-pointer border border-[var(--ink)] px-3 text-[10px] font-semibold tracking-[.18em] uppercase"
+            className="shrink-0 cursor-pointer border border-[var(--ink)] px-3 text-fine font-semibold tracking-[.06em] uppercase"
           >
             {fr.common.close}
           </button>
@@ -287,10 +287,10 @@ function DossierLine({ icon, title, note }: { icon: ReactNode; title: string; no
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-bold">{title}</span>
-        <span className="block text-[12px] text-[var(--ink-soft)]">{note}</span>
+        <span className="block text-lead font-bold">{title}</span>
+        <span className="block text-small text-[var(--ink-soft)]">{note}</span>
       </span>
-      <span aria-hidden className="text-[18px] text-[var(--ink-soft)]">
+      <span aria-hidden className="text-title text-[var(--ink-soft)]">
         ›
       </span>
     </>

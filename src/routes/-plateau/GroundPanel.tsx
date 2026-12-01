@@ -220,7 +220,7 @@ export function GroundPanel({
   );
 }
 
-const QUIET = 'text-[12.5px] leading-[1.3] text-[var(--ink-soft)]';
+const QUIET = 'text-body leading-[1.3] text-[var(--ink-soft)]';
 
 /** Sa largeur, que la rangée des pastilles « à faire » lui laisse à gauche des boutons. */
 export const GROUND_CARD_WIDTH = 236;
@@ -254,8 +254,8 @@ function GroundCard({
       compact
       {...(onOpen === undefined ? {} : { onOpen })}
     >
-      <div className="grid gap-[5px] text-[13px] leading-[1.25] text-[var(--ink)]">
-        <h3 className="font-(family-name:--font-display) text-[18px] leading-[1.05] font-bold">
+      <div className="grid gap-[5px] text-body leading-[1.25] text-[var(--ink)]">
+        <h3 className="font-(family-name:--font-display) text-title leading-[1.05] font-bold">
           {heading}
         </h3>
         {children}

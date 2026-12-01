@@ -100,7 +100,7 @@ export function Reglette({
                 to="/accueil"
                 title={fr.banner.home}
                 aria-label={fr.banner.home}
-                className="relative z-[1] -my-[7px] py-[7px] font-(family-name:--font-display) text-[10px] leading-none text-[var(--ink-soft)] italic hover:underline"
+                className="relative z-[1] -my-[7px] py-[7px] font-(family-name:--font-display) text-fine leading-none text-[var(--ink-soft)] italic hover:underline"
               >
                 {fr.masthead.article} {fr.masthead.word}
               </Link>
@@ -110,7 +110,7 @@ export function Reglette({
               to="/plateau"
               search={withWindow(search, 'nation')}
               title={fr.banner.nationSheet(nationLabel(me.nation))}
-              className="font-(family-name:--font-display) text-[22px] leading-none font-bold tracking-[.01em] whitespace-nowrap uppercase"
+              className="font-(family-name:--font-display) text-head leading-none font-bold tracking-[.01em] whitespace-nowrap uppercase"
             >
               {nationLabel(me.nation)}
             </Link>
@@ -130,7 +130,7 @@ export function Reglette({
           <div className={`${CELL} gap-[9px] whitespace-nowrap`}>
             <span className={LABEL}>{fr.resourceBand.slots}</span>
             <SlotBoxes used={me.slots.used} total={me.slots.total} tinted />
-            <span className="font-(family-name:--font-mono) text-[13px] leading-none font-medium tabular-nums">
+            <span className="font-(family-name:--font-mono) text-body leading-none font-medium tabular-nums">
               {fr.banner.slotsCount(me.slots.used, me.slots.total)}
             </span>
             <span className="@max-[900px]/bar:hidden">
@@ -184,7 +184,7 @@ const CELL =
 /** Le nom d'une cellule : 9,2 px, soit 11 px à l'écran à l'échelle de départ (1,2). Il ne disparaît
  *  plus avec la largeur : c'est la cellule qui se serre. */
 const LABEL =
-  'text-[9.2px] leading-none font-semibold tracking-[.14em] text-[var(--ink-soft)] uppercase';
+  'text-fine leading-none font-semibold tracking-[.04em] text-[var(--ink-soft)] uppercase';
 
 const RULE_HEIGHT = 48;
 /** The watermark's box is the flag's own 3:2 at the rule's height: never a distorted flag. */
@@ -237,13 +237,13 @@ function RaceCell({ reading, search }: { reading: RaceMarkReading | null; search
           <RaceMarks marks={reading.marks} size="var(--mark)" />
         </span>
         <span
-          className={`font-(family-name:--font-mono) text-[13px] leading-none font-medium tabular-nums ${alert}`}
+          className={`font-(family-name:--font-mono) text-body leading-none font-medium tabular-nums ${alert}`}
         >
           {mine}
         </span>
         {phrase !== null && (
           <span
-            className={`flex items-center gap-[7px] font-(family-name:--font-mono) text-[13px] leading-none font-semibold tabular-nums ${alert}`}
+            className={`flex items-center gap-[7px] font-(family-name:--font-mono) text-body leading-none font-semibold tabular-nums ${alert}`}
           >
             {flagged && (
               <span className="@[555px]:hidden">
@@ -282,10 +282,10 @@ export function EditionMark({ view }: { view: PlayerView }) {
       title={fr.press.next(asClockTime(next))}
       className="flex shrink-0 items-baseline gap-[5px] border-l border-(color:--ink)/25 pl-[10px] whitespace-nowrap"
     >
-      <em className="font-(family-name:--font-display) text-[12px] text-[var(--ink-soft)]">
+      <em className="font-(family-name:--font-display) text-small text-[var(--ink-soft)]">
         {fr.banner.edition}
       </em>
-      <b className="font-(family-name:--font-mono) text-[12px] font-semibold tabular-nums">
+      <b className="font-(family-name:--font-mono) text-small font-semibold tabular-nums">
         {asClockTime(next)}
       </b>
     </span>
@@ -345,7 +345,7 @@ export function BlitzClock({
       className="flex items-baseline gap-[8px]"
     >
       <span className={LABEL}>{fr.blitz.clock}</span>
-      <span className="font-(family-name:--font-mono) text-[15px] leading-none font-medium tabular-nums">
+      <span className="font-(family-name:--font-mono) text-lead leading-none font-medium tabular-nums">
         {ended ? fr.blitz.clockEnded : out ? fr.blitz.clockOut : asDuration(minutesLeft)}
       </span>
     </span>
@@ -393,7 +393,7 @@ export function FundsCell({
       <span className={LABEL}>{fr.blitz.funds}</span>
       <span
         aria-hidden
-        className="relative inline-flex font-(family-name:--font-mono) text-[17px] leading-none font-medium tabular-nums"
+        className="relative inline-flex font-(family-name:--font-mono) text-lead leading-none font-medium tabular-nums"
       >
         <Odometer
           value={still ? stock : displayedStock(shown, stock)}
@@ -412,7 +412,7 @@ export function FundsCell({
       </span>
       <span
         aria-hidden
-        className="font-(family-name:--font-mono) text-[11.5px] leading-none text-[var(--ink-soft)]"
+        className="font-(family-name:--font-mono) text-small leading-none text-[var(--ink-soft)]"
       >
         {fr.blitz.perMinute(funds.perMinute)}
       </span>
@@ -440,7 +440,7 @@ function SeasonMark({ season, loadedAt }: { season: PlayerView['season']; loaded
               String(Math.floor(minutesLeft % 60)).padStart(2, '0'),
             )
       }
-      className="font-(family-name:--font-mono) text-[8.5px] leading-none text-[var(--ink-soft)]"
+      className="font-(family-name:--font-mono) text-fine leading-none text-[var(--ink-soft)]"
     >
       {fr.rail.seasonShort(season.number)}
     </span>

@@ -25,7 +25,7 @@ export function LootCrateCard({
       kicker={fr.loot.cardKicker}
       aside={
         <span
-          className={`border px-[5px] py-[1px] text-[8px] tracking-[.14em] uppercase ${
+          className={`border px-[5px] py-[1px] text-fine tracking-[.04em] uppercase ${
             sighting.current
               ? 'border-[var(--ink-soft)] text-[var(--ink-soft)]'
               : 'border-dashed border-[var(--ink-quiet)] text-[var(--ink-quiet)]'
@@ -40,7 +40,7 @@ export function LootCrateCard({
       onClose={onClose}
     >
       <ResourceAmounts amounts={sighting.loot} />
-      <div className="mt-[8px] border-t border-(color:--ink)/24 pt-[6px] text-[10.5px] leading-[1.45] text-[var(--ink-soft)]">
+      <div className="mt-[8px] border-t border-(color:--ink)/24 pt-[6px] text-fine leading-[1.45] text-[var(--ink-soft)]">
         <p>{fr.loot.seenAt(asDayAndTime(sighting.seenAt))}</p>
         <p>{fr.loot.seenAgo(asDuration(age))}</p>
       </div>

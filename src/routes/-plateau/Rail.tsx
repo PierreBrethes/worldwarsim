@@ -114,7 +114,7 @@ export function Rail({
       left: direction * 324,
       behavior: motion === 'full' ? 'smooth' : 'auto',
     });
-  const arrow = `paper-grain absolute top-1/2 h-[48px] w-[22px] cursor-pointer border border-[var(--ink)] text-[15px] leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] ${
+  const arrow = `paper-grain absolute top-1/2 h-[48px] w-[22px] cursor-pointer border border-[var(--ink)] text-lead leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] ${
     standing ? 'z-[6] -translate-y-1/2' : '-translate-y-[60%]'
   }`;
 

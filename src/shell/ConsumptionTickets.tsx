@@ -103,17 +103,17 @@ function Ticket({
     >
       <header className="flex items-center gap-[8px] border-b border-dashed border-[var(--ink)] px-[10px] py-[6px]">
         <ResourcePlate resource={resource} height={22} boxed={false} />
-        <h3 className="m-0 font-(family-name:--font-display) text-[18px] leading-none font-bold first-letter:uppercase">
+        <h3 className="m-0 font-(family-name:--font-display) text-title leading-none font-bold first-letter:uppercase">
           {fr.resources[resource]}
         </h3>
-        <span className="font-(family-name:--font-mono) text-[11px] leading-none whitespace-nowrap text-[var(--ink-soft)]">
+        <span className="font-(family-name:--font-mono) text-fine leading-none whitespace-nowrap text-[var(--ink-soft)]">
           {stock} / {reserve.cap}
         </span>
         <span className="flex-1" />
         <button
           type="button"
           onClick={onUnpin}
-          className="cursor-pointer border border-[var(--ink)] px-[7px] py-[3px] text-[10px] font-semibold tracking-[.14em] uppercase"
+          className="cursor-pointer border border-[var(--ink)] px-[7px] py-[3px] text-fine font-semibold tracking-[.06em] uppercase"
         >
           {fr.ledger.unpin}
         </button>
@@ -144,7 +144,7 @@ function Ledger({ view, resource }: { view: PlayerView; resource: ResourceKey })
         <Figure label={fr.ledger.consumption} value={ledger.consumption} divided />
         <Figure label={fr.ledger.balance} value={ledger.balance} divided />
       </div>
-      <p className="m-0 px-[2px] pt-[6px] pb-[4px] font-(family-name:--font-text) text-[12.5px] leading-[1.35] text-[var(--ink-soft)] italic">
+      <p className="m-0 px-[2px] pt-[6px] pb-[4px] font-(family-name:--font-text) text-body leading-[1.35] text-[var(--ink-soft)] italic">
         {full !== null
           ? full.diagnosis
           : horizon.kind === 'dry'
@@ -156,14 +156,14 @@ function Ledger({ view, resource }: { view: PlayerView; resource: ResourceKey })
               : fr.ledger.steady}
       </p>
       {heap !== null && (
-        <p className="m-0 px-[2px] pb-[4px] font-(family-name:--font-text) text-[12.5px] leading-[1.35] text-[var(--ink-soft)]">
+        <p className="m-0 px-[2px] pb-[4px] font-(family-name:--font-text) text-body leading-[1.35] text-[var(--ink-soft)]">
           {fr.ledger.atFoot(heap.amount, heap.sites, heap.full, heap.perHour)}
         </p>
       )}
       {ledgerNotesOf(view, resource).map((note) => (
         <p
           key={noteKey(note)}
-          className="m-0 px-[2px] pb-[4px] text-[12px] leading-[1.35] font-semibold text-[var(--critical)]"
+          className="m-0 px-[2px] pb-[4px] text-small leading-[1.35] font-semibold text-[var(--critical)]"
         >
           {noteText(note)}
         </p>
@@ -195,11 +195,11 @@ function Figure({
     <div
       className={`grid gap-[3px] px-[8px] pt-[7px] pb-[6px] ${divided ? 'border-l border-(color:--ink)/18' : ''}`}
     >
-      <span className="text-[9px] leading-[1.2] font-semibold tracking-[.18em] text-[var(--ink-soft)] uppercase">
+      <span className="text-fine leading-[1.2] font-semibold tracking-[.04em] text-[var(--ink-soft)] uppercase">
         {label}
       </span>
       <b
-        className={`font-(family-name:--font-mono) text-[15px] leading-none font-semibold ${tone(value)}`}
+        className={`font-(family-name:--font-mono) text-lead leading-none font-semibold ${tone(value)}`}
       >
         {fr.ledger.perHour(value)}
       </b>
@@ -211,15 +211,15 @@ function Section({ section, view }: { section: LedgerSection; view: PlayerView }
   const empty = section.rows.length === 0;
   return (
     <details open={section.id === 'troops'} className="group border-b border-(color:--ink)/18">
-      <summary className="grid cursor-pointer list-none grid-cols-[14px_1fr_auto] items-center gap-[6px] px-[2px] py-[8px] text-[13px] leading-none font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="grid cursor-pointer list-none grid-cols-[14px_1fr_auto] items-center gap-[6px] px-[2px] py-[8px] text-body leading-none font-semibold [&::-webkit-details-marker]:hidden">
         <span
           aria-hidden
-          className="text-[10px] text-[var(--ink-soft)] transition-transform group-open:rotate-90"
+          className="text-fine text-[var(--ink-soft)] transition-transform group-open:rotate-90"
         >
           ▸
         </span>
         <span>{fr.ledger.sections[section.id]}</span>
-        <span className={`font-(family-name:--font-mono) text-[13px] ${tone(section.perHour)}`}>
+        <span className={`font-(family-name:--font-mono) text-body ${tone(section.perHour)}`}>
           {empty && section.perHour === 0 ? '—' : fr.ledger.perHour(section.perHour)}
         </span>
       </summary>
@@ -228,21 +228,21 @@ function Section({ section, view }: { section: LedgerSection; view: PlayerView }
         {section.rows.map((row, index) => (
           <div
             key={index}
-            className="grid grid-cols-[1fr_auto] items-baseline gap-[8px] text-[12px] leading-[1.25]"
+            className="grid grid-cols-[1fr_auto] items-baseline gap-[8px] text-small leading-[1.25]"
           >
             <span>{rowLabel(row)}</span>
-            <span className={`font-(family-name:--font-mono) text-[11.5px] ${tone(row.perHour)}`}>
+            <span className={`font-(family-name:--font-mono) text-small ${tone(row.perHour)}`}>
               {fr.ledger.perHour(row.perHour)}
             </span>
           </div>
         ))}
         {empty && (
-          <p className="m-0 text-[11.5px] leading-[1.35] text-[var(--ink-soft)]">
+          <p className="m-0 text-small leading-[1.35] text-[var(--ink-soft)]">
             {fr.ledger.empty[section.id]}
           </p>
         )}
         {section.id === 'troops' && !empty && view.me.upkeep.unsupplied === 0 && (
-          <p className="m-0 text-[11.5px] leading-[1.35] text-[var(--ink-soft)]">
+          <p className="m-0 text-small leading-[1.35] text-[var(--ink-soft)]">
             {fr.ledger.allSupplied}
           </p>
         )}
@@ -330,7 +330,7 @@ function Tally({ section, view }: { section: LedgerSection; view: PlayerView }) 
           style={{ height: 14 + (next.rate - 1) * 4 }}
         />
       </div>
-      <p className="m-0 text-[11.5px] leading-[1.35] text-[var(--ink-soft)]">
+      <p className="m-0 text-small leading-[1.35] text-[var(--ink-soft)]">
         {fr.ledger.tallyNote(next.rate, next.nextAt, next.nextRate)}
       </p>
     </>

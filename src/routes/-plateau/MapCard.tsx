@@ -113,14 +113,14 @@ export function MapCard({
         style={{ width, maxHeight }}
       >
         <DragHandle className={`flex items-baseline gap-2 ${bounded ? 'px-[10px] pt-[8px]' : ''}`}>
-          <span className="text-[9px] tracking-[.18em] text-[var(--ink-soft)] uppercase">
+          <span className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
             {kicker}
           </span>
           {aside}
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto cursor-pointer border border-[var(--ink)] px-[6px] py-[1px] text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+            className="ml-auto cursor-pointer border border-[var(--ink)] px-[6px] py-[1px] text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
           >
             {fr.common.close}
           </button>

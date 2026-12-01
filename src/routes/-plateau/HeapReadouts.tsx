@@ -23,7 +23,7 @@ export function HeapBinBar({
   return (
     <small
       aria-hidden
-      className="font-(family-name:--font-body) text-[12px] leading-none font-semibold whitespace-nowrap"
+      className="font-(family-name:--font-body) text-small leading-none font-semibold whitespace-nowrap"
     >
       <span className="@max-[70px]:hidden">{fr.heap.board.atFootShort} </span>
       {bin.amount}
@@ -42,12 +42,12 @@ export function HeapBoardNotes({ view, now }: { view: PlayerView; now: number })
   const inbound = inboundHarvests(view);
   const overflowing = overflowingHeaps(view, now);
   const row =
-    'flex flex-wrap items-baseline justify-between gap-x-[8px] font-(family-name:--font-mono) text-[10.5px] leading-[1.3]';
+    'flex flex-wrap items-baseline justify-between gap-x-[8px] font-(family-name:--font-mono) text-fine leading-[1.3]';
   return (
     <>
       <span className="eyebrow">{fr.heap.board.onTheRoad}</span>
       {inbound.length === 0 && (
-        <span className="text-[11px] text-[var(--ink-soft)]">{fr.heap.board.noTour}</span>
+        <span className="text-fine text-[var(--ink-soft)]">{fr.heap.board.noTour}</span>
       )}
       {inbound.map((one) => (
         <span key={one.troopId} className={row}>
@@ -65,7 +65,7 @@ export function HeapBoardNotes({ view, now }: { view: PlayerView; now: number })
       ))}
       <span className="eyebrow mt-[4px]">{fr.heap.board.overflow}</span>
       {overflowing.length === 0 && (
-        <span className="text-[11px] text-[var(--ink-soft)]">{fr.heap.board.noOverflow}</span>
+        <span className="text-fine text-[var(--ink-soft)]">{fr.heap.board.noOverflow}</span>
       )}
       {overflowing.map((one) => (
         <span key={one.buildingId} className={`${row} text-[var(--critical)]`}>

@@ -392,7 +392,7 @@ export function BottomSheet({
                   className="absolute top-0 left-1/2 block h-[3px] w-[40px] -translate-x-1/2 bg-(--ink)/35"
                 />
                 <div className="flex min-w-0 flex-1 flex-col justify-center">
-                  <h2 className="truncate font-(family-name:--font-display) text-[16px] leading-[1.25] font-extrabold tracking-[.02em]">
+                  <h2 className="truncate font-(family-name:--font-display) text-lead leading-[1.25] font-extrabold tracking-[.02em]">
                     {title}
                   </h2>
                   {aside}
@@ -403,7 +403,7 @@ export function BottomSheet({
                   aria-label={collapsed ? fr.footBar.grip.open : fr.footBar.grip.fold}
                   onClick={() => setHeight(collapsed ? 'peek' : 'collapsed')}
                   onPointerDown={(event) => event.stopPropagation()}
-                  className="h-full min-h-0 min-w-[44px] shrink-0 cursor-pointer text-[14px] text-[var(--ink)]"
+                  className="h-full min-h-0 min-w-[44px] shrink-0 cursor-pointer text-lead text-[var(--ink)]"
                 >
                   {collapsed ? '▴' : '▾'}
                 </button>
@@ -420,8 +420,8 @@ export function BottomSheet({
                   <h2
                     className={
                       kicker
-                        ? 'line-clamp-2 text-[10px] leading-[1.35] font-semibold tracking-[.18em] text-[var(--ink-soft)] uppercase'
-                        : 'line-clamp-2 min-w-0 font-(family-name:--font-display) text-[18px] leading-[1.05] font-extrabold tracking-[.02em] first-letter:uppercase'
+                        ? 'line-clamp-2 text-fine leading-[1.35] font-semibold tracking-[.06em] text-[var(--ink-soft)] uppercase'
+                        : 'line-clamp-2 min-w-0 font-(family-name:--font-display) text-title leading-[1.05] font-extrabold tracking-[.02em] first-letter:uppercase'
                     }
                   >
                     {title}
@@ -441,7 +441,7 @@ export function BottomSheet({
                         aria-label={label}
                         onClick={go}
                         onPointerDown={(event) => event.stopPropagation()}
-                        className="min-h-[44px] min-w-[44px] shrink-0 cursor-pointer text-[20px] leading-none text-[var(--ink)]"
+                        className="min-h-[44px] min-w-[44px] shrink-0 cursor-pointer text-title leading-none text-[var(--ink)]"
                       >
                         {glyph}
                       </button>
@@ -450,7 +450,7 @@ export function BottomSheet({
                     type="button"
                     onClick={onClose}
                     onPointerDown={(event) => event.stopPropagation()}
-                    className={`min-h-[44px] shrink-0 cursor-pointer border border-[var(--ink)] text-[10px] tracking-[.18em] text-[var(--ink)] uppercase ${cycle === undefined ? 'px-[12px]' : 'px-[8px]'}`}
+                    className={`min-h-[44px] shrink-0 cursor-pointer border border-[var(--ink)] text-fine tracking-[.06em] text-[var(--ink)] uppercase ${cycle === undefined ? 'px-[12px]' : 'px-[8px]'}`}
                   >
                     {fr.common.close}
                   </button>

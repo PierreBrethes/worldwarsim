@@ -117,7 +117,7 @@ export function PileTabs({
             tabIndex={tab === name ? 0 : -1}
             onClick={() => setTab(name)}
             onKeyDown={(event) => onKey(event, index)}
-            className={`flex cursor-pointer items-center justify-center border-b-[3px] text-[10.5px] tracking-[.12em] uppercase ${
+            className={`flex cursor-pointer items-center justify-center border-b-[3px] text-fine tracking-[.06em] uppercase ${
               tab === name
                 ? 'border-[var(--ink)] font-bold text-[var(--ink)]'
                 : 'border-transparent font-semibold text-[var(--ink-soft)]'
@@ -137,7 +137,7 @@ export function PileTabs({
         {tab === 'troops' ? (
           <>
             {nothing && (
-              <p className="mb-[8px] text-[11.5px] leading-[1.4] text-[var(--ink-soft)]">
+              <p className="mb-[8px] text-small leading-[1.4] text-[var(--ink-soft)]">
                 {fr.hand.nothingToSend}
               </p>
             )}
@@ -155,7 +155,7 @@ export function PileTabs({
               statsBelow
             />
             {someLeft && (
-              <p className="mt-[8px] text-[11.5px] leading-[1.4] text-[var(--ink-soft)]">
+              <p className="mt-[8px] text-small leading-[1.4] text-[var(--ink-soft)]">
                 {fr.hand.othersStay}
               </p>
             )}
@@ -167,9 +167,7 @@ export function PileTabs({
             )}
           </>
         ) : nothing ? (
-          <p className="text-[11.5px] leading-[1.4] text-[var(--ink-soft)]">
-            {fr.hand.nothingToSend}
-          </p>
+          <p className="text-small leading-[1.4] text-[var(--ink-soft)]">{fr.hand.nothingToSend}</p>
         ) : (
           <StatLines rows={rows.filter((row) => rubricOf(row.key) === tab)} grouped={false} />
         )}

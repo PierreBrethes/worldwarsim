@@ -9,16 +9,16 @@ export function CargoReadout({ cargo, carriers }: { cargo: CargoView; carriers: 
   return (
     <div className="mt-[9px] border-t border-(color:--ink)/32 pt-[8px]">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[9px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+        <span className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
           {fr.loot.sharedCargo(carriers)}
         </span>
-        <span className="font-(family-name:--font-mono) text-[10.5px] text-[var(--ink)]">
+        <span className="font-(family-name:--font-mono) text-fine text-[var(--ink)]">
           {fr.loot.cargoCapacity(cargo.carried, cargo.capacity)}
         </span>
       </div>
       <ResourceAmounts amounts={cargo.loot} />
       {cargo.free > 0 && (
-        <p className="mt-[4px] font-(family-name:--font-mono) text-[10px] text-[var(--ink-quiet)]">
+        <p className="mt-[4px] font-(family-name:--font-mono) text-fine text-[var(--ink-quiet)]">
           {fr.loot.freeCapacity(cargo.free)}
         </p>
       )}
@@ -33,7 +33,7 @@ export function ResourceAmounts({ amounts }: { amounts: CargoView['loot'] }) {
       {rows.map((resource) => (
         <span key={resource} className="flex items-center gap-[4px]" title={fr.resources[resource]}>
           <ResourcePlate resource={resource} height={17} width={17} />
-          <span className="font-(family-name:--font-mono) text-[11px] text-[var(--ink)]">
+          <span className="font-(family-name:--font-mono) text-fine text-[var(--ink)]">
             {amounts[resource]}
           </span>
         </span>

@@ -127,10 +127,10 @@ export function FirstStepsList({
                 onClick={onLead}
                 className="flex w-full cursor-pointer items-baseline gap-2 border-l-[3px] border-[var(--arc-mine)] px-[10px] py-[6px] text-left hover:bg-(--ink)/7"
               >
-                <span className="min-w-0 flex-1 text-[13px] leading-[1.25] font-semibold">
+                <span className="min-w-0 flex-1 text-body leading-[1.25] font-semibold">
                   {labelOf(step)}
                 </span>
-                <span className="shrink-0 text-[10px] tracking-[.12em] text-[var(--ink-soft)] uppercase">
+                <span className="shrink-0 text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
                   {steps.cue?.kind === 'map'
                     ? fr.nextActions.toMap
                     : fr.nextActions.toPersonalBoard}{' '}
@@ -141,7 +141,7 @@ export function FirstStepsList({
           ) : (
             <li
               key={step}
-              className={`flex gap-2 px-[13px] py-[3px] text-[12px] leading-[1.3] ${
+              className={`flex gap-2 px-[13px] py-[3px] text-small leading-[1.3] ${
                 steps.done.includes(step)
                   ? 'text-[var(--ink-soft)] line-through decoration-(--ink)/40'
                   : 'text-[var(--ink-soft)]'
@@ -165,4 +165,4 @@ export function FirstStepsList({
 }
 
 const LINK =
-  'cursor-pointer font-(family-name:--font-mono) text-[10.5px] tracking-[.12em] text-[var(--ink)] uppercase underline-offset-2 hover:underline';
+  'cursor-pointer font-(family-name:--font-mono) text-fine tracking-[.06em] text-[var(--ink)] uppercase underline-offset-2 hover:underline';

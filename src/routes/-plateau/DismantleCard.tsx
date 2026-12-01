@@ -108,15 +108,15 @@ export function DismantleCard({
     >
       <div className="float paper-grain border border-[var(--ink)] p-[3px]">
         <div className="border border-(color:--ink)/40 px-[11px] pt-[9px] pb-[11px] text-[var(--ink)]">
-          <div className="text-[9px] tracking-[.2em] text-[var(--critical)] uppercase">
+          <div className="text-fine tracking-[.04em] text-[var(--critical)] uppercase">
             {fr.dismantle.kicker}
           </div>
-          <h3 className="mt-[3px] font-(family-name:--font-display) text-[18px] leading-[1.15] font-extrabold">
+          <h3 className="mt-[3px] font-(family-name:--font-display) text-title leading-[1.15] font-extrabold">
             {fr.dismantle.heading(regionName, outpost.level)}
           </h3>
           <div className="my-[9px] h-px bg-[var(--ink)] opacity-55" />
 
-          <ul className="font-(family-name:--font-mono) text-[11.5px] leading-[1.7]">
+          <ul className="font-(family-name:--font-mono) text-small leading-[1.7]">
             {colour !== undefined && <li>{fr.dismantle.colour(colour.regions)}</li>}
             {falling.size > 0 && (
               <li>
@@ -146,12 +146,12 @@ export function DismantleCard({
           {/* La phrase de la décision 5a, à part et en dernier : c'est ce qu'on lit juste avant
               d'appuyer. Un avant-poste a coûté une fondation et des élévations, et rien de tout
               cela ne revient. */}
-          <p className="mt-[8px] border-t border-(color:--ink)/40 pt-[6px] text-[11px] leading-[1.4] text-[var(--critical)]">
+          <p className="mt-[8px] border-t border-(color:--ink)/40 pt-[6px] text-fine leading-[1.4] text-[var(--critical)]">
             {fr.dismantle.noRefund}
           </p>
 
           {error && (
-            <p className="mt-[9px] border border-[var(--critical)] px-2 py-[5px] text-[11.5px] text-[var(--ink)]">
+            <p className="mt-[9px] border border-[var(--critical)] px-2 py-[5px] text-small text-[var(--ink)]">
               {error}
             </p>
           )}
@@ -160,14 +160,14 @@ export function DismantleCard({
             type="button"
             disabled={razing}
             onClick={raze}
-            className="mt-[10px] w-full cursor-pointer border border-[var(--critical)] bg-[var(--critical)] px-[10px] py-[8px] text-[11px] tracking-[.18em] text-[var(--paper)] uppercase hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-[10px] w-full cursor-pointer border border-[var(--critical)] bg-[var(--critical)] px-[10px] py-[8px] text-fine tracking-[.18em] text-[var(--paper)] uppercase hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {fr.dismantle.submit}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="mt-[6px] w-full cursor-pointer border border-(color:--ink)/40 px-[10px] py-[5px] text-[10px] tracking-[.16em] text-[var(--ink-soft)] uppercase hover:bg-(--ink)/7"
+            className="mt-[6px] w-full cursor-pointer border border-(color:--ink)/40 px-[10px] py-[5px] text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase hover:bg-(--ink)/7"
           >
             {fr.demolition.cancel}
           </button>

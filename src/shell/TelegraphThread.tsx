@@ -108,7 +108,7 @@ export function TelegraphThread({
         style={height === 'fill' ? undefined : { height }}
       >
         {messages.length === 0 ? (
-          <p className="py-6 text-center text-[12.5px] text-[var(--ink-soft)] italic">
+          <p className="py-6 text-center text-body text-[var(--ink-soft)] italic">
             {fr.telegraph.empty}
           </p>
         ) : (
@@ -134,7 +134,7 @@ export function TelegraphThread({
             className={`telegraph-field min-w-0 flex-1 border text-[var(--ink)] outline-none placeholder:text-[var(--ink-note)] ${
               narrow
                 ? 'min-h-[46px] border-[var(--ink)] bg-(--paper)/50 px-3 focus:outline-2 focus:outline-[var(--interaction)]'
-                : 'border-[var(--ink-quiet)] bg-transparent px-[9px] py-[6px] text-[13.5px] focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--interaction)]'
+                : 'border-[var(--ink-quiet)] bg-transparent px-[9px] py-[6px] text-body focus:border-[var(--ink)] focus:outline-2 focus:outline-[var(--interaction)]'
             }`}
           />
           <button
@@ -143,8 +143,8 @@ export function TelegraphThread({
             disabled={draft.trim().length === 0}
             className={`shrink-0 cursor-pointer bg-[var(--ink)] text-[var(--paper)] uppercase hover:bg-[var(--interaction)] disabled:cursor-not-allowed disabled:opacity-40 ${
               narrow
-                ? 'min-h-[46px] px-4 text-[11px] font-bold tracking-[.18em]'
-                : 'px-3 py-[7px] text-[9px] tracking-[.2em]'
+                ? 'min-h-[46px] px-4 text-fine font-bold tracking-[.18em]'
+                : 'px-3 py-[7px] text-fine tracking-[.04em]'
             }`}
           >
             {fr.telegraph.send}
@@ -152,9 +152,9 @@ export function TelegraphThread({
         </div>
         {(refusal !== null || left <= COUNTDOWN_FROM) && (
           <div className="mt-[6px] flex items-baseline justify-between gap-3">
-            <span className="text-[11.5px] text-[var(--critical)]">{refusal}</span>
+            <span className="text-small text-[var(--critical)]">{refusal}</span>
             {left <= COUNTDOWN_FROM && (
-              <span className="ml-auto shrink-0 font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+              <span className="ml-auto shrink-0 font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                 {fr.telegraph.remaining(left)}
               </span>
             )}
@@ -181,7 +181,7 @@ function Bands({ messages }: { messages: ReadonlyArray<TelegraphMessage> }) {
       {/* Chaque séparateur est le premier de son enveloppe : `first:` les aurait tous collés. */}
       {opensDay && (
         <div
-          className={`flex items-center gap-[10px] text-[9.5px] tracking-[.18em] text-[var(--ink-note)] uppercase ${
+          className={`flex items-center gap-[10px] text-fine tracking-[.04em] text-[var(--ink-note)] uppercase ${
             index === 0 ? 'mb-2' : 'my-2'
           }`}
         >
@@ -199,18 +199,18 @@ function Bands({ messages }: { messages: ReadonlyArray<TelegraphMessage> }) {
           <div className="mx-[2px] mb-[2px] flex items-baseline gap-2">
             <span
               title={message.mine ? undefined : nationLabel(message.nation)}
-              className="text-[9.5px] font-bold tracking-[.18em] uppercase"
+              className="text-fine font-bold tracking-[.04em] uppercase"
               style={{ color: message.mine ? 'var(--ink-soft)' : typeInk(message.ink) }}
             >
               {message.mine ? fr.telegraph.you : message.nickname}
             </span>
-            <span className="font-(family-name:--font-mono) text-[9.5px] text-[var(--ink-note)]">
+            <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-note)]">
               {timeOf(message.at)}
             </span>
           </div>
         )}
         <p
-          className={`border px-2 pt-1 pb-[5px] text-[14.5px] leading-[1.3] wrap-anywhere ${
+          className={`border px-2 pt-1 pb-[5px] text-lead leading-[1.3] wrap-anywhere ${
             message.mine
               ? 'border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]'
               : 'border-(color:--ink)/35 bg-(--paper)/45 text-[var(--ink)]'
@@ -219,7 +219,7 @@ function Bands({ messages }: { messages: ReadonlyArray<TelegraphMessage> }) {
           {message.text}
         </p>
         {message.readAtIstanbul === true && (
-          <span className="mx-[2px] mt-[2px] font-(family-name:--font-mono) text-[9px] tracking-[.18em] text-[var(--critical)] uppercase">
+          <span className="mx-[2px] mt-[2px] font-(family-name:--font-mono) text-fine tracking-[.04em] text-[var(--critical)] uppercase">
             {fr.points.istanbul.stamp}
           </span>
         )}

@@ -93,7 +93,7 @@ export function TodoChips({
           onClick={step.onPick}
           className={`${CHIP} border-[var(--arc-mine)] bg-(--arc-mine)/10`}
         >
-          <span className="text-[11px] font-semibold tracking-[.12em] text-[var(--arc-mine)] uppercase">
+          <span className="text-fine font-semibold tracking-[.12em] text-[var(--arc-mine)] uppercase">
             {fr.firstSteps.header} {step.progress}
           </span>
           <span>{step.word}</span>
@@ -148,6 +148,6 @@ export function TodoChips({
 }
 
 const CHIP =
-  'press float paper-grain paper-hover flex h-[26px] shrink-0 cursor-pointer items-center gap-[6px] border px-[9px] text-[12px] leading-none font-semibold whitespace-nowrap';
+  'press float paper-grain paper-hover flex h-[26px] shrink-0 cursor-pointer items-center gap-[6px] border px-[9px] text-small leading-none font-semibold whitespace-nowrap';
 
-const GO = 'text-[11px] tracking-[.1em] text-[var(--ink-soft)] uppercase';
+const GO = 'text-fine tracking-[.1em] text-[var(--ink-soft)] uppercase';

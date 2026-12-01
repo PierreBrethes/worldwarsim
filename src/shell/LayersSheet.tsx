@@ -40,7 +40,7 @@ export function LayersGrid() {
               >
                 {on && <span className="h-[8px] w-[8px] bg-[var(--ink)]" />}
               </span>
-              <span className="block text-[13px] first-letter:uppercase">{fr.layers[layer]}</span>
+              <span className="block text-body first-letter:uppercase">{fr.layers[layer]}</span>
             </button>
           </li>
         );

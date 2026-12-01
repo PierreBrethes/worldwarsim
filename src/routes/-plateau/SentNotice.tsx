@@ -29,10 +29,10 @@ export function SentNotice({
     >
       <Stamp label={fr.sent.stamp} size="small" />
       <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-        <span className="text-[14px] leading-[1.15] font-bold first-letter:uppercase">
+        <span className="text-lead leading-[1.15] font-bold first-letter:uppercase">
           {fr.sent.title(order, destination)}
         </span>
-        <span className="font-(family-name:--font-mono) text-[11px] text-[var(--ink-quiet)]">
+        <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-quiet)]">
           {slots === null
             ? fr.sent.arrival(asClockTime(arrivesAt))
             : fr.sent.line(asClockTime(arrivesAt), slots.used, slots.total)}
@@ -41,7 +41,7 @@ export function SentNotice({
       <button
         type="button"
         onClick={onFollow}
-        className="min-h-[44px] shrink-0 cursor-pointer text-[10.5px] font-semibold tracking-[.16em] uppercase underline underline-offset-[3px]"
+        className="min-h-[44px] shrink-0 cursor-pointer text-fine font-semibold tracking-[.06em] uppercase underline underline-offset-[3px]"
       >
         {fr.sent.follow}
       </button>

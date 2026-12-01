@@ -145,7 +145,7 @@ export function ResearchWindow({
       : fr.research.subtitle(place ?? center.regionId, center.level);
 
   const legend = (
-    <div className="flex flex-wrap gap-x-[14px] gap-y-[6px] pt-[10px] text-[11px] text-[var(--ink-soft)]">
+    <div className="flex flex-wrap gap-x-[14px] gap-y-[6px] pt-[10px] text-fine text-[var(--ink-soft)]">
       <span>{fr.research.legendDone}</span>
       <span>{fr.research.legendAhead}</span>
       <span>{fr.research.legendHow}</span>
@@ -168,7 +168,7 @@ export function ResearchWindow({
       <BottomSheet
         title={fr.research.titlePhone}
         aside={
-          <span className="min-w-0 flex-1 truncate text-[12px] text-[var(--ink-soft)] italic">
+          <span className="min-w-0 flex-1 truncate text-small text-[var(--ink-soft)] italic">
             {subtitle}
           </span>
         }
@@ -188,7 +188,7 @@ export function ResearchWindow({
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`flex cursor-pointer items-center justify-center border-b-[3px] text-[10.5px] tracking-[.14em] uppercase ${
+                className={`flex cursor-pointer items-center justify-center border-b-[3px] text-fine tracking-[.06em] uppercase ${
                   tab === id
                     ? 'border-[var(--ink)] font-bold text-[var(--ink)]'
                     : 'border-transparent font-semibold text-[var(--ink-soft)]'
@@ -228,7 +228,7 @@ export function ResearchWindow({
           title={
             <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
               {fr.research.title}
-              <span className="font-(family-name:--font-text) text-[13px] font-normal text-[var(--ink-soft)] italic">
+              <span className="font-(family-name:--font-text) text-body font-normal text-[var(--ink-soft)] italic">
                 {subtitle}
               </span>
             </span>
@@ -284,17 +284,17 @@ export function Margin({
     >
       {!narrow && <span className="eyebrow">{fr.research.benchesHeader}</span>}
       <div className="grid content-start gap-1 border-[1.5px] border-dashed border-(color:--ink)/45 p-[6px]">
-        <span className="text-[9px] leading-[1.2] font-semibold tracking-[.16em] text-[var(--ink-soft)] uppercase">
+        <span className="text-fine leading-[1.2] font-semibold tracking-[.04em] text-[var(--ink-soft)] uppercase">
           {fr.research.bench}
         </span>
         {running !== null && progress !== null ? (
           <>
-            <b className="font-(family-name:--font-display) text-[13px] leading-[1.1] font-bold">
+            <b className="font-(family-name:--font-display) text-body leading-[1.1] font-bold">
               {fr.research.names[running.card]}
             </b>
             <Bar share={progress.share} />
             <span
-              className="text-[11px] leading-[1.25]"
+              className="text-fine leading-[1.25]"
               style={{
                 color: progress.finishesAt === null ? 'var(--critical)' : 'var(--ink-soft)',
               }}
@@ -303,7 +303,7 @@ export function Margin({
             </span>
           </>
         ) : (
-          <span className="text-[11px] leading-[1.25] text-[var(--ink-soft)]">
+          <span className="text-fine leading-[1.25] text-[var(--ink-soft)]">
             {level === null ? fr.research.benchNone : fr.research.benchFree}
           </span>
         )}
@@ -319,19 +319,19 @@ export function Margin({
             data-testid="research-waiting"
             className="grid content-start gap-[2px] border border-dashed border-(color:--ink)/45 p-[6px]"
           >
-            <span className="text-[9px] leading-[1.2] font-semibold tracking-[.16em] text-[var(--ink-soft)] uppercase">
+            <span className="text-fine leading-[1.2] font-semibold tracking-[.04em] text-[var(--ink-soft)] uppercase">
               {fr.research.waitingRank(index + 2)}
             </span>
-            <b className="font-(family-name:--font-display) text-[12.5px] leading-[1.1] font-bold">
+            <b className="font-(family-name:--font-display) text-body leading-[1.1] font-bold">
               {fr.research.names[waiting]}
             </b>
-            <span className="text-[11px] leading-[1.25] text-[var(--ink-soft)]">
+            <span className="text-fine leading-[1.25] text-[var(--ink-soft)]">
               {ends[index] == null
                 ? fr.research.waiting
                 : fr.research.expectedEnd(asDayAndTime(ends[index]))}
             </span>
             {remove !== null && refusal !== null && (
-              <span className="text-[11px] leading-[1.25] text-[var(--critical)]">
+              <span className="text-fine leading-[1.25] text-[var(--critical)]">
                 {(({ code, ...details }) => fr.errors[code](details))(refusal)}
               </span>
             )}
@@ -340,7 +340,7 @@ export function Margin({
                 type="button"
                 title={fr.research.removeTitle(cardName(waiting))}
                 onClick={() => void remove(waiting)}
-                className="mt-[2px] cursor-pointer justify-self-start border border-[var(--ink)] bg-transparent px-[8px] py-[3px] text-[10px] font-semibold tracking-[.14em] text-[var(--ink)] uppercase hover:bg-(--ink)/10"
+                className="mt-[2px] cursor-pointer justify-self-start border border-[var(--ink)] bg-transparent px-[8px] py-[3px] text-fine font-semibold tracking-[.06em] text-[var(--ink)] uppercase hover:bg-(--ink)/10"
               >
                 {fr.research.remove}
               </button>
@@ -350,11 +350,11 @@ export function Margin({
       })}
       {!narrow && (
         <>
-          <span className="text-[11px] leading-[1.3] text-[var(--ink-soft)]">
+          <span className="text-fine leading-[1.3] text-[var(--ink-soft)]">
             {fr.research.benchMore}
           </span>
           <span className="eyebrow mt-1">{fr.research.levelHeader}</span>
-          <ul className="m-0 grid gap-[2px] pl-[14px] text-[11.5px] leading-[1.35] text-[var(--ink-soft)]">
+          <ul className="m-0 grid gap-[2px] pl-[14px] text-small leading-[1.35] text-[var(--ink-soft)]">
             {levels.map((rank) => (
               <li
                 key={rank}
@@ -492,7 +492,7 @@ function Tree({
   return (
     <div ref={wrap} className="relative">
       {held !== undefined && held !== null && (
-        <p role="status" className="m-0 mb-[12px] text-[12px] font-semibold text-[var(--critical)]">
+        <p role="status" className="m-0 mb-[12px] text-small font-semibold text-[var(--critical)]">
           {(({ code, ...details }) => fr.errors[code](details))(held)}
         </p>
       )}
@@ -554,7 +554,7 @@ function Tree({
 function BranchHead({ label, span, from }: { label: string; span: number; from?: number }) {
   return (
     <div
-      className="border-b-2 border-[var(--ink)] pb-[5px] text-center text-[12px] leading-none font-bold tracking-[.2em] uppercase"
+      className="border-b-2 border-[var(--ink)] pb-[5px] text-center text-small leading-none font-bold tracking-[.2em] uppercase"
       style={{
         gridColumn: from === undefined ? `1 / span ${span}` : `${from + 1} / span ${span}`,
         gridRow: 1,
@@ -634,20 +634,20 @@ function ResearchCardView({
       style={style}
     >
       <span className="flex items-baseline justify-between gap-1">
-        <span className="min-w-0 truncate text-[8.5px] leading-none font-semibold tracking-[.08em] text-[var(--ink-soft)] uppercase">
+        <span className="min-w-0 truncate text-fine leading-none font-semibold tracking-[.08em] text-[var(--ink-soft)] uppercase">
           {headOf(card).short ?? headOf(card).label}
         </span>
-        <span className="shrink-0 font-(family-name:--font-mono) text-[9.5px] leading-none whitespace-nowrap text-[var(--ink-soft)]">
+        <span className="shrink-0 font-(family-name:--font-mono) text-fine leading-none whitespace-nowrap text-[var(--ink-soft)]">
           {durationOf(running?.totalMs ?? researchMs(card, level ?? 1))}
         </span>
       </span>
-      <h4 className="m-0 font-(family-name:--font-display) text-[13px] leading-[1.05] font-bold">
+      <h4 className="m-0 font-(family-name:--font-display) text-body leading-[1.05] font-bold">
         {name}
       </h4>
-      <span className="min-h-[2.4em] font-(family-name:--font-text) text-[11.5px] leading-[1.2] text-[var(--ink-soft)] italic">
+      <span className="min-h-[2.4em] font-(family-name:--font-text) text-small leading-[1.2] text-[var(--ink-soft)] italic">
         {fr.research.unlocks[card]}
       </span>
-      <span className="grid gap-[3px] text-[10px] leading-[1.2] font-semibold tracking-[.04em]">
+      <span className="grid gap-[3px] text-fine leading-[1.2] font-semibold tracking-[.04em]">
         {done ? (
           <span className="absolute right-[6px] bottom-[6px] [--stamp-ink:var(--valid)]">
             <Stamp label={fr.research.done} size="small" />
@@ -692,7 +692,7 @@ function ResearchCardView({
                     durationOf(researchMs(card, level ?? 1)),
                   )}
                   onClick={() => void pose(card)}
-                  className="mt-[2px] cursor-pointer justify-self-start border border-[var(--ink)] bg-[var(--ink)] px-[9px] py-[4px] text-[10px] font-semibold tracking-[.14em] text-[var(--paper)] uppercase hover:bg-[var(--ink-soft)]"
+                  className="mt-[2px] cursor-pointer justify-self-start border border-[var(--ink)] bg-[var(--ink)] px-[9px] py-[4px] text-fine font-semibold tracking-[.06em] text-[var(--paper)] uppercase hover:bg-[var(--ink-soft)]"
                 >
                   {busy ? fr.research.enqueue : fr.research.search}
                 </button>

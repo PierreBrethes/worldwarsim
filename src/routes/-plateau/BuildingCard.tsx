@@ -42,10 +42,10 @@ export function BuildingCard({
       width={300}
       onClose={onClose}
     >
-      <h3 className="mt-[6px] text-[14px] font-bold text-[var(--ink)]">
+      <h3 className="mt-[6px] text-lead font-bold text-[var(--ink)]">
         {fr.buildingSheet.title(sheet.name, sheet.level)}
       </h3>
-      <div className="mt-[6px] grid gap-[4px] text-[11.5px] leading-[1.4] text-[var(--ink-soft)]">
+      <div className="mt-[6px] grid gap-[4px] text-small leading-[1.4] text-[var(--ink-soft)]">
         <StateLines sheet={sheet} view={view} />
         <YieldLines sheet={sheet} />
         {sheet.work !== null && (
@@ -61,7 +61,7 @@ export function BuildingCard({
         <button
           type="button"
           onClick={garrison.onOpen}
-          className="mt-[6px] cursor-pointer text-[11.5px] font-bold text-[var(--ink)] underline"
+          className="mt-[6px] cursor-pointer text-small font-bold text-[var(--ink)] underline"
         >
           {fr.buildingSheet.garrison(garrison.units)}
         </button>
@@ -69,13 +69,11 @@ export function BuildingCard({
       <div className="mt-[8px] border-t border-(color:--ink)/32 pt-[7px]">
         {sheet.next === null ? (
           sheet.raise?.hold != null && (
-            <p className="text-[11.5px] text-[var(--ink-soft)]">
-              {upgradeHoldText(sheet.raise.hold)}
-            </p>
+            <p className="text-small text-[var(--ink-soft)]">{upgradeHoldText(sheet.raise.hold)}</p>
           )
         ) : (
           <>
-            <p className="mb-[4px] text-[11.5px] text-[var(--ink-soft)]">
+            <p className="mb-[4px] text-small text-[var(--ink-soft)]">
               <span className="font-bold text-[var(--ink)]">
                 {fr.buildingSheet.next(sheet.next.level)}
               </span>

@@ -45,9 +45,9 @@ const PITCH = 22;
 
 const HAIR = 'color-mix(in srgb, var(--ink) 18%, transparent)';
 const MID = 'color-mix(in srgb, var(--ink) 32%, transparent)';
-const EYEBROW = 'text-[9.2px] font-semibold tracking-[.14em] uppercase';
-const MONO = 'font-(family-name:--font-mono) text-[10px] font-medium tabular-nums';
-const TEXT = 'text-[10.8px] font-semibold';
+const EYEBROW = 'text-fine font-semibold tracking-[.04em] uppercase';
+const MONO = 'font-(family-name:--font-mono) text-fine font-medium tabular-nums';
+const TEXT = 'text-fine font-semibold';
 
 const percent = (fraction: number): string => `${fraction * 100}%`;
 const hudScale = (): number => {
@@ -105,27 +105,27 @@ export function MarchTab({
         <span className="hidden @max-[900px]/bar:inline">{fr.march.tabShort}</span>
       </span>
       {!folded ? (
-        <span className={`${MONO} text-[13px] text-[var(--notable-paper)]`}>
+        <span className={`${MONO} text-body text-[var(--notable-paper)]`}>
           {over ? fr.march.over : placed === 0 ? nothing : fr.march.count(placed)}
         </span>
       ) : over || next === null ? (
-        <span className="text-[12px] text-[var(--ink-soft)]">{nothing}</span>
+        <span className="text-small text-[var(--ink-soft)]">{nothing}</span>
       ) : (
         <>
-          <span className="max-w-[220px] truncate text-[12px] font-semibold @max-[1000px]/bar:hidden">
+          <span className="max-w-[220px] truncate text-small font-semibold @max-[1000px]/bar:hidden">
             {next.label}
           </span>
-          <span className={`${MONO} text-[13px] text-[var(--notable-paper)]`}>
+          <span className={`${MONO} text-body text-[var(--notable-paper)]`}>
             {spanTo(next.at, now)}
           </span>
           {others > 0 && (
-            <span className={`${MONO} text-[13px] text-[var(--ink-soft)]`}>
+            <span className={`${MONO} text-body text-[var(--ink-soft)]`}>
               {fr.march.more(others)}
             </span>
           )}
         </>
       )}
-      <span aria-hidden className="text-[10px] leading-none">
+      <span aria-hidden className="text-fine leading-none">
         {folded ? '▾' : '▴'}
       </span>
     </button>
@@ -307,7 +307,7 @@ export function MarchSheet({
         <div className="relative">
           {idle && (
             <p
-              className="flex items-center text-[12px] text-[var(--ink-soft)]"
+              className="flex items-center text-small text-[var(--ink-soft)]"
               style={{ height: u(46), paddingLeft: u(16) }}
             >
               {over ? fr.march.over : fr.march.none}
@@ -330,7 +330,7 @@ export function MarchSheet({
                   />
                 ))}
               <p
-                className="text-[10px] leading-[1.3] text-[var(--ink-note)]"
+                className="text-fine leading-[1.3] text-[var(--ink-note)]"
                 style={{ paddingBottom: u(2), paddingTop: u(2) }}
               >
                 <span
@@ -348,7 +348,7 @@ export function MarchSheet({
               {refusal !== null && (
                 <p
                   role="status"
-                  className="text-[10.8px] leading-[1.3] text-[var(--critical-paper)]"
+                  className="text-fine leading-[1.3] text-[var(--critical-paper)]"
                   style={{ paddingBottom: u(4), paddingLeft: u(4) }}
                 >
                   {refusal.kind === 'frees' ? (
@@ -680,7 +680,7 @@ function Stock({ stock, now }: { stock: StockLine; now: number }) {
         <span className={MONO}>
           {Math.floor(stock.level)} / {stock.cap}
         </span>{' '}
-        <span className="text-[10.8px] font-normal">
+        <span className="text-fine font-normal">
           · {fr.march.perHour(`−${Math.round(-stock.ratePerHour)}`)}
         </span>
       </span>
