@@ -79,7 +79,9 @@ export function SweepButton({
           }}
           className={`flex w-full items-center gap-[9px] px-[10px] py-[11px] text-[14px] font-medium hover:bg-(color:--ink)/8 ${one === species ? 'bg-(color:--ink)/8' : ''}`}
         >
-          <ResourcePlate resource={YIELD_OF[one]} height={18} boxed={false} />
+          <span className="flex w-[30px] shrink-0 justify-center">
+            <ResourcePlate resource={YIELD_OF[one]} height={18} boxed={false} />
+          </span>
           <span>
             {fr.sweep.species(one)}
             {one === species && (
@@ -91,7 +93,7 @@ export function SweepButton({
     </div>
   );
   return (
-    <div ref={root} className="relative flex items-center md:flex-col md:items-end">
+    <div ref={root} className="float relative flex items-center">
       {status !== null && (
         <span
           role="status"
@@ -100,6 +102,8 @@ export function SweepButton({
           {status}
         </span>
       )}
+      {/* Au bureau, le chevron devient la corne du pavé : la colonne n'a que 46 px, la bande du bas
+          tient le reste de la largeur. */}
       <button
         type="button"
         title={fr.sweep.choose}
@@ -107,9 +111,13 @@ export function SweepButton({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((was) => !was)}
-        className={`press float h-[44px] w-[32px] cursor-pointer border border-r-0 border-[var(--ink)] md:h-[24px] md:w-[44px] md:border-r md:border-b-0 text-[12px] leading-none font-semibold ${open ? 'bg-[var(--ink)] text-[var(--paper)]' : 'paper-grain'}`}
+        className={`press group h-[44px] w-[32px] cursor-pointer border border-r-0 border-[var(--ink)] text-[12px] leading-none font-semibold md:absolute md:top-0 md:left-0 md:z-[1] md:h-[20px] md:w-[20px] md:border-0 md:bg-transparent ${open ? 'bg-[var(--ink)] text-[var(--paper)]' : 'bg-[var(--paper)]'}`}
       >
-        ▾
+        <span className="md:hidden">▾</span>
+        <span
+          aria-hidden
+          className={`absolute top-0 left-0 hidden h-[13px] w-[13px] [clip-path:polygon(0_0,100%_0,0_100%)] transition-[width,height] group-hover:h-[17px] group-hover:w-[17px] md:block ${open ? 'h-[17px] w-[17px] bg-[var(--ink)]' : 'bg-(color:--ink)/75'}`}
+        />
       </button>
       <button
         type="button"
@@ -120,9 +128,17 @@ export function SweepButton({
           setOpen(false);
           onSweep(species);
         }}
-        className="press paper-grain paper-hover float flex h-[44px] w-[44px] cursor-pointer items-center justify-center border border-[var(--ink)]"
+        className="press paper-grain paper-hover flex h-[44px] w-[44px] cursor-pointer flex-col items-center justify-center gap-[3px] border border-[var(--ink)] md:h-[46px] md:w-[46px]"
       >
-        <ResourcePlate resource={YIELD_OF[species]} height={24} boxed={false} />
+        <span className="hidden md:contents">
+          <ResourcePlate resource={YIELD_OF[species]} height={19} boxed={false} />
+          <span className="text-[7.5px] leading-none font-semibold tracking-[.1em] uppercase">
+            {fr.sweep.short}
+          </span>
+        </span>
+        <span className="contents md:hidden">
+          <ResourcePlate resource={YIELD_OF[species]} height={24} boxed={false} />
+        </span>
       </button>
       {open && menu}
     </div>
