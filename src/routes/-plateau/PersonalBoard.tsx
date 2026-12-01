@@ -292,10 +292,22 @@ export function PersonalBoard({
     claim(topmost);
     return () => claim(null);
   }, [claim, narrow, topmost]);
+  const rackCue = cue !== null && cue.rack !== 'research' ? cue : null;
+  const researchCue = cue?.rack === 'research' ? cue.text : null;
+  // Au bureau les tuiles sont debout, plateau replié (#579) : rien à déplier, la bulle les désigne.
+  // Au téléphone elle se pose sur l'étage, au rang ou à la moitié : au plein, elle couvrirait le bandeau.
+  // Fenêtre devant la bande, pièce en main, visée ou volet ouvert : elle se masque, et revient après (#607).
+  const rackCued =
+    front &&
+    held === null &&
+    placing === null &&
+    (narrow ? stageUp && !collapsed : !research && folded);
+  /** Au téléphone, étage replié : le conseil se lit sur la ligne de titre, que la bulle ne peut plus poser (#621). */
+  const titleCued = front && held === null && placing === null && stageUp && collapsed;
   const handleRef = useRef<HTMLButtonElement>(null);
   useMatRise(
     () => (narrow ? [bar, stageUp ? sheet : null] : [board.current]),
-    `${narrow}-${folded}-${stageUp}-${step}-${research}-${cue?.text ?? ''}-${bar !== null}-${sheet !== null}`,
+    `${narrow}-${folded}-${stageUp}-${step}-${research}-${cue?.text ?? ''}-${rackCued}-${bar !== null}-${sheet !== null}`,
   );
   useUnfoldCascade(board, open && !research && !(shut && site === null), narrow, motion);
   const swap = useRef<HTMLDivElement>(null);
@@ -350,18 +362,6 @@ export function PersonalBoard({
       else binRefs.current.set(resource, node);
     },
   });
-  const rackCue = cue !== null && cue.rack !== 'research' ? cue : null;
-  const researchCue = cue?.rack === 'research' ? cue.text : null;
-  // Au bureau les tuiles sont debout, plateau replié (#579) : rien à déplier, la bulle les désigne.
-  // Au téléphone elle se pose sur l'étage, au rang ou à la moitié : au plein, elle couvrirait le bandeau.
-  // Fenêtre devant la bande, pièce en main, visée ou volet ouvert : elle se masque, et revient après (#607).
-  const rackCued =
-    front &&
-    held === null &&
-    placing === null &&
-    (narrow ? stageUp && !collapsed : !research && folded);
-  /** Au téléphone, étage replié : le conseil se lit sur la ligne de titre, que la bulle ne peut plus poser (#621). */
-  const titleCued = front && held === null && placing === null && stageUp && collapsed;
 
   /** La poignée du bureau : le titre de la bande, qui la bascule. */
   const handle = (
@@ -647,15 +647,19 @@ export function PersonalBoard({
  * sous le seuil, la barre et l'étage des tuiles quand il est là) :
  * ce qui se pose au bas de la carte se lève d'autant (`MAT_LIFT`) au lieu de passer dessous.
  * `shape` change quand ce qu'elle pose change : on remesure, et on observe les nouvelles pièces.
+ * Les pièces se lisent sur la page à chaque mesure, jamais d'une liste gardée (#763) : une bulle
+ * part quand une fenêtre passe devant la bande, et ce qui a quitté la page a une boîte de zéros,
+ * qui se lirait comme le haut de l'écran.
  */
 function useMatRise(nodes: () => ReadonlyArray<HTMLElement | null>, shape: string) {
   useEffect(() => {
     const held = nodes().filter((node): node is HTMLElement => node !== null);
     if (held.length === 0) return;
-    const parts = held.flatMap((node) => [
-      node,
-      ...node.querySelectorAll<HTMLElement>('[data-mat-part], .first-step-cue'),
-    ]);
+    const parts = () =>
+      held.flatMap((node) => [
+        node,
+        ...node.querySelectorAll<HTMLElement>('[data-mat-part], .first-step-cue'),
+      ]);
     const root = document.documentElement.style;
     // The stage rises into place (an animation moves its box, no resize says so): its top at rest is
     // the bar's top less its own height, and what it carries (a bubble) is read again when it ends.
@@ -664,12 +668,12 @@ function useMatRise(nodes: () => ReadonlyArray<HTMLElement | null>, shape: strin
         ? held[0]!.getBoundingClientRect().top - part.getBoundingClientRect().height
         : part.getBoundingClientRect().top;
     const publish = () => {
-      const top = Math.min(...parts.map(topOf));
+      const top = Math.min(...parts().map(topOf));
       root.setProperty('--mat-rise', `${Math.round(window.innerHeight - top + MAT_GAP_PX)}px`);
     };
     publish();
     const observer = new ResizeObserver(publish);
-    for (const part of parts) observer.observe(part);
+    for (const part of parts()) observer.observe(part);
     for (const node of held) node.addEventListener('animationend', publish);
     window.addEventListener('resize', publish);
     return () => {
