@@ -292,6 +292,18 @@ export function PersonalBoard({
     claim(topmost);
     return () => claim(null);
   }, [claim, narrow, topmost]);
+  const rackCue = cue !== null && cue.rack !== 'research' ? cue : null;
+  const researchCue = cue?.rack === 'research' ? cue.text : null;
+  // Au bureau les tuiles sont debout, plateau replié (#579) : rien à déplier, la bulle les désigne.
+  // Au téléphone elle se pose sur l'étage, au rang ou à la moitié : au plein, elle couvrirait le bandeau.
+  // Fenêtre devant la bande, pièce en main, visée ou volet ouvert : elle se masque, et revient après (#607).
+  const rackCued =
+    front &&
+    held === null &&
+    placing === null &&
+    (narrow ? stageUp && !collapsed : !research && folded);
+  /** Au téléphone, étage replié : le conseil se lit sur la ligne de titre, que la bulle ne peut plus poser (#621). */
+  const titleCued = front && held === null && placing === null && stageUp && collapsed;
   const handleRef = useRef<HTMLButtonElement>(null);
   useMatRise(
     () => (narrow ? [bar, stageUp ? sheet : null] : [board.current]),
@@ -350,18 +362,6 @@ export function PersonalBoard({
       else binRefs.current.set(resource, node);
     },
   });
-  const rackCue = cue !== null && cue.rack !== 'research' ? cue : null;
-  const researchCue = cue?.rack === 'research' ? cue.text : null;
-  // Au bureau les tuiles sont debout, plateau replié (#579) : rien à déplier, la bulle les désigne.
-  // Au téléphone elle se pose sur l'étage, au rang ou à la moitié : au plein, elle couvrirait le bandeau.
-  // Fenêtre devant la bande, pièce en main, visée ou volet ouvert : elle se masque, et revient après (#607).
-  const rackCued =
-    front &&
-    held === null &&
-    placing === null &&
-    (narrow ? stageUp && !collapsed : !research && folded);
-  /** Au téléphone, étage replié : le conseil se lit sur la ligne de titre, que la bulle ne peut plus poser (#621). */
-  const titleCued = front && held === null && placing === null && stageUp && collapsed;
 
   /** La poignée du bureau : le titre de la bande, qui la bascule. */
   const handle = (
