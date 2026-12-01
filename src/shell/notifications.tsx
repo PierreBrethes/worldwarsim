@@ -90,10 +90,10 @@ function Card({ notification }: { notification: Notification }) {
       className="paper-grain pointer-events-auto flex items-start gap-3 border border-[var(--critical)] px-[14px] py-[10px] float"
     >
       <div className="min-w-0 flex-1">
-        <div className="text-fine tracking-[.04em] text-[var(--critical)] uppercase">
+        <div className="text-[9px] tracking-[.22em] text-[var(--critical)] uppercase">
           {fr.notifications.kicker}
         </div>
-        <p className="mt-[3px] text-body leading-[1.45] text-[var(--ink)]">
+        <p className="mt-[3px] text-[12.5px] leading-[1.45] text-[var(--ink)]">
           {notification.message}
         </p>
       </div>
@@ -101,7 +101,7 @@ function Card({ notification }: { notification: Notification }) {
         type="button"
         onClick={() => dismissNotification(notification.id)}
         title={fr.notifications.close}
-        className="shrink-0 cursor-pointer border border-[var(--ink)] px-[7px] py-[2px] text-fine leading-none text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+        className="shrink-0 cursor-pointer border border-[var(--ink)] px-[7px] py-[2px] text-[11px] leading-none text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]"
       >
         ×
       </button>
@@ -117,10 +117,10 @@ function Notice({ message }: { message: string }) {
       role="status"
       className="paper-grain pointer-events-none border border-(color:--ink)/42 px-[14px] py-[9px] float"
     >
-      <div className="text-fine tracking-[.04em] text-[var(--ink-quiet)] uppercase">
+      <div className="text-[9px] tracking-[.22em] text-[var(--ink-quiet)] uppercase">
         {fr.notifications.noticeKicker}
       </div>
-      <p className="mt-[3px] text-body leading-[1.45] text-[var(--ink)]">{message}</p>
+      <p className="mt-[3px] text-[12.5px] leading-[1.45] text-[var(--ink)]">{message}</p>
     </div>
   );
 }

@@ -41,7 +41,7 @@ export function ChargeBar({
     .join(', ');
   return (
     <span
-      className="charge-bar inline-flex items-center gap-[4px] font-(family-name:--font-mono) text-fine"
+      className="charge-bar inline-flex items-center gap-[4px] font-(family-name:--font-mono) text-[10px]"
       title={fr.logistics.chargeTitle(said, total, capacity)}
     >
       <span

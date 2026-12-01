@@ -26,13 +26,29 @@ const OFF_GAME = new Set([
   'src/shell/final-edition',
 ]);
 
+/**
+ * Montés hors du plateau, donc au pixel de `main` : une taille de moins y changerait une page que
+ * #675 ne touche pas. `ChargeBar` et `CueBubble` sont posés par `src/map/` (étiquettes et
+ * cargaisons de la carte), `notifications` sur toutes les pages, `TelegraphThread` par le salon.
+ */
+const MOUNTED_OFF_BOARD = new Set([
+  'src/shell/ErrorScreen.tsx',
+  'src/shell/DestroyButton.tsx',
+  'src/shell/TelegraphPanel.tsx',
+  'src/shell/TelegraphThread.tsx',
+  'src/shell/Stamp.tsx',
+  'src/shell/notifications.tsx',
+  'src/shell/ChargeBar.tsx',
+  'src/shell/CueBubble.tsx',
+]);
+
 /** Redessiné par un autre fil (le bouton Sonder) : il garde ses tailles jusqu'à sa refonte. */
 const REDRAWN_ELSEWHERE = new Set(['src/shell/SweepButton.tsx']);
 
 const sourceFiles = (directory: string): ReadonlyArray<string> =>
   readdirSync(join(root, directory), { withFileTypes: true }).flatMap((entry) => {
     const path = `${directory}/${entry.name}`;
-    if (OFF_GAME.has(path) || REDRAWN_ELSEWHERE.has(path)) return [];
+    if (OFF_GAME.has(path) || MOUNTED_OFF_BOARD.has(path) || REDRAWN_ELSEWHERE.has(path)) return [];
     if (entry.isDirectory()) return sourceFiles(path);
     return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [path] : [];
   });
