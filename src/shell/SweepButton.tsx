@@ -10,11 +10,11 @@ const SPECIES: ReadonlyArray<DepositKey> = ['coal', 'iron', 'food', 'oil'];
 
 /**
  * **« Sonder · espèce »** (#249, maquette `radar-gisements/choisie.html`) : au pied des boutons de
- * carte (#621, #670), l'icône de l'espèce qui lance l'onde pour la dernière, 44 × 44 px, et son
- * chevron en pastille qui ouvre la liste. S relance, 1 à 4 choisissent dans la liste ouverte ; son
- * nom se lit au `title`. Au téléphone le chevron est à gauche et la liste s'ouvre vers le haut ; au
- * bureau le chevron est au-dessus (le dock tient le bord) et la liste s'ouvre vers la gauche, au
- * pied de la pile, sans couvrir les autres boutons. Pas d'appui long.
+ * carte (#621, #670), le pavé qui lance l'onde pour la dernière espèce et son chevron qui ouvre la
+ * liste. S relance, 1 à 4 choisissent dans la liste ouverte. Au téléphone, l'icône seule en 44 px,
+ * le chevron à gauche, la liste vers le haut. Au bureau, une fiche de la largeur de la colonne
+ * (46 px) : l'en-tête nomme l'espèce et ouvre la liste vers la gauche, le pavé dit « sonder »
+ * comme « régl. » (choix de Pierre, 01/12). Pas d'appui long.
  */
 export function SweepButton({
   species,
@@ -79,7 +79,9 @@ export function SweepButton({
           }}
           className={`flex w-full items-center gap-[9px] px-[10px] py-[11px] text-[14px] font-medium hover:bg-(color:--ink)/8 ${one === species ? 'bg-(color:--ink)/8' : ''}`}
         >
-          <ResourcePlate resource={YIELD_OF[one]} height={18} boxed={false} />
+          <span className="flex w-[30px] shrink-0 justify-center">
+            <ResourcePlate resource={YIELD_OF[one]} height={18} boxed={false} />
+          </span>
           <span>
             {fr.sweep.species(one)}
             {one === species && (
@@ -91,7 +93,7 @@ export function SweepButton({
     </div>
   );
   return (
-    <div ref={root} className="relative flex items-center md:flex-col md:items-end">
+    <div ref={root} className="float relative flex items-center md:flex-col">
       {status !== null && (
         <span
           role="status"
@@ -100,6 +102,8 @@ export function SweepButton({
           {status}
         </span>
       )}
+      {/* Au bureau, le chevron devient l'en-tête de la fiche et nomme l'espèce : la colonne n'a que
+          46 px, la bande du bas tient le reste de la largeur. */}
       <button
         type="button"
         title={fr.sweep.choose}
@@ -107,9 +111,13 @@ export function SweepButton({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((was) => !was)}
-        className={`press float h-[44px] w-[32px] cursor-pointer border border-r-0 border-[var(--ink)] md:h-[24px] md:w-[44px] md:border-r md:border-b-0 text-[12px] leading-none font-semibold ${open ? 'bg-[var(--ink)] text-[var(--paper)]' : 'paper-grain'}`}
+        className={`press flex h-[44px] w-[32px] cursor-pointer items-center justify-center gap-[3px] border border-r-0 border-[var(--ink)] text-[12px] leading-none font-semibold md:h-[19px] md:w-[46px] md:border-r md:border-b-0 md:text-[7.5px] md:tracking-[.06em] md:uppercase ${open ? 'bg-[var(--ink)] text-[var(--paper)]' : 'paper-hover bg-[var(--paper)]'}`}
       >
-        ▾
+        <span className="md:hidden">▾</span>
+        <span className="hidden md:inline">{fr.deposits[species]}</span>
+        <span aria-hidden className="hidden text-[8px] md:inline">
+          ◂
+        </span>
       </button>
       <button
         type="button"
@@ -120,9 +128,17 @@ export function SweepButton({
           setOpen(false);
           onSweep(species);
         }}
-        className="press paper-grain paper-hover float flex h-[44px] w-[44px] cursor-pointer items-center justify-center border border-[var(--ink)]"
+        className="press paper-grain paper-hover flex h-[44px] w-[44px] cursor-pointer flex-col items-center justify-center gap-[3px] border border-[var(--ink)] md:h-[46px] md:w-[46px]"
       >
-        <ResourcePlate resource={YIELD_OF[species]} height={24} boxed={false} />
+        <span className="hidden md:contents">
+          <ResourcePlate resource={YIELD_OF[species]} height={19} boxed={false} />
+          <span className="text-[7.5px] leading-none font-semibold tracking-[.1em] uppercase">
+            {fr.sweep.short}
+          </span>
+        </span>
+        <span className="contents md:hidden">
+          <ResourcePlate resource={YIELD_OF[species]} height={24} boxed={false} />
+        </span>
       </button>
       {open && menu}
     </div>

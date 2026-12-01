@@ -5679,6 +5679,8 @@ export const fr = {
     launch: (deposit: DepositKey) => `Sonder la carte : ${fr.deposits[deposit]} (S)`,
     choose: 'Choisir l’espèce',
     menu: 'Sonder pour',
+    /** Le mot sous l'icône, au bureau, comme « régl. » au-dessus. */
+    short: 'sonder',
     last: 'dernière',
     species: (deposit: DepositKey) =>
       fr.deposits[deposit].charAt(0).toUpperCase() + fr.deposits[deposit].slice(1),

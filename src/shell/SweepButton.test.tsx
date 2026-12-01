@@ -52,12 +52,13 @@ describe('SweepButton', () => {
     expect(screen.getByRole('menu')).not.toBeNull();
   });
 
-  it('is one 44 px square: a touch sweeps, the chevron opens the list up on a phone and to the left, at the foot of the stack, on a desk (#621, #670)', () => {
+  it('is one 44 px square, 46 px and named on a desk: a touch sweeps, the chevron opens the list up on a phone and to the left, at the foot of the stack, on a desk (#621, #670)', () => {
     const onSweep = vi.fn();
     render(<SweepButton species="iron" onSweep={onSweep} status="Onde en route" />);
     const launch = screen.getByTitle(fr.sweep.launch('iron'));
     expect(launch.className).toContain('h-[44px] w-[44px]');
-    expect(launch.textContent).toBe('');
+    expect(launch.className).toContain('md:h-[46px] md:w-[46px]');
+    expect(launch.textContent).toBe(fr.sweep.short);
     expect(launch.getAttribute('aria-keyshortcuts')).toBe('S');
     fireEvent.click(launch);
     expect(onSweep).toHaveBeenLastCalledWith('iron');
