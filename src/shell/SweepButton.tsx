@@ -93,7 +93,7 @@ export function SweepButton({
     </div>
   );
   return (
-    <div ref={root} className="float relative flex items-center">
+    <div ref={root} className="float relative flex items-center md:flex-col">
       {status !== null && (
         <span
           role="status"
@@ -102,8 +102,8 @@ export function SweepButton({
           {status}
         </span>
       )}
-      {/* Au bureau, le chevron devient la corne du pavé : la colonne n'a que 46 px, la bande du bas
-          tient le reste de la largeur. */}
+      {/* Au bureau, le chevron devient l'en-tête de la fiche et nomme l'espèce : la colonne n'a que
+          46 px, la bande du bas tient le reste de la largeur. */}
       <button
         type="button"
         title={fr.sweep.choose}
@@ -111,13 +111,13 @@ export function SweepButton({
         aria-expanded={open}
         aria-haspopup="menu"
         onClick={() => setOpen((was) => !was)}
-        className={`press group h-[44px] w-[32px] cursor-pointer border border-r-0 border-[var(--ink)] text-[12px] leading-none font-semibold md:absolute md:top-0 md:left-0 md:z-[1] md:h-[20px] md:w-[20px] md:border-0 md:bg-transparent ${open ? 'bg-[var(--ink)] text-[var(--paper)]' : 'bg-[var(--paper)]'}`}
+        className={`press flex h-[44px] w-[32px] cursor-pointer items-center justify-center gap-[3px] border border-r-0 border-[var(--ink)] text-[12px] leading-none font-semibold md:h-[19px] md:w-[46px] md:border-r md:border-b-0 md:text-[7.5px] md:tracking-[.06em] md:uppercase ${open ? 'bg-[var(--ink)] text-[var(--paper)]' : 'paper-hover bg-[var(--paper)]'}`}
       >
         <span className="md:hidden">▾</span>
-        <span
-          aria-hidden
-          className={`absolute top-0 left-0 hidden h-[13px] w-[13px] [clip-path:polygon(0_0,100%_0,0_100%)] transition-[width,height] group-hover:h-[17px] group-hover:w-[17px] md:block ${open ? 'h-[17px] w-[17px] bg-[var(--ink)]' : 'bg-(color:--ink)/75'}`}
-        />
+        <span className="hidden md:inline">{fr.deposits[species]}</span>
+        <span aria-hidden className="hidden text-[8px] md:inline">
+          ◂
+        </span>
       </button>
       <button
         type="button"
