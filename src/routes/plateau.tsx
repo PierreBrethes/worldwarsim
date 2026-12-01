@@ -3,7 +3,7 @@ import { contactFacingsOf, contactsOf, pairingOf, stableFacings } from '@/domain
 import { PIN_APPROACH_DISTANCE } from '@/map/engine/pins';
 import {
   DISPATCH_VIEW_DISTANCE,
-  HOME_VIEW_DISTANCE,
+  homeViewDistanceOf,
   PLACE_VIEW_DISTANCE,
 } from './-plateau/view-distance';
 import { useTokenDrag } from '@/map/TokenDrag';
@@ -929,9 +929,14 @@ function BoardContent({
    * s'y rend : une station qui a un marqueur est cadrée par lui, une pile posée par son point.
    */
   const locateStation = useCallback(
-    (station: TroopStation) => {
+    (station: TroopStation, distance?: number) => {
       const marker = markerOfStation({ me: view.me }, station);
-      if (marker !== null) setFocus({ ids: [marker], nonce: Date.now() });
+      if (marker !== null)
+        setFocus({
+          ids: [marker],
+          ...(distance === undefined ? {} : { distance }),
+          nonce: Date.now(),
+        });
     },
     [view.me],
   );
@@ -3532,12 +3537,12 @@ function BoardContent({
    *  pour y lire ses pièces, pas pour revoir le monde autour. */
   const recenterOnHome = useCallback(() => {
     const hq = view.me.buildings.find((building) => building.key === 'hq');
-    if (hq !== undefined) focusBuilding(hq, HOME_VIEW_DISTANCE);
+    if (hq !== undefined) focusBuilding(hq, homeViewDistanceOf(window.innerHeight));
     else if (view.me.capitalPoint !== null)
       setFocus({
         ids: [],
         places: [view.me.capitalPoint],
-        distance: HOME_VIEW_DISTANCE,
+        distance: homeViewDistanceOf(window.innerHeight),
         nonce: Date.now(),
       });
   }, [view.me.buildings, view.me.capitalPoint, focusBuilding]);
@@ -3552,7 +3557,8 @@ function BoardContent({
 
   /** Mène au geste du pas allumé : la pièce sur la carte, ou le plateau personnel. */
   const leadFirstStep = () => {
-    if (stepCue?.kind === 'map') locateStation(stepCue.station);
+    if (stepCue?.kind === 'map')
+      locateStation(stepCue.station, homeViewDistanceOf(window.innerHeight));
     else openWindow('personalBoard');
   };
 
