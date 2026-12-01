@@ -10,11 +10,11 @@ const SPECIES: ReadonlyArray<DepositKey> = ['coal', 'iron', 'food', 'oil'];
 
 /**
  * **« Sonder · espèce »** (#249, maquette `radar-gisements/choisie.html`) : au pied des boutons de
- * carte (#621, #670), l'icône de l'espèce qui lance l'onde pour la dernière, 44 × 44 px, et son
- * chevron en pastille qui ouvre la liste. S relance, 1 à 4 choisissent dans la liste ouverte ; son
- * nom se lit au `title`. Au téléphone le chevron est à gauche et la liste s'ouvre vers le haut ; au
- * bureau le chevron est au-dessus (le dock tient le bord) et la liste s'ouvre vers la gauche, au
- * pied de la pile, sans couvrir les autres boutons. Pas d'appui long.
+ * carte (#621, #670), le pavé qui lance l'onde pour la dernière espèce et son chevron qui ouvre la
+ * liste. S relance, 1 à 4 choisissent dans la liste ouverte. Au téléphone, l'icône seule en 44 px,
+ * le chevron à gauche, la liste vers le haut. Au bureau, une fiche de la largeur de la colonne
+ * (46 px) : l'en-tête nomme l'espèce et ouvre la liste vers la gauche, le pavé dit « sonder »
+ * comme « régl. » (choix de Pierre, 01/12). Pas d'appui long.
  */
 export function SweepButton({
   species,
