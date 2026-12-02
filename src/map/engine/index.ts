@@ -1438,6 +1438,7 @@ export class MapEngine {
     this.scene.add(this.zones.object);
     this.scene.add(this.aimRibbon.group);
     this.scene.add(this.tourInk.group);
+    this.ambience.add(this.tourInk);
     this.standing.elsewhere = (id) => this.camps.positionOf(id);
     this.scene.add(this.searchArea.object);
     this.scene.add(this.ghost.object);
@@ -2059,7 +2060,8 @@ export class MapEngine {
     this.aimKept = kept;
   }
 
-  /** **Les boucles de mes tournées**, à l'encre (ADR 0028) : posées une fois, sans flux. */
+  /** **Les boucles de mes tournées**, à l'encre (ADR 0028) : posées une fois, leurs tirets
+   *  défilent par l'ambiance (`TourInk.frame`). */
   showTours(loops: ReadonlyArray<TourLoop>, runs: ReadonlyArray<ReadonlyArray<LonLat>> = []): void {
     this.invalidate();
     this.tourLoops = loops;
