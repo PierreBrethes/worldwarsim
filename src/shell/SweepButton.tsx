@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { YIELD_OF } from '@/domain/economy';
 import type { DepositKey } from '@/domain/ids';
 import { ResourcePlate } from '@/emblems/Plate';
 import { fr } from '@/i18n/fr';
 import { isTyping } from '@/map/typing';
+import { MAT_LIFT_HUD } from './viewport';
 
 /** The menu's order, and the digit that picks each one while it is open (maquette). */
 const SPECIES: ReadonlyArray<DepositKey> = ['coal', 'iron', 'food', 'oil'];
@@ -94,10 +95,13 @@ export function SweepButton({
   );
   return (
     <div ref={root} className="float relative flex items-center md:flex-col">
+      {/* Au bureau, la fiche descend jusqu'à la marge, où la bande du plateau couvre déjà la
+          carte : la ligne se lève au-dessus d'elle, comme la fiche du survol à côté. */}
       {status !== null && (
         <span
           role="status"
-          className="absolute right-full bottom-[6px] mr-[8px] border border-(color:--ink)/40 bg-[rgb(233_222_196/94%)] px-[7px] py-[3px] text-[12px] font-medium whitespace-nowrap text-[var(--ink-soft)]"
+          style={{ '--status-lift': MAT_LIFT_HUD } as CSSProperties}
+          className="absolute right-full bottom-[6px] mr-[8px] md:bottom-[calc(var(--status-lift)+6px)] border border-(color:--ink)/40 bg-[rgb(233_222_196/94%)] px-[7px] py-[3px] text-[12px] font-medium whitespace-nowrap text-[var(--ink-soft)]"
         >
           {status}
         </span>

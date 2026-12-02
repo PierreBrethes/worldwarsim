@@ -41,6 +41,8 @@ const TAG_GAP_ABOVE_PX = 8;
 /** An edge arrow keeps this much room under it above the band at the foot. */
 const EDGE_ROOM_PX = 16;
 const MARGIN_PX = 8;
+/** An edge card stands this far behind its arrow's tip. */
+const ARROW_PX = 18;
 
 /**
  * **Ce que la sonde pose sur la carte** (#249, maquette `radar-gisements/choisie.html`) : l'onde
@@ -242,8 +244,12 @@ function SweepTagCard({
       pixelsOf('--mat-rise') - (window.innerHeight - box.bottom),
     );
     const floor = box.height - covered - MARGIN_PX;
-    if (tag.off)
-      return setPlace({ nudge: 0, dy: 0, lift: Math.max(0, tag.y + EDGE_ROOM_PX - floor) });
+    if (tag.off) {
+      const lift = Math.max(0, tag.y + EDGE_ROOM_PX - floor);
+      const buttons = buttonsOn(map, box);
+      const nudge = buttons === null ? 0 : clearOf(edgeSpan(tag, lift, node), buttons);
+      return setPlace({ nudge, dy: 0, lift });
+    }
     const left = tag.x - node.offsetWidth / 2;
     const below = tag.radius * RIM_SHARE + TAG_GAP_PX;
     const above = -(tag.radius * RIM_SHARE + TAG_GAP_ABOVE_PX + node.offsetHeight);
@@ -258,7 +264,7 @@ function SweepTagCard({
           : Math.min(above, floor - node.offsetHeight - tag.y),
       lift: 0,
     });
-  }, [tag.x, tag.y, tag.off, tag.radius, bottomInset]);
+  }, [tag, bottomInset]);
   const cos = Math.cos(tag.angle);
   const sin = Math.sin(tag.angle);
   // At the edge the card stands behind the arrow's tip, towards the middle of the map.
@@ -266,8 +272,8 @@ function SweepTagCard({
   const anchor = !tag.off
     ? `translate(calc(-50% + ${place.nudge}px), ${place.dy}px)`
     : sideways
-      ? `translate(${cos > 0 ? 'calc(-100% - 18px)' : '18px'}, -50%)`
-      : `translate(-50%, ${sin > 0 ? 'calc(-100% - 18px)' : '18px'})`;
+      ? `translate(${cos > 0 ? `calc(-100% - ${ARROW_PX}px)` : `${ARROW_PX}px`}, -50%)`
+      : `translate(-50%, ${sin > 0 ? `calc(-100% - ${ARROW_PX}px)` : `${ARROW_PX}px`})`;
   if (phase === 'gone') return null;
   const fade = {
     opacity: cardOpacity(phase === 'held', running, hovered),
@@ -282,7 +288,7 @@ function SweepTagCard({
           aria-hidden
           className="absolute h-0 w-0"
           style={{
-            left: tag.x,
+            left: tag.x + place.nudge,
             top: tag.y - place.lift,
             transform: `rotate(${tag.angle}rad)`,
             ...fade,
@@ -301,7 +307,7 @@ function SweepTagCard({
         onPointerLeave={() => setHovered(false)}
         className="group pointer-events-auto absolute w-max border border-(color:--ink)/60 bg-[rgb(241_232_210/95%)] px-[8px] pt-[3px] pb-[4px] text-left font-(family-name:--font-body) text-[var(--ink)] shadow-[0_4px_10px_rgb(20_14_6/25%)]"
         style={{
-          left: tag.x,
+          left: tag.off ? tag.x + place.nudge : tag.x,
           top: tag.y - place.lift,
           transform: anchor,
           borderTop: `3px solid ${WASH[species]}`,
@@ -327,6 +333,60 @@ function SweepTagCard({
     </>
   );
 }
+
+type Span = { left: number; right: number; top: number; bottom: number };
+
+/** The box an edge card and its arrow take on the map, before any nudge, as `anchor` lays them. */
+const edgeSpan = (tag: SweepTag, lift: number, node: HTMLElement): Span => {
+  const width = node.offsetWidth;
+  const height = node.offsetHeight;
+  const cos = Math.cos(tag.angle);
+  const sin = Math.sin(tag.angle);
+  const y = tag.y - lift;
+  if (Math.abs(cos) > Math.abs(sin))
+    return cos > 0
+      ? {
+          left: tag.x - width - ARROW_PX,
+          right: tag.x,
+          top: y - height / 2,
+          bottom: y + height / 2,
+        }
+      : {
+          left: tag.x,
+          right: tag.x + width + ARROW_PX,
+          top: y - height / 2,
+          bottom: y + height / 2,
+        };
+  return sin > 0
+    ? { left: tag.x - width / 2, right: tag.x + width / 2, top: y - height - ARROW_PX, bottom: y }
+    : { left: tag.x - width / 2, right: tag.x + width / 2, top: y, bottom: y + height + ARROW_PX };
+};
+
+/**
+ * How far left an edge card moves to leave the map buttons free: the buttons stand at the right
+ * edge, where a deposit east of the view points. Moved sideways, the arrow keeps its height and so
+ * its bearing. Both boxes in the map's pixels.
+ */
+export const clearOf = (span: Span, buttons: Span): number =>
+  span.right > buttons.left - MARGIN_PX &&
+  span.left < buttons.right + MARGIN_PX &&
+  span.bottom > buttons.top - MARGIN_PX &&
+  span.top < buttons.bottom + MARGIN_PX
+    ? buttons.left - MARGIN_PX - span.right
+    : 0;
+
+/** The map buttons' box in the map's pixels, `null` when they are not on the board. */
+const buttonsOn = (map: HTMLElement, box: DOMRect): Span | null => {
+  const column = map.ownerDocument.querySelector('[data-sweep-clear]')?.getBoundingClientRect();
+  return column === undefined
+    ? null
+    : {
+        left: column.left - box.left,
+        right: column.right - box.left,
+        top: column.top - box.top,
+        bottom: column.bottom - box.top,
+      };
+};
 
 /** A length the board publishes on the root in pixels, `0` when it is not there. */
 const pixelsOf = (property: string): number =>
