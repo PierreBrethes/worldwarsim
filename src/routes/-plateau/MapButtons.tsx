@@ -54,7 +54,11 @@ export function MapButtons({
   const glyph = narrow ? 22 : 20;
   const search = useSearch({ strict: false }) as BoardSearch;
   return (
-    <div className="hud flex flex-col items-end gap-[calc(var(--table-gap)/var(--hud-scale))]">
+    // The sweep's edge cards stand clear of this column (`SweepOverlay`).
+    <div
+      data-sweep-clear
+      className="hud flex flex-col items-end gap-[calc(var(--table-gap)/var(--hud-scale))]"
+    >
       <button
         type="button"
         title={fr.mapUi.recenterTitle}

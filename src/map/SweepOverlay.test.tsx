@@ -6,7 +6,7 @@ import type { LonLat } from '@/domain/geo';
 import type { PlayerView } from '@/domain/player-view';
 import type { MapEngine, SweepTag } from './engine';
 import { fr } from '@/i18n/fr';
-import { RUNNING_OPACITY, SweepOverlay } from './SweepOverlay';
+import { clearOf, RUNNING_OPACITY, SweepOverlay } from './SweepOverlay';
 
 vi.mock('@/data/mapMotion', () => ({ useMapMotion: () => 'full' }));
 
@@ -124,5 +124,16 @@ describe('SweepOverlay', () => {
     );
     act(() => void vi.advanceTimersByTime(3100));
     expect(said.at(-1)).toBe(fr.sweep.noneShort('coal', SWEEP_RANGE_KM));
+  });
+});
+
+describe('clearOf', () => {
+  const buttons = { left: 1370, right: 1420, top: 570, bottom: 880 };
+  it('moves an edge card left of the map buttons it would cover', () => {
+    expect(clearOf({ left: 1200, right: 1432, top: 580, bottom: 620 }, buttons)).toBe(1362 - 1432);
+  });
+  it('leaves a card clear of them where it is', () => {
+    expect(clearOf({ left: 1200, right: 1432, top: 300, bottom: 340 }, buttons)).toBe(0);
+    expect(clearOf({ left: 600, right: 800, top: 820, bottom: 880 }, buttons)).toBe(0);
   });
 });
