@@ -18,14 +18,14 @@ export function PatchnotesSection() {
 
   return (
     <div className="mb-[18px] border-b border-(color:--ink)/22 pb-[14px]">
-      <span className="text-[13.5px] text-[var(--ink)]">{fr.patchnotes.label}</span>
+      <span className="text-body text-[var(--ink)]">{fr.patchnotes.label}</span>
       {top === undefined ? (
-        <p className="mt-2 font-(family-name:--font-text) text-[13px] leading-[1.4] text-[var(--ink-soft)] italic">
+        <p className="mt-2 font-(family-name:--font-text) text-body leading-[1.4] text-[var(--ink-soft)] italic">
           {fr.patchnotes.empty}
         </p>
       ) : (
         <>
-          <p className="mt-[3px] text-[11.5px] leading-[1.35] text-[var(--ink-soft)]">
+          <p className="mt-[3px] text-small leading-[1.35] text-[var(--ink-soft)]">
             {fr.patchnotes.note}
           </p>
           <button
@@ -44,10 +44,10 @@ export function PatchnotesSection() {
               }}
             />
             <span>
-              <span className="block font-(family-name:--font-mono) text-[10.5px] leading-none text-[var(--ink-soft)]">
+              <span className="block font-(family-name:--font-mono) text-fine leading-none text-[var(--ink-soft)]">
                 {fr.patchnotes.dateLong(top.date)}
               </span>
-              <span className="mt-1 block font-(family-name:--font-display) text-[15.5px] leading-[1.15] font-bold">
+              <span className="mt-1 block font-(family-name:--font-display) text-lead leading-[1.15] font-bold">
                 {top.title}
               </span>
               {unread.has(top.date) && (
@@ -62,7 +62,7 @@ export function PatchnotesSection() {
               <i className="absolute top-[6px] bottom-[6px] left-[9px] border-l border-(color:--ink)/45" />
               {monthsOf(earlier).map(([month, rows]) => (
                 <li key={month}>
-                  <div className="py-[6px] pl-[22px] text-[9px] leading-none font-semibold tracking-[.18em] text-[var(--ink-soft)] uppercase">
+                  <div className="py-[6px] pl-[22px] text-fine leading-none font-semibold tracking-[.04em] text-[var(--ink-soft)] uppercase">
                     {fr.patchnotes.month(month)}
                   </div>
                   <ol>
@@ -81,11 +81,11 @@ export function PatchnotesSection() {
                                 : { background: 'var(--paper)' }
                             }
                           />
-                          <span className="font-(family-name:--font-mono) text-[10.5px] leading-none text-[var(--ink-soft)]">
+                          <span className="font-(family-name:--font-mono) text-fine leading-none text-[var(--ink-soft)]">
                             {fr.patchnotes.dateDots(note.date)}
                           </span>
                           <span
-                            className={`font-(family-name:--font-display) text-[13px] leading-[1.2] group-hover:underline group-hover:underline-offset-[3px] ${unread.has(note.date) ? 'font-bold' : 'font-medium'}`}
+                            className={`font-(family-name:--font-display) text-body leading-[1.2] group-hover:underline group-hover:underline-offset-[3px] ${unread.has(note.date) ? 'font-bold' : 'font-medium'}`}
                           >
                             {note.title}
                           </span>

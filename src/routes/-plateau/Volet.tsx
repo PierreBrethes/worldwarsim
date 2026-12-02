@@ -52,13 +52,13 @@ function HarvestLines({ ledger, onReplay }: { ledger: string; onReplay: (() => v
           <button
             type="button"
             onClick={onReplay}
-            className="ml-auto cursor-pointer text-[9.5px] tracking-[.14em] uppercase underline underline-offset-2"
+            className="ml-auto cursor-pointer text-fine tracking-[.04em] uppercase underline underline-offset-2"
           >
             {fr.personalBoard.harvestReplay}
           </button>
         )}
       </span>
-      <p className="text-[11px] leading-[1.35] text-[var(--ink-soft)]">{ledger}</p>
+      <p className="text-fine leading-[1.35] text-[var(--ink-soft)]">{ledger}</p>
     </>
   );
 }
@@ -107,7 +107,7 @@ function WorksColumn({
   const note = (
     <p
       title={fr.personalBoard.refundNote}
-      className="text-[11px] leading-[1.3] text-[var(--ink-soft)]"
+      className="text-fine leading-[1.3] text-[var(--ink-soft)]"
     >
       {fr.personalBoard.refundNote}
     </p>
@@ -125,7 +125,7 @@ function WorksColumn({
         <span className="flex items-baseline gap-[8px]">
           <span className="eyebrow">{fr.personalBoard.worksHeader}</span>
           {view.me.hqLevel > 0 && (
-            <small className="truncate text-[11px] text-[var(--ink-soft)]">
+            <small className="truncate text-fine text-[var(--ink-soft)]">
               {fr.personalBoard.hqSpeed(fr.common.levelSpeed(view.me.hqLevel))}
             </small>
           )}
@@ -139,7 +139,7 @@ function WorksColumn({
         }
       >
         {works.length === 0 ? (
-          <p className="text-[11.5px] leading-[1.4] text-[var(--ink-soft)]">
+          <p className="text-small leading-[1.4] text-[var(--ink-soft)]">
             {fr.economy.constructionNone}
           </p>
         ) : (
@@ -161,10 +161,10 @@ function WorksColumn({
                   className="grid min-w-0 leading-[1.15]"
                   title={`${fr.personalBoard.workRank(index + 1, name)} · ${work.regionName}`}
                 >
-                  <b className="text-[12px] font-semibold">
+                  <b className="text-small font-semibold">
                     {fr.personalBoard.workRank(index + 1, name)}
                   </b>
-                  <small className="min-w-0 font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+                  <small className="min-w-0 font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                     {work.regionName}
                     {(running
                       ? (frozen ? fr.personalBoard.frozenTail : fr.personalBoard.runningTail)(
@@ -191,7 +191,7 @@ function WorksColumn({
                       title={fr.economy.queueCancelTitle}
                       aria-label={fr.personalBoard.cancelWork(name)}
                       onClick={() => cancel(work.id)}
-                      className={`cursor-pointer border border-[var(--ink)] px-[6px] py-[2px] text-[10px] font-semibold tracking-[.06em] uppercase hover:border-[var(--critical)] hover:text-[var(--critical)] ${narrow ? FINGER : ''}`}
+                      className={`cursor-pointer border border-[var(--ink)] px-[6px] py-[2px] text-fine font-semibold tracking-[.06em] uppercase hover:border-[var(--critical)] hover:text-[var(--critical)] ${narrow ? FINGER : ''}`}
                     >
                       {fr.economy.queueCancel}
                     </button>
@@ -201,11 +201,11 @@ function WorksColumn({
             ))}
           </ol>
         )}
-        {error !== null && <p className="text-[11px] text-[var(--critical)]">{error}</p>}
+        {error !== null && <p className="text-fine text-[var(--critical)]">{error}</p>}
         {!narrow && note}
       </div>
       {narrow && view.me.hqLevel > 0 && (
-        <small className="text-[11px] text-[var(--ink-soft)]">
+        <small className="text-fine text-[var(--ink-soft)]">
           {fr.personalBoard.hqSpeed(fr.common.levelSpeed(view.me.hqLevel))}
         </small>
       )}
@@ -260,7 +260,7 @@ function LotsColumn({
     >
       <span className="eyebrow">{fr.personalBoard.lotsHeader}</span>
       {commandedChains(view).length === 0 ? (
-        <p className="text-[11.5px] text-[var(--ink-soft)]">{fr.personalBoard.noLots}</p>
+        <p className="text-small text-[var(--ink-soft)]">{fr.personalBoard.noLots}</p>
       ) : (
         <Lots view={view} seat={seat} now={now} observing={observing} />
       )}
@@ -325,7 +325,7 @@ export function StageTabs({
             aria-selected={tab === id}
             aria-controls="stage-tabpanel"
             onClick={() => pick(id)}
-            className={`flex ${FINGER} cursor-pointer items-center justify-center border-b-[3px] text-[10.5px] tracking-[.14em] uppercase ${
+            className={`flex ${FINGER} cursor-pointer items-center justify-center border-b-[3px] text-fine tracking-[.06em] uppercase ${
               tab === id
                 ? 'border-[var(--ink)] font-bold text-[var(--ink)]'
                 : 'border-transparent font-semibold text-[var(--ink-soft)]'

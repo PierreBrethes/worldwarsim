@@ -90,24 +90,20 @@ export function StrategicPointBadge({
     >
       <div className="mt-[7px] flex items-center gap-[9px]">
         {point.holder !== null && <Flag nation={point.holder.nation} width={26} />}
-        <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[var(--ink)]">
+        <span className="min-w-0 flex-1 truncate text-lead font-bold text-[var(--ink)]">
           {fr.points.names[point.key]}
         </span>
       </div>
-      <p className="mt-[6px] font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+      <p className="mt-[6px] font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
         {state}
       </p>
-      <p className="mt-[6px] text-[11.5px] leading-[1.4] text-[var(--ink)] italic">{rule}</p>
+      <p className="mt-[6px] text-small leading-[1.4] text-[var(--ink)] italic">{rule}</p>
       {mine && point.key === 'istanbul' && <Listen seat={seat} nations={nations} />}
       {mine && point.key === 'tangier' && <Trade seat={seat} />}
       {point.holder === null && (
-        <p className="mt-[6px] text-[11.5px] leading-[1.4] text-[var(--ink)]">
-          {fr.points.guarded}
-        </p>
+        <p className="mt-[6px] text-small leading-[1.4] text-[var(--ink)]">{fr.points.guarded}</p>
       )}
-      <p className="mt-[6px] text-[10.5px] leading-[1.4] text-[var(--ink-quiet)]">
-        {fr.points.how}
-      </p>
+      <p className="mt-[6px] text-fine leading-[1.4] text-[var(--ink-quiet)]">{fr.points.how}</p>
       {narrow && onOffer !== undefined && !mine && (
         <StrikeOrders offers={offers} onOffer={onOffer} />
       )}
@@ -115,9 +111,9 @@ export function StrategicPointBadge({
   );
 }
 
-const field = 'border border-[var(--ink)] bg-transparent px-1 py-[2px] text-[11px]';
+const field = 'border border-[var(--ink)] bg-transparent px-1 py-[2px] text-fine';
 const act =
-  'mt-[6px] w-full cursor-pointer border border-[var(--ink)] px-2 py-[4px] text-[10px] font-semibold tracking-[.14em] uppercase';
+  'mt-[6px] w-full cursor-pointer border border-[var(--ink)] px-2 py-[4px] text-fine font-semibold tracking-[.06em] uppercase';
 
 /** **Istanbul** (P11) : deux nations, et le dernier télégramme privé entre elles. */
 function Listen({ seat, nations }: { seat: Seat; nations: ReadonlyArray<string> }) {
@@ -138,8 +134,8 @@ function Listen({ seat, nations }: { seat: Seat; nations: ReadonlyArray<string> 
       .catch((problem: unknown) => setSaid(errorMessage(problem) ?? unexpected(problem)));
   return (
     <section className="mt-[8px] border-t border-(--ink)/30 pt-[6px]">
-      <p className="text-[10px] font-bold tracking-[.16em] uppercase">{fr.points.istanbul.title}</p>
-      <div className="mt-[4px] flex items-center gap-[6px] text-[11px]">
+      <p className="text-fine font-bold tracking-[.06em] uppercase">{fr.points.istanbul.title}</p>
+      <div className="mt-[4px] flex items-center gap-[6px] text-fine">
         {fr.points.istanbul.between}
         <select
           aria-label={fr.points.istanbul.between}
@@ -170,7 +166,7 @@ function Listen({ seat, nations }: { seat: Seat; nations: ReadonlyArray<string> 
       <button type="button" className={act} onClick={read}>
         {fr.points.istanbul.act}
       </button>
-      {said !== null && <p className="mt-[6px] text-[11px] leading-[1.35] italic">{said}</p>}
+      {said !== null && <p className="mt-[6px] text-fine leading-[1.35] italic">{said}</p>}
     </section>
   );
 }
@@ -189,7 +185,7 @@ function Trade({ seat }: { seat: Seat }) {
       })
       .catch((problem: unknown) => setSaid(errorMessage(problem) ?? unexpected(problem)));
   const pick = (value: ResourceKey, set: (key: ResourceKey) => void, label: string) => (
-    <label className="flex items-center gap-[4px] text-[11px]">
+    <label className="flex items-center gap-[4px] text-fine">
       {label}
       <select
         className={field}
@@ -206,7 +202,7 @@ function Trade({ seat }: { seat: Seat }) {
   );
   return (
     <section className="mt-[8px] border-t border-(--ink)/30 pt-[6px]">
-      <p className="text-[10px] font-bold tracking-[.16em] uppercase">{fr.points.tangier.title}</p>
+      <p className="text-fine font-bold tracking-[.06em] uppercase">{fr.points.tangier.title}</p>
       <div className="mt-[4px] flex flex-wrap gap-[8px]">
         {pick(give, setGive, fr.points.tangier.give)}
         {pick(get, setGet, fr.points.tangier.get)}
@@ -214,7 +210,7 @@ function Trade({ seat }: { seat: Seat }) {
       <button type="button" className={act} onClick={exchange}>
         {fr.points.tangier.act(TANGIER_LOT.give, TANGIER_LOT.get)}
       </button>
-      {said !== null && <p className="mt-[6px] text-[11px] italic">{said}</p>}
+      {said !== null && <p className="mt-[6px] text-fine italic">{said}</p>}
     </section>
   );
 }

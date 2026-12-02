@@ -176,22 +176,22 @@ function Finder({
                 go(found[active]);
               }
             }}
-            className="w-[150px] bg-transparent text-[13px] outline-none placeholder:text-[var(--ink-soft)]"
+            className="w-[150px] bg-transparent text-body outline-none placeholder:text-[var(--ink-soft)]"
           />
-          <kbd className="border border-[var(--ink-soft)] px-[5px] font-(family-name:--font-mono) text-[11px] leading-[16px] text-[var(--ink-soft)]">
+          <kbd className="border border-[var(--ink-soft)] px-[5px] font-(family-name:--font-mono) text-fine leading-[16px] text-[var(--ink-soft)]">
             {fr.placeStrip.searchKey}
           </kbd>
         </label>
         {reading !== null && (
           <div className="flex items-baseline gap-[8px] border-l border-[var(--ink)] px-[12px] pt-[9px] whitespace-nowrap">
-            <span className="text-[11px] font-semibold tracking-[.14em] text-[var(--ink-soft)] uppercase">
+            <span className="text-fine font-semibold tracking-[.14em] text-[var(--ink-soft)] uppercase">
               {fr.placeStrip.underCursor}
             </span>
-            <b className="text-[13px] font-bold">{reading.place}</b>
+            <b className="text-body font-bold">{reading.place}</b>
             {[reading.country, reading.held, ...reading.deposits].map(
               (part) =>
                 part !== null && (
-                  <span key={part} className="text-[13px] text-[var(--ink-soft)]">
+                  <span key={part} className="text-body text-[var(--ink-soft)]">
                     · {part}
                   </span>
                 ),
@@ -204,7 +204,7 @@ function Finder({
           id={listId}
           role="listbox"
           aria-label={fr.placeStrip.results}
-          className="float paper-grain absolute top-full left-0 mt-[4px] w-[340px] border border-[var(--ink)] text-[13px] text-[var(--ink)]"
+          className="float paper-grain absolute top-full left-0 mt-[4px] w-[340px] border border-[var(--ink)] text-body text-[var(--ink)]"
         >
           {found.length === 0 && (
             <li className="px-[10px] py-[7px] text-[var(--ink-soft)]">{fr.placeStrip.none}</li>
@@ -225,7 +225,7 @@ function Finder({
               }`}
             >
               <b className="shrink-0 font-bold">{place.name}</b>
-              <span className="min-w-0 truncate text-[11px] tracking-[.1em] text-[var(--ink-soft)] uppercase">
+              <span className="min-w-0 truncate text-fine tracking-[.1em] text-[var(--ink-soft)] uppercase">
                 {fr.placeStrip.kinds[place.kind]}
                 {place.country === null ? '' : ` · ${countryLabel(place.country)}`}
               </span>
@@ -256,7 +256,7 @@ function Scale({ store }: { store: ScaleStore }) {
       >
         <span className="absolute inset-y-0 left-0 w-1/2 bg-[var(--ink)]" />
       </span>
-      <span className="font-(family-name:--font-mono) text-[12px] whitespace-nowrap">
+      <span className="font-(family-name:--font-mono) text-small whitespace-nowrap">
         {fr.placeStrip.scale(bar.km)}
         <span className="text-[var(--ink-soft)]">
           {' · '}

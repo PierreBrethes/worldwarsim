@@ -99,10 +99,10 @@ export function UnderwayColumn({
           keepUnderwayFolded(!folded);
           setFolded(!folded);
         }}
-        className="paper-grain flex h-[28px] cursor-pointer items-center gap-[7px] border border-[var(--ink)] px-[9px] text-[9.5px] font-semibold tracking-[.18em] text-[var(--ink-soft)] uppercase float"
+        className="paper-grain flex h-[28px] cursor-pointer items-center gap-[7px] border border-[var(--ink)] px-[9px] text-fine font-semibold tracking-[.04em] text-[var(--ink-soft)] uppercase float"
       >
         {fr.underway.header}
-        <span className="font-(family-name:--font-mono) text-[11px] tracking-normal text-[var(--ink)]">
+        <span className="font-(family-name:--font-mono) text-fine tracking-normal text-[var(--ink)]">
           {lines.length}
         </span>
         <span aria-hidden className="tracking-normal text-[var(--ink)]">
@@ -129,11 +129,11 @@ export function UnderwayColumn({
             <span
               className={`flex min-w-0 flex-col gap-[3px] font-(family-name:--font-mono) leading-none font-medium ${
                 line.moving ? 'text-[var(--notable-paper)]' : 'text-[var(--ink)]'
-              } ${open ? 'text-[14px]' : 'text-[13px]'}`}
+              } ${open ? 'text-lead' : 'text-body'}`}
             >
               {open ? asDuration(minutesLeft) : asShortDuration(minutesLeft)}
               {open && (
-                <span className="truncate font-(family-name:--font-body) text-[9.5px] leading-[1.1] font-normal tracking-[.06em] text-[var(--ink-soft)] uppercase">
+                <span className="truncate font-(family-name:--font-body) text-fine leading-[1.1] font-normal tracking-[.06em] text-[var(--ink-soft)] uppercase">
                   {line.label}
                 </span>
               )}
@@ -148,7 +148,7 @@ export function UnderwayColumn({
             <button
               type="button"
               onClick={() => onRecall(recall)}
-              className="paper-grain float h-[44px] cursor-pointer border border-[var(--ink)] px-[8px] text-[9.5px] tracking-[.14em] uppercase"
+              className="paper-grain float h-[44px] cursor-pointer border border-[var(--ink)] px-[8px] text-fine tracking-[.04em] uppercase"
             >
               {fr.patrol.recall}
             </button>

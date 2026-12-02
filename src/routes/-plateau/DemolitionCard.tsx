@@ -90,15 +90,15 @@ export function DemolitionCard({
     >
       <div className="float paper-grain border border-[var(--ink)] p-[3px]">
         <div className="border border-(color:--ink)/40 px-[11px] pt-[9px] pb-[11px] text-[var(--ink)]">
-          <div className="text-[9px] tracking-[.2em] text-[var(--critical)] uppercase">
+          <div className="text-fine tracking-[.04em] text-[var(--critical)] uppercase">
             {fr.demolition.kicker}
           </div>
-          <h3 className="mt-[3px] font-(family-name:--font-display) text-[18px] leading-[1.15] font-extrabold">
+          <h3 className="mt-[3px] font-(family-name:--font-display) text-title leading-[1.15] font-extrabold">
             {fr.demolition.heading(building.name, building.level)}
           </h3>
           <div className="my-[9px] h-px bg-[var(--ink)] opacity-55" />
 
-          <ul className="font-(family-name:--font-mono) text-[11.5px] leading-[1.7]">
+          <ul className="font-(family-name:--font-mono) text-small leading-[1.7]">
             <li>{fr.demolition.freed(regionName)}</li>
             {queued !== undefined && (
               <li>
@@ -120,10 +120,10 @@ export function DemolitionCard({
               lire avant le clic, pas se découvrir au bandeau. */}
           {clipping.length > 0 && (
             <div className="mt-[7px] border-t border-(color:--ink)/40 pt-[6px]">
-              <div className="text-[10.5px] tracking-[.1em] text-[var(--critical)] uppercase">
+              <div className="text-fine tracking-[.1em] text-[var(--critical)] uppercase">
                 {fr.demolition.clipping}
               </div>
-              <div className="mt-[3px] flex flex-wrap gap-x-[10px] font-(family-name:--font-mono) text-[11px]">
+              <div className="mt-[3px] flex flex-wrap gap-x-[10px] font-(family-name:--font-mono) text-fine">
                 {clipping.map((line) => (
                   <span key={line.resource}>
                     {fr.demolition.clippingLine(fr.resources[line.resource], Math.floor(line.lost))}
@@ -136,11 +136,11 @@ export function DemolitionCard({
           {/* La phrase de la décision 5a, à part et en dernier : c'est ce qu'on lit juste avant
               d'appuyer. L'acier reste perdu sous l'Évacuation (ADR 0039 §5) : la réserve s'ajoute
               dessous, elle ne remplace pas la phrase. */}
-          <p className="mt-[8px] border-t border-(color:--ink)/40 pt-[6px] text-[11px] leading-[1.4] text-[var(--critical)]">
+          <p className="mt-[8px] border-t border-(color:--ink)/40 pt-[6px] text-fine leading-[1.4] text-[var(--critical)]">
             {fr.demolition.noRefund}
           </p>
           {evacuation !== null && (
-            <p className="mt-[3px] text-[11px] leading-[1.4] font-semibold text-[var(--ink)]">
+            <p className="mt-[3px] text-fine leading-[1.4] font-semibold text-[var(--ink)]">
               {evacuation.unchanged
                 ? fr.demolition.keptUnchanged(evacuation.level)
                 : fr.demolition.kept(evacuation.level)}
@@ -148,7 +148,7 @@ export function DemolitionCard({
           )}
 
           {error && (
-            <p className="mt-[9px] border border-[var(--critical)] px-2 py-[5px] text-[11.5px] text-[var(--ink)]">
+            <p className="mt-[9px] border border-[var(--critical)] px-2 py-[5px] text-small text-[var(--ink)]">
               {error}
             </p>
           )}
@@ -157,14 +157,14 @@ export function DemolitionCard({
             type="button"
             disabled={razing}
             onClick={raze}
-            className="mt-[10px] w-full cursor-pointer border border-[var(--critical)] bg-[var(--critical)] px-[10px] py-[8px] text-[11px] tracking-[.18em] text-[var(--paper)] uppercase hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-[10px] w-full cursor-pointer border border-[var(--critical)] bg-[var(--critical)] px-[10px] py-[8px] text-fine tracking-[.18em] text-[var(--paper)] uppercase hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {fr.demolition.submit}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="mt-[6px] w-full cursor-pointer border border-(color:--ink)/40 px-[10px] py-[5px] text-[10px] tracking-[.16em] text-[var(--ink-soft)] uppercase hover:bg-(--ink)/7"
+            className="mt-[6px] w-full cursor-pointer border border-(color:--ink)/40 px-[10px] py-[5px] text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase hover:bg-(--ink)/7"
           >
             {fr.demolition.cancel}
           </button>

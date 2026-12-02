@@ -29,12 +29,12 @@ export function HelpMark({ children }: { children: ReactNode }) {
         title={fr.common.help}
         className="block cursor-pointer list-none [&::-webkit-details-marker]:hidden"
       >
-        <span className="grid h-[16px] w-[16px] place-items-center border border-(color:--ink)/50 font-(family-name:--font-display) text-[11px] leading-none text-[var(--ink-soft)] hover:border-[var(--ink)] hover:text-[var(--ink)]">
+        <span className="grid h-[16px] w-[16px] place-items-center border border-(color:--ink)/50 font-(family-name:--font-display) text-fine leading-none text-[var(--ink-soft)] hover:border-[var(--ink)] hover:text-[var(--ink)]">
           ?
         </span>
       </summary>
       <span
-        className={`float absolute z-20 block max-w-[70vw] border border-[var(--ink)] bg-[var(--paper)] px-3 py-[8px] text-left font-(family-name:--font-body) text-[12px] leading-[1.45] font-normal tracking-normal text-[var(--ink-soft)] normal-case italic ${
+        className={`float absolute z-20 block max-w-[70vw] border border-[var(--ink)] bg-[var(--paper)] px-3 py-[8px] text-left font-(family-name:--font-body) text-small leading-[1.45] font-normal tracking-normal text-[var(--ink-soft)] normal-case italic ${
           side.leftward ? 'right-0' : 'left-0'
         } ${side.upward ? 'bottom-[calc(100%+6px)]' : 'top-[calc(100%+6px)]'}`}
         style={{ width: NOTE_WIDTH }}

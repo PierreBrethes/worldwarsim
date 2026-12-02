@@ -58,14 +58,14 @@ export function BriefingSheet({
         <article className="paper-grain w-[880px] max-w-full border border-[var(--ink)] text-[var(--ink)] float">
           <div className="flex items-baseline justify-between gap-5 px-[26px] pt-[11px] pb-[7px]">
             <span className="eyebrow">{fr.briefing.kicker}</span>
-            <span className="font-(family-name:--font-mono) text-[10px] tracking-[.14em] text-[var(--ink-note)]">
+            <span className="font-(family-name:--font-mono) text-fine tracking-[.06em] text-[var(--ink-note)]">
               {fr.briefing.subtitle}
             </span>
           </div>
 
           <div className="h-[3px] border-y border-[var(--ink)] bg-[var(--ink)]" />
 
-          <h1 className="px-[26px] pt-[18px] pb-[14px] text-center font-(family-name:--font-display) text-[38px] leading-[.95] font-extrabold tracking-[.03em] uppercase">
+          <h1 className="px-[26px] pt-[18px] pb-[14px] text-center font-(family-name:--font-display) text-display leading-[.95] font-extrabold tracking-[.03em] uppercase">
             {fr.briefing.header}
           </h1>
 
@@ -90,13 +90,13 @@ export function BriefingSheet({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-[var(--ink)] px-[26px] py-[14px]">
-            <p className="text-[11.5px] text-[var(--ink-soft)] italic">{fr.briefing.foot}</p>
+            <p className="text-small text-[var(--ink-soft)] italic">{fr.briefing.foot}</p>
             <button
               type="button"
               autoFocus
               title={fr.briefing.dismissTitle}
               onClick={onDismiss}
-              className="-rotate-[6deg] cursor-pointer border-2 border-[rgba(157,70,56,.62)] px-[18px] pt-[7px] pb-[6px] font-(family-name:--font-display) text-[15px] tracking-[.24em] text-[rgba(157,70,56,.72)] uppercase hover:border-[var(--critical)] hover:text-[var(--critical)]"
+              className="-rotate-[6deg] cursor-pointer border-2 border-[rgba(157,70,56,.62)] px-[18px] pt-[7px] pb-[6px] font-(family-name:--font-display) text-lead tracking-[.24em] text-[rgba(157,70,56,.72)] uppercase hover:border-[var(--critical)] hover:text-[var(--critical)]"
             >
               {fr.briefing.dismiss}
             </button>
@@ -111,14 +111,14 @@ export function BriefingSheet({
 function Column({ title, lines }: { title: string; lines: ReadonlyArray<string> }) {
   return (
     <section className="border-b border-(color:--ink)/22 px-[22px] py-[16px] last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0">
-      <h2 className="border-b border-[var(--ink)] pb-[6px] font-(family-name:--font-display) text-[15px] leading-none font-extrabold tracking-[.05em] uppercase">
+      <h2 className="border-b border-[var(--ink)] pb-[6px] font-(family-name:--font-display) text-lead leading-none font-extrabold tracking-[.05em] uppercase">
         {title}
       </h2>
       <ul className="mt-[11px] flex flex-col gap-[9px]">
         {lines.map((line) => (
           <li
             key={line}
-            className="border-l-2 border-(color:--ink)/28 pl-[9px] text-[12.5px] leading-[1.45] text-[var(--ink)]"
+            className="border-l-2 border-(color:--ink)/28 pl-[9px] text-body leading-[1.45] text-[var(--ink)]"
           >
             {line}
           </li>

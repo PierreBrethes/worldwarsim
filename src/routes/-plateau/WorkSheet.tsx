@@ -39,7 +39,7 @@ export function WorkSheet({
     <BottomSheet
       title={name}
       aside={
-        <span className="min-w-0 truncate text-[12px] text-[var(--ink-soft)]">
+        <span className="min-w-0 truncate text-small text-[var(--ink-soft)]">
           {work.regionName}
         </span>
       }
@@ -49,29 +49,29 @@ export function WorkSheet({
       keepsSelection
     >
       <div className="grid gap-[8px] px-4 py-[12px]">
-        <p className="text-[13px] font-bold">
+        <p className="text-body font-bold">
           {running
             ? `${fr.personalBoard.workSiteHead} · ${countdownLabel(left * 60_000)}`
             : `${fr.personalBoard.workSiteRank(index + 1)} · ${countdownLabel(total * 60_000)}`}
         </p>
-        <p className="text-[12.5px] leading-[1.4] text-[var(--ink-soft)]">
+        <p className="text-body leading-[1.4] text-[var(--ink-soft)]">
           {fr.personalBoard.workSiteNothing}
         </p>
         {refusal !== null ? (
-          <p className="text-[12px] leading-[1.4] text-[var(--ink-soft)]">{fr.errors[refusal]()}</p>
+          <p className="text-small leading-[1.4] text-[var(--ink-soft)]">{fr.errors[refusal]()}</p>
         ) : (
           !view.me.defeated && (
             <button
               type="button"
               title={fr.economy.queueCancelTitle}
               onClick={() => cancel(work.id)}
-              className="min-h-[44px] w-full cursor-pointer border border-[var(--ink)] px-[12px] text-[11px] font-bold tracking-[.16em] uppercase"
+              className="min-h-[44px] w-full cursor-pointer border border-[var(--ink)] px-[12px] text-fine font-bold tracking-[.16em] uppercase"
             >
               {fr.economy.queueCancel}
             </button>
           )
         )}
-        {error !== null && <p className="text-[11px] text-[var(--critical)]">{error}</p>}
+        {error !== null && <p className="text-fine text-[var(--critical)]">{error}</p>}
       </div>
     </BottomSheet>
   );

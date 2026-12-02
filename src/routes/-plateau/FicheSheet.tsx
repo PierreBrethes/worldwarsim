@@ -66,7 +66,7 @@ export function FicheSheet({
               role="tab"
               aria-selected={tab === one.id}
               onClick={() => onTab(one.id)}
-              className={`flex cursor-pointer items-center justify-center gap-[6px] border-b-[3px] text-[10.5px] tracking-[.12em] uppercase ${
+              className={`flex cursor-pointer items-center justify-center gap-[6px] border-b-[3px] text-fine tracking-[.06em] uppercase ${
                 tab === one.id
                   ? 'border-[var(--ink)] font-bold text-[var(--ink)]'
                   : 'border-transparent font-semibold text-[var(--ink-soft)]'
@@ -74,7 +74,7 @@ export function FicheSheet({
             >
               {one.label}
               {one.count !== undefined && (
-                <span className="font-(family-name:--font-mono) text-[11px] tracking-normal">
+                <span className="font-(family-name:--font-mono) text-fine tracking-normal">
                   {one.count}
                 </span>
               )}
@@ -87,7 +87,7 @@ export function FicheSheet({
           onClick={() => setHeight('half')}
           className="paper-grain flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border-b border-[var(--ink)] px-4 py-[6px] text-left"
         >
-          <span className="min-w-0 flex-1 text-[12px] leading-[1.3]">{summary}</span>
+          <span className="min-w-0 flex-1 text-small leading-[1.3]">{summary}</span>
           <span aria-hidden>▴</span>
         </button>
       )}

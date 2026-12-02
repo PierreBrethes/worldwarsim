@@ -122,7 +122,7 @@ export function NextActions({
 
   if (count === 0) {
     return frame === 'sheet' ? (
-      <p className="px-4 py-[14px] text-[13px] text-[var(--ink-soft)] italic">
+      <p className="px-4 py-[14px] text-body text-[var(--ink-soft)] italic">
         {fr.nextActions.nothing}
       </p>
     ) : null;
@@ -144,7 +144,7 @@ export function NextActions({
         {/* At the desk the card's own fold is the only one (Pierre, 10/10): two "replier" one
             above the other fought over the same gesture. */}
         {frame === 'card' ? (
-          <p className="border-b border-(color:--ink)/18 px-[13px] py-[8px] text-[13px] leading-[1.25]">
+          <p className="border-b border-(color:--ink)/18 px-[13px] py-[8px] text-body leading-[1.25]">
             {action.label}
           </p>
         ) : (
@@ -202,10 +202,10 @@ export function NextActions({
           folded ? '' : 'outline-2 outline-offset-[3px] outline-[var(--ink)]'
         }`}
       >
-        <span className="font-(family-name:--font-display) text-[21px] leading-none font-bold">
+        <span className="font-(family-name:--font-display) text-title leading-none font-bold">
           {count}
         </span>
-        <span className="text-[7.5px] leading-none font-semibold tracking-[.1em] uppercase">
+        <span className="text-fine leading-none font-semibold tracking-[.04em] uppercase">
           {fr.rail.todo}
         </span>
       </button>
@@ -243,10 +243,10 @@ export function NextActions({
         >
           <div className="flex items-end gap-2 border-b-2 border-[var(--ink)] px-[13px] pt-[9px] pb-2">
             <div className="grid min-w-0 flex-1 gap-[5px]">
-              <span className="text-[10px] leading-none font-semibold tracking-[.14em] text-[var(--ink-soft)] uppercase">
+              <span className="text-fine leading-none font-semibold tracking-[.06em] text-[var(--ink-soft)] uppercase">
                 {fr.nextActions.count(count)}
               </span>
-              <h2 className="font-(family-name:--font-display) text-[18px] leading-[1.05] font-bold">
+              <h2 className="font-(family-name:--font-display) text-title leading-[1.05] font-bold">
                 {fr.nextActions.header}
               </h2>
             </div>
@@ -254,7 +254,7 @@ export function NextActions({
               type="button"
               aria-expanded
               onClick={fold}
-              className="cursor-pointer font-(family-name:--font-mono) text-[11px] tracking-[.12em] text-[var(--ink)] uppercase underline-offset-2 hover:underline"
+              className="cursor-pointer font-(family-name:--font-mono) text-fine tracking-[.12em] text-[var(--ink)] uppercase underline-offset-2 hover:underline"
             >
               {fr.nextActions.fold}
             </button>
@@ -323,13 +323,13 @@ function Row({
       className="flex w-full cursor-pointer items-baseline gap-2 border-b border-(color:--ink)/18 px-[13px] py-[8px] text-left last:border-b-0 hover:bg-(--ink)/7"
     >
       <span
-        className={`min-w-0 flex-1 text-[13px] leading-[1.25] ${
+        className={`min-w-0 flex-1 text-body leading-[1.25] ${
           action.kind === 'siteUnderCapture' ? 'text-[var(--critical)]' : 'text-[var(--ink)]'
         }`}
       >
         {action.label}
       </span>
-      <span className="shrink-0 text-[10px] tracking-[.12em] text-[var(--ink-soft)] uppercase">
+      <span className="shrink-0 text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
         {leads ? `${destination} ›` : destination}
       </span>
     </button>

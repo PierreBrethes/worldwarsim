@@ -76,10 +76,10 @@ export function LotControl({
 
   return (
     <div className="shrink-0 border-y border-(color:--ink)/28 bg-(--ink)/[.035] px-4 py-[10px]">
-      <p className="mb-[6px] text-[10px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+      <p className="mb-[6px] text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
         {fr.buildings[chain.by]} — {fr.economy.lot.commandsItself}
       </p>
-      <p className="mb-[8px] flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px]">
+      <p className="mb-[8px] flex flex-wrap items-baseline gap-x-3 gap-y-1 text-small">
         <span className="text-[var(--ink-soft)]">{fr.economy.lot.activeLine}</span>
         <b>{fr.resources[running || delivered ? chain.output : line.output]}</b>
         <span className="font-(family-name:--font-mono)">
@@ -100,7 +100,7 @@ export function LotControl({
       {running ? (
         <>
           <Gauge filled={order.produced / order.ordered} height={12} />
-          <div className="mt-[7px] flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[12.5px]">
+          <div className="mt-[7px] flex flex-wrap items-baseline gap-x-4 gap-y-1 text-body">
             <span className="text-[var(--ink)]">
               {fr.economy.lot.progress(order.produced, order.ordered, lotLabel)}
             </span>
@@ -118,14 +118,14 @@ export function LotControl({
               <button
                 type="button"
                 onClick={() => send(drop({ ...seat, chain: chain.by }))}
-                className="ml-auto cursor-pointer border border-[var(--critical)] px-[11px] py-[5px] text-[9px] tracking-[.16em] text-[var(--critical)] uppercase hover:bg-[var(--critical)] hover:text-[var(--paper)]"
+                className="ml-auto cursor-pointer border border-[var(--critical)] px-[11px] py-[5px] text-fine tracking-[.04em] text-[var(--critical)] uppercase hover:bg-[var(--critical)] hover:text-[var(--paper)]"
               >
                 {fr.economy.lot.cancel}
               </button>
             )}
           </div>
           {!observing && (
-            <p className="mt-[6px] max-w-[80ch] text-[11px] leading-[1.45] text-[var(--ink-soft)]">
+            <p className="mt-[6px] max-w-[80ch] text-fine leading-[1.45] text-[var(--ink-soft)]">
               {fr.economy.lot.cancelNote}
             </p>
           )}
@@ -150,11 +150,11 @@ export function LotControl({
             className="w-full cursor-pointer accent-[var(--ink)]"
           />
           <div className="mt-[6px] flex flex-wrap items-baseline gap-x-3">
-            <span className="font-(family-name:--font-display) text-[28px] leading-none font-extrabold text-[var(--ink)]">
+            <span className="font-(family-name:--font-display) text-head leading-none font-extrabold text-[var(--ink)]">
               {wanted}
             </span>
-            <span className="text-[12.5px] text-[var(--ink-soft)]">{outputLabel}</span>
-            <span className="ml-auto text-[11.5px] text-[var(--ink-soft)]">
+            <span className="text-body text-[var(--ink-soft)]">{outputLabel}</span>
+            <span className="ml-auto text-small text-[var(--ink-soft)]">
               {fr.economy.lot.maxOf(maxOrder, inputLabel)}
             </span>
           </div>
@@ -187,21 +187,21 @@ export function LotControl({
                 onClick={() =>
                   send(place({ ...seat, chain: chain.by, line: line.output, quantity: wanted }))
                 }
-                className="cursor-pointer bg-[var(--ink)] px-[15px] py-[8px] text-[9px] tracking-[.18em] text-[var(--paper)] uppercase"
+                className="cursor-pointer bg-[var(--ink)] px-[15px] py-[8px] text-fine tracking-[.04em] text-[var(--paper)] uppercase"
               >
                 {fr.economy.lot.launch}
               </button>
             ) : (
-              <span className="text-[11.5px] text-[var(--critical)]">{fr.economy.lot.empty}</span>
+              <span className="text-small text-[var(--critical)]">{fr.economy.lot.empty}</span>
             )}
             <button
               type="button"
               onClick={() => setSizing(false)}
-              className="cursor-pointer border border-[var(--ink)] px-[11px] py-[6px] text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              className="cursor-pointer border border-[var(--ink)] px-[11px] py-[6px] text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.economy.lot.close}
             </button>
-            <span className="max-w-[52ch] text-[11px] leading-[1.45] text-[var(--ink-soft)]">
+            <span className="max-w-[52ch] text-fine leading-[1.45] text-[var(--ink-soft)]">
               {fr.economy.lot.once}
             </span>
           </div>
@@ -218,10 +218,10 @@ export function LotControl({
           />
           {delivered && (
             <>
-              <span className="border border-[var(--ink)] px-[7px] py-[2px] text-[10px] tracking-[.14em] text-[var(--ink)] uppercase">
+              <span className="border border-[var(--ink)] px-[7px] py-[2px] text-fine tracking-[.06em] text-[var(--ink)] uppercase">
                 {fr.economy.lot.done}
               </span>
-              <span className="text-[12.5px] font-semibold text-[var(--ink)]">
+              <span className="text-body font-semibold text-[var(--ink)]">
                 {fr.economy.lot.delivered(order.ordered, lotLabel)}
               </span>
             </>
@@ -230,21 +230,21 @@ export function LotControl({
               aucun bouton — offrir « commander un lot » là où le serveur refuserait serait la
               seule promesse fausse de la fenêtre. */}
           {line.lockedBy !== null ? (
-            <span className="text-[12px] text-[var(--critical)]">
+            <span className="text-small text-[var(--critical)]">
               {researchRequired(line.lockedBy)}
             </span>
           ) : maxOrder <= 0 ? (
             <>
-              <span className="text-[12px] text-[var(--critical)]">
+              <span className="text-small text-[var(--critical)]">
                 {fr.economy.lot.impossible(inputLabel)}
               </span>
-              <span className="ml-auto max-w-[52ch] text-right text-[11px] leading-[1.45] text-[var(--critical)]">
+              <span className="ml-auto max-w-[52ch] text-right text-fine leading-[1.45] text-[var(--critical)]">
                 {fr.economy.lot.bottleneck(aBuilding(PRODUCER_OF[input.resource]), inputLabel)}
               </span>
             </>
           ) : (
             <>
-              <span className="text-[12px] text-[var(--ink-soft)]">
+              <span className="text-small text-[var(--ink-soft)]">
                 {delivered
                   ? fr.economy.lot.doneNote(fr.buildings[chain.by], inputLabel)
                   : fr.economy.lot.keepsAvailable(inputLabel)}
@@ -256,7 +256,7 @@ export function LotControl({
                     setError(null);
                     setSizing(true);
                   }}
-                  className="ml-auto cursor-pointer bg-[var(--ink)] px-[15px] py-[8px] text-[9px] tracking-[.18em] text-[var(--paper)] uppercase"
+                  className="ml-auto cursor-pointer bg-[var(--ink)] px-[15px] py-[8px] text-fine tracking-[.04em] text-[var(--paper)] uppercase"
                 >
                   {fr.economy.lot.order}
                 </button>
@@ -265,7 +265,7 @@ export function LotControl({
           )}
         </div>
       )}
-      {error !== null && <p className="mt-[6px] text-[11.5px] text-[var(--critical)]">{error}</p>}
+      {error !== null && <p className="mt-[6px] text-small text-[var(--critical)]">{error}</p>}
     </div>
   );
 }
@@ -283,7 +283,7 @@ function LinePicker({
 }) {
   return (
     <div className="mb-[8px] flex flex-wrap items-center gap-2">
-      <span className="text-[10px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+      <span className="text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
         {fr.economy.lot.line}
       </span>
       {lines.map((candidate) => (
@@ -292,7 +292,7 @@ function LinePicker({
           type="button"
           aria-pressed={candidate.output === current}
           onClick={() => onPick(candidate.output)}
-          className={`cursor-pointer border border-[var(--ink)] px-[10px] py-[4px] text-[9px] tracking-[.16em] uppercase ${
+          className={`cursor-pointer border border-[var(--ink)] px-[10px] py-[4px] text-fine tracking-[.04em] uppercase ${
             candidate.output === current
               ? 'bg-[var(--ink)] text-[var(--paper)]'
               : 'text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]'
@@ -318,7 +318,7 @@ function Reading({
   return (
     <div className="min-w-[110px] flex-1 border-l border-(color:--ink)/30 py-[9px] pl-3 first:border-l-0 first:pl-0">
       <div className="eyebrow">{label}</div>
-      <div className="mt-[3px] font-(family-name:--font-mono) text-[14px]" style={{ color: ink }}>
+      <div className="mt-[3px] font-(family-name:--font-mono) text-lead" style={{ color: ink }}>
         {children}
       </div>
     </div>

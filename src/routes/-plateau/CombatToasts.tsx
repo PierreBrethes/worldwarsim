@@ -135,7 +135,7 @@ function CombatToast({
   }, [leaving, animated, id, onGone]);
 
   const alarm = isAlarm(dispatch.kind);
-  const action = `${narrow ? 'min-h-[44px]' : 'min-h-[36px]'} cursor-pointer border border-[var(--ink)] px-3 text-[10.5px] font-semibold tracking-[.16em] uppercase`;
+  const action = `${narrow ? 'min-h-[44px]' : 'min-h-[36px]'} cursor-pointer border border-[var(--ink)] px-3 text-fine font-semibold tracking-[.06em] uppercase`;
   return (
     <div
       role="status"
@@ -160,7 +160,7 @@ function CombatToast({
           tone={alarm ? 'critical' : 'ink'}
           size="small"
         />
-        <span className="flex-1 font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+        <span className="flex-1 font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
           {dispatch.t}
         </span>
         <button
@@ -168,13 +168,13 @@ function CombatToast({
           onClick={() => onDismiss(id)}
           title={fr.combatToast.close}
           aria-label={fr.combatToast.close}
-          className={`${narrow ? 'min-h-[44px] min-w-[44px]' : 'min-h-[28px] min-w-[28px]'} shrink-0 cursor-pointer border border-[var(--ink)] text-[11px] leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)]`}
+          className={`${narrow ? 'min-h-[44px] min-w-[44px]' : 'min-h-[28px] min-w-[28px]'} shrink-0 cursor-pointer border border-[var(--ink)] text-fine leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)]`}
         >
           ×
         </button>
       </div>
       <p
-        className="font-(family-name:--font-display) text-[15px] leading-[1.25] font-bold text-pretty break-words"
+        className="font-(family-name:--font-display) text-lead leading-[1.25] font-bold text-pretty break-words"
         style={{ color: alarm ? 'var(--critical)' : 'var(--ink)' }}
       >
         {dispatch.text}

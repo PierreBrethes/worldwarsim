@@ -86,7 +86,7 @@ export function HandSheet({
    *  coupée par l'aperçu. */
   const hint = narrow ? null : (
     <p
-      className={`mt-[6px] text-[11px] leading-[1.35] text-[var(--notable-paper)] ${
+      className={`mt-[6px] text-fine leading-[1.35] text-[var(--notable-paper)] ${
         view.mode === 'blitz' ? '' : 'truncate'
       }`}
     >
@@ -100,7 +100,7 @@ export function HandSheet({
   const orders = (
     <>
       {stood !== undefined && (
-        <p className="mt-[6px] text-[10.5px] leading-[1.4] text-[var(--critical)]">
+        <p className="mt-[6px] text-fine leading-[1.4] text-[var(--critical)]">
           {stood.text}
           <span className="block text-[var(--ink-quiet)]">{stood.reread}</span>
         </p>
@@ -147,8 +147,8 @@ export function HandSheet({
         <div className="mt-[6px] flex items-center gap-[8px]">
           <UnitSprite nation={view.me.nation} role={unit.role} height={28} width={40} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-bold">{roleLabel(unit.role, 1)}</span>
-            <span className="block font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+            <span className="block truncate text-body font-bold">{roleLabel(unit.role, 1)}</span>
+            <span className="block font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
               {fr.troops.strength(unit.strength, unit.nominalStrength)}
             </span>
           </span>
@@ -161,17 +161,17 @@ export function HandSheet({
               );
               return (
                 <li key={passenger.id} className="flex items-center gap-[8px] py-[2px]">
-                  <span className="min-w-0 flex-1 truncate text-[11.5px]">
+                  <span className="min-w-0 flex-1 truncate text-small">
                     {fr.hand.aboard} · {roleLabel(passenger.role, 1)}
                   </span>
                   {offer?.refusal != null && (
-                    <span className="text-[10.5px] text-[var(--critical)]">{offer.refusal}</span>
+                    <span className="text-fine text-[var(--critical)]">{offer.refusal}</span>
                   )}
                   {offer !== undefined && offer.refusal === null && (
                     <button
                       type="button"
                       onClick={() => onOffer(offer)}
-                      className={`cursor-pointer border border-[var(--ink)] px-[8px] ${narrow ? 'min-h-[44px]' : 'py-[3px]'} text-[9.5px] tracking-[.14em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]`}
+                      className={`cursor-pointer border border-[var(--ink)] px-[8px] ${narrow ? 'min-h-[44px]' : 'py-[3px]'} text-fine tracking-[.04em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]`}
                     >
                       {fr.hand.disembark}
                     </button>
@@ -182,7 +182,7 @@ export function HandSheet({
           </ul>
         )}
         {!supplied && (
-          <p className="mt-[4px] font-(family-name:--font-mono) text-[10.5px] text-[var(--critical)]">
+          <p className="mt-[4px] font-(family-name:--font-mono) text-fine text-[var(--critical)]">
             {fr.troops.unsupplied(UPKEEP_UNSUPPLIED_MULTIPLIER)}
           </p>
         )}
@@ -201,7 +201,7 @@ export function HandSheet({
   };
   const disembarkable = new Set(standing.flatMap((offer) => offer.troopIds));
   const unsupplied = !supplied && (
-    <p className="mt-[6px] font-(family-name:--font-mono) text-[10.5px] text-[var(--critical)]">
+    <p className="mt-[6px] font-(family-name:--font-mono) text-fine text-[var(--critical)]">
       {fr.troops.unsupplied(UPKEEP_UNSUPPLIED_MULTIPLIER)}
     </p>
   );
@@ -212,7 +212,7 @@ export function HandSheet({
         kicker={fr.hand.kicker(place)}
         aside={
           <>
-            <span className="border border-(color:--ink)/45 px-[5px] text-[9px] tracking-[.14em] text-[var(--ink-soft)] uppercase">
+            <span className="border border-(color:--ink)/45 px-[5px] text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
               {fr.hand.pieces(held.length)}
             </span>
             <GunneryButton onOpen={onOpenGunnery} />
@@ -252,10 +252,10 @@ export function HandSheet({
           >
             {essentialStatsOf(rows).map((row) => (
               <div key={row.key} data-essential={row.key} className="min-w-0">
-                <dt className="text-[9px] tracking-[.14em] text-[var(--ink-soft)] uppercase">
+                <dt className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
                   {fr.stats.names[row.key]}
                 </dt>
-                <dd className="font-(family-name:--font-mono) text-[11.5px] font-semibold break-words">
+                <dd className="font-(family-name:--font-mono) text-small font-semibold break-words">
                   {row.reading.kind === 'scaled' && row.reading.of !== undefined
                     ? fr.stats.of(row.reading.value, row.reading.of)
                     : statValue(row.key, row.reading, true)}
@@ -270,7 +270,7 @@ export function HandSheet({
               type="button"
               aria-expanded={gauges}
               onClick={() => setGauges(!gauges)}
-              className="mt-[8px] flex w-full cursor-pointer items-center justify-between border border-(color:--ink)/45 px-[10px] py-[5px] text-[10px] tracking-[.16em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              className="mt-[8px] flex w-full cursor-pointer items-center justify-between border border-(color:--ink)/45 px-[10px] py-[5px] text-fine tracking-[.06em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.hand.gauges}
               <span aria-hidden>{gauges ? '▴' : '▾'}</span>
@@ -304,7 +304,7 @@ export function HandSheet({
       <button
         type="button"
         onClick={onApproach}
-        className="mt-[8px] min-h-[44px] w-full cursor-pointer border border-(color:--ink)/45 px-[12px] text-[10px] tracking-[.18em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+        className="mt-[8px] min-h-[44px] w-full cursor-pointer border border-(color:--ink)/45 px-[12px] text-fine tracking-[.06em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
       >
         {fr.hand.approach}
       </button>
@@ -343,13 +343,13 @@ function AimBar({
   onSend: (() => void) | undefined;
   onCancelAim: (() => void) | undefined;
 }) {
-  const quiet = 'text-[11.5px] leading-[1.4] text-[var(--ink-soft)]';
+  const quiet = 'text-small leading-[1.4] text-[var(--ink-soft)]';
   const wrap = 'border-b border-[var(--ink)] px-4 py-[8px]';
   if (count === 0) return <p className={`${wrap} ${quiet}`}>{fr.hand.pickedNone}</p>;
   if (aim === null) return <p className={`${wrap} ${quiet}`}>{fr.hand.pickedAim(count)}</p>;
   return (
     <div className={wrap}>
-      <p className="text-[12px] leading-[1.35] font-bold">{aim.line}</p>
+      <p className="text-small leading-[1.35] font-bold">{aim.line}</p>
       {aim.verbs.length > 1 && (
         <div role="radiogroup" className="mt-[6px] flex flex-wrap gap-[6px]">
           {aim.verbs.map((verb, index) => (
@@ -359,7 +359,7 @@ function AimBar({
               role="radio"
               aria-checked={index === aim.chosen}
               onClick={() => onChooseVerb?.(index)}
-              className={`min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[8px] text-[10px] tracking-[.14em] uppercase ${
+              className={`min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[8px] text-fine tracking-[.06em] uppercase ${
                 index === aim.chosen ? 'bg-[var(--ink)] text-[var(--paper)]' : ''
               }`}
             >
@@ -373,19 +373,19 @@ function AimBar({
           <button
             type="button"
             onClick={onSend}
-            className="min-h-[44px] flex-1 cursor-pointer bg-[var(--ink)] px-[12px] text-[12px] font-bold tracking-[.18em] text-[var(--paper)] uppercase"
+            className="min-h-[44px] flex-1 cursor-pointer bg-[var(--ink)] px-[12px] text-small font-bold tracking-[.18em] text-[var(--paper)] uppercase"
           >
             {fr.hand.send}
           </button>
         ) : (
-          <p className="min-w-0 flex-1 self-center text-[11px] leading-[1.35] text-[var(--critical)]">
+          <p className="min-w-0 flex-1 self-center text-fine leading-[1.35] text-[var(--critical)]">
             {aim.refusal}
           </p>
         )}
         <button
           type="button"
           onClick={onCancelAim}
-          className="min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[12px] text-[11px] font-bold tracking-[.18em] uppercase"
+          className="min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[12px] text-fine font-bold tracking-[.18em] uppercase"
         >
           {fr.hand.cancelAim}
         </button>
@@ -421,10 +421,10 @@ function HandOffers({
 }) {
   const narrow = useNarrowScreen();
   const round = patrolLineOf(view, troopIds);
-  const button = `w-full cursor-pointer ${narrow ? 'min-h-[44px]' : ''} border border-[var(--ink)] px-[12px] py-[7px] text-left text-[10px] tracking-[.18em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]`;
-  const sub = 'block font-(family-name:--font-mono) text-[10px] tracking-normal normal-case';
+  const button = `w-full cursor-pointer ${narrow ? 'min-h-[44px]' : ''} border border-[var(--ink)] px-[12px] py-[7px] text-left text-fine tracking-[.06em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]`;
+  const sub = 'block font-(family-name:--font-mono) text-fine tracking-normal normal-case';
   const said = (text: string) => (
-    <p className="mt-[6px] text-[10.5px] leading-[1.4] text-[var(--critical)]">{text}</p>
+    <p className="mt-[6px] text-fine leading-[1.4] text-[var(--critical)]">{text}</p>
   );
   /** **Une feuille de route par transport chargeable** (#619) : la bulle de la pile se tait pendant la
    *  main, son geste vit ici. Au téléphone, la bulle reste l'unique porte. */
@@ -450,7 +450,7 @@ function HandOffers({
               <span className={sub}>{roleLabel(carrier.role, 1)}</span>
             </button>
             {tour !== null && (
-              <p className="mt-[3px] font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+              <p className="mt-[3px] font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                 {fr.logistics.tourLine(tour)}
               </p>
             )}
@@ -458,7 +458,7 @@ function HandOffers({
         );
       })}
       {round?.kind === 'patrolling' && (
-        <p className="mt-[8px] font-(family-name:--font-mono) text-[10.5px]">
+        <p className="mt-[8px] font-(family-name:--font-mono) text-fine">
           {fr.patrol.title} · {fr.patrol.state(round)}
         </p>
       )}
@@ -525,7 +525,7 @@ function HandOffers({
             return offer.refusal !== null ? (
               <p
                 key={`patrol-${offer.liaison.join()}`}
-                className="mt-[6px] text-[10.5px] leading-[1.4] text-[var(--critical)]"
+                className="mt-[6px] text-fine leading-[1.4] text-[var(--critical)]"
               >
                 {fr.patrol.toward(other)} · {offer.refusal}
               </p>

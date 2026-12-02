@@ -263,7 +263,7 @@ export function PatchnotesReader({
     if (limit !== null)
       return (
         <span
-          className="max-w-[100px] text-center font-(family-name:--font-text) text-[13px] leading-[1.35] italic max-md:max-w-[120px] max-md:text-[12px]"
+          className="max-w-[100px] text-center font-(family-name:--font-text) text-body leading-[1.35] italic max-md:max-w-[120px] max-md:text-small"
           style={{ color: MUTED }}
         >
           {limit === 'first' ? fr.patchnotes.firstLimit : fr.patchnotes.lastLimit}
@@ -275,9 +275,9 @@ export function PatchnotesReader({
         type="button"
         aria-label={label}
         onClick={() => step(d)}
-        className="group grid cursor-pointer justify-items-center gap-2 p-[10px] text-[9px] leading-[1.2] font-semibold tracking-[.18em] text-[var(--paper)] uppercase max-md:p-[6px_0]"
+        className="group grid cursor-pointer justify-items-center gap-2 p-[10px] text-fine leading-[1.2] font-semibold tracking-[.04em] text-[var(--paper)] uppercase max-md:p-[6px_0]"
       >
-        <b className="grid h-[52px] w-[52px] place-items-center border border-[var(--paper)] font-(family-name:--font-display) text-[28px] font-normal group-hover:bg-[var(--paper)] group-hover:text-[var(--ink)] max-md:h-10 max-md:w-10 max-md:text-[22px]">
+        <b className="grid h-[52px] w-[52px] place-items-center border border-[var(--paper)] font-(family-name:--font-display) text-head font-normal group-hover:bg-[var(--paper)] group-hover:text-[var(--ink)] max-md:h-10 max-md:w-10 max-md:text-head">
           {d < 0 ? '‹' : '›'}
         </b>
         <span className="max-md:hidden">{label}</span>
@@ -297,18 +297,18 @@ export function PatchnotesReader({
       <div className="flex items-center gap-4 border-b border-[rgba(228,216,189,.18)] px-5 py-[14px] max-md:gap-[10px] max-md:px-4 max-md:py-[10px]">
         <div className="min-w-0 flex-1">
           <div
-            className="text-[9px] leading-[1.2] font-semibold tracking-[.18em] uppercase"
+            className="text-fine leading-[1.2] font-semibold tracking-[.04em] uppercase"
             style={{ color: MUTED }}
           >
             {fr.patchnotes.label} · {fr.patchnotes.dateLong(note.date)}
           </div>
-          <h1 className="mt-1 font-(family-name:--font-display) text-[19px] leading-[1.15] font-bold max-md:text-[16px]">
+          <h1 className="mt-1 font-(family-name:--font-display) text-title leading-[1.15] font-bold max-md:text-lead">
             {note.title}
           </h1>
         </div>
         <span
           aria-live="polite"
-          className="font-(family-name:--font-mono) text-[15px] whitespace-nowrap"
+          className="font-(family-name:--font-mono) text-lead whitespace-nowrap"
         >
           {fr.patchnotes.position(at + 1, count)}
         </span>
@@ -316,7 +316,7 @@ export function PatchnotesReader({
           ref={closeButton}
           type="button"
           onClick={onClose}
-          className="cursor-pointer border border-[var(--paper)] px-[9px] py-1 text-[9px] tracking-[.18em] uppercase hover:bg-[var(--paper)] hover:text-[var(--ink)]"
+          className="cursor-pointer border border-[var(--paper)] px-[9px] py-1 text-fine tracking-[.04em] uppercase hover:bg-[var(--paper)] hover:text-[var(--ink)]"
         >
           {fr.patchnotes.close}
         </button>
@@ -335,7 +335,7 @@ export function PatchnotesReader({
               aria-current={current ? 'true' : undefined}
               onClick={() => go(index)}
               style={{ left: `${stripAt(index)}%`, color: current ? 'var(--paper)' : MUTED }}
-              className="absolute top-2 grid -translate-x-1/2 cursor-pointer justify-items-center gap-[7px] font-(family-name:--font-mono) text-[10px] leading-none whitespace-nowrap max-md:text-[8.5px]"
+              className="absolute top-2 grid -translate-x-1/2 cursor-pointer justify-items-center gap-[7px] font-(family-name:--font-mono) text-fine leading-none whitespace-nowrap max-md:text-fine"
             >
               <i
                 className="rounded-full border-[1.5px] border-current"
@@ -405,7 +405,7 @@ export function PatchnotesReader({
             );
           })}
           {zoom.z > 1 && (
-            <span className="absolute bottom-3 left-1/2 z-[3] -translate-x-1/2 border border-[var(--ink)] bg-[var(--paper)] px-[9px] py-[6px] text-[9px] leading-none font-semibold tracking-[.14em] whitespace-nowrap text-[var(--ink)] uppercase">
+            <span className="absolute bottom-3 left-1/2 z-[3] -translate-x-1/2 border border-[var(--ink)] bg-[var(--paper)] px-[9px] py-[6px] text-fine leading-none font-semibold tracking-[.04em] whitespace-nowrap text-[var(--ink)] uppercase">
               {fr.patchnotes.loupe(zoom.z, coarse)}
             </span>
           )}
@@ -416,14 +416,12 @@ export function PatchnotesReader({
       {/* Au téléphone, la feuille est trop petite pour se lire : son résumé se pose dessous. */}
       {narrow && (
         <div className="max-h-[34%] shrink-0 overflow-auto overscroll-contain border-t border-[rgba(228,216,189,.18)] px-4 py-[10px]">
-          <p className="font-(family-name:--font-text) text-[13px] leading-[1.45]">
-            {note.summary}
-          </p>
+          <p className="font-(family-name:--font-text) text-body leading-[1.45]">{note.summary}</p>
         </div>
       )}
 
       <div
-        className="flex shrink-0 items-center justify-center gap-[18px] px-5 pt-[10px] pb-[14px] font-(family-name:--font-mono) text-[10px] leading-[1.3] max-md:justify-between max-md:gap-2 max-md:px-4 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]"
+        className="flex shrink-0 items-center justify-center gap-[18px] px-5 pt-[10px] pb-[14px] font-(family-name:--font-mono) text-fine leading-[1.3] max-md:justify-between max-md:gap-2 max-md:px-4 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]"
         style={{ color: MUTED }}
       >
         <span className="md:hidden">{arrow(-1)}</span>

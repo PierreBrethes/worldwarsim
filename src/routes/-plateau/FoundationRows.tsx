@@ -60,7 +60,7 @@ export function FoundationRows({
       </div>
 
       {chosen === null ? (
-        <p className="border-t border-(color:--ink)/22 px-[13px] py-[8px] text-[11.5px] leading-[1.5] text-[var(--ink-soft)]">
+        <p className="border-t border-(color:--ink)/22 px-[13px] py-[8px] text-small leading-[1.5] text-[var(--ink-soft)]">
           {fr.mobilization.pick}
         </p>
       ) : (
@@ -68,7 +68,7 @@ export function FoundationRows({
       )}
 
       {error !== null && (
-        <p className="border-t border-[var(--critical)] px-[13px] py-[7px] text-[11.5px] leading-[1.4] text-[var(--critical)]">
+        <p className="border-t border-[var(--critical)] px-[13px] py-[7px] text-small leading-[1.4] text-[var(--critical)]">
           {error}
         </p>
       )}
@@ -100,14 +100,14 @@ function KeyRow({
       }`}
     >
       <BuildingPlate building={placement.key} height={24} />
-      <span className="text-[13.5px] leading-none font-semibold tracking-[.02em]">
+      <span className="text-body leading-none font-semibold tracking-[.02em]">
         {placement.deposit === null
           ? fr.mobilization.anywhereAtHome(fr.buildings[placement.key])
           : fr.mobilization.onDeposit(fr.buildings[placement.key], fr.deposits[placement.deposit])}
       </span>
       <span className="flex-1" />
       <span
-        className="max-w-[46%] text-right text-[11px] leading-[1.35]"
+        className="max-w-[46%] text-right text-fine leading-[1.35]"
         style={{ color: armed ? 'var(--notable)' : 'var(--ink-soft)' }}
       >
         {armed ? offerText(placement) : wantsText(placement)}
@@ -140,22 +140,22 @@ function Aimed({ placement, onCancel }: { placement: FoundationPlacement; onCanc
       <div className="border-t border-[var(--ink)] bg-[rgba(176,116,52,.16)] px-[13px] py-[9px]">
         {placement.condition === null ? (
           <>
-            <p className="text-[12.5px] leading-[1.4] font-semibold">
+            <p className="text-body leading-[1.4] font-semibold">
               {fr.mobilization.chooseRegion(wantsText(placement))}
             </p>
-            <p className="mt-[2px] text-[11px] leading-[1.4] text-[var(--ink-soft)]">
+            <p className="mt-[2px] text-fine leading-[1.4] text-[var(--ink-soft)]">
               {fr.mobilization.highlighted}
             </p>
           </>
         ) : (
-          <p className="text-[12.5px] leading-[1.4]">{conditionText(placement.condition)}</p>
+          <p className="text-body leading-[1.4]">{conditionText(placement.condition)}</p>
         )}
       </div>
       <div className="border-t border-(color:--ink)/22 px-[13px] py-[7px]">
         <button
           type="button"
           onClick={onCancel}
-          className="cursor-pointer text-[11px] text-[var(--interaction)] underline decoration-[rgba(63,90,125,.45)] underline-offset-2 hover:text-[var(--ink)]"
+          className="cursor-pointer text-fine text-[var(--interaction)] underline decoration-[rgba(63,90,125,.45)] underline-offset-2 hover:text-[var(--ink)]"
         >
           {fr.mobilization.cancel}
         </button>

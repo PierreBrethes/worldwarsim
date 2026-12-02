@@ -146,7 +146,7 @@ export function GarrisonStack({
   };
 
   if (held.length === 0) {
-    return <p className="text-[12.5px] text-[var(--ink-soft)]">{fr.garrison.empty}</p>;
+    return <p className="text-body text-[var(--ink-soft)]">{fr.garrison.empty}</p>;
   }
 
   return (
@@ -189,7 +189,7 @@ export function GarrisonStack({
               >
                 {ticks && (
                   <span
-                    className="flex h-[13px] w-[13px] shrink-0 items-center justify-center border border-[var(--ink)] text-[9px] leading-none"
+                    className="flex h-[13px] w-[13px] shrink-0 items-center justify-center border border-[var(--ink)] text-fine leading-none"
                     style={{
                       background: on ? 'var(--ink)' : undefined,
                       color: on ? 'var(--paper)' : 'transparent',
@@ -203,28 +203,28 @@ export function GarrisonStack({
                   /* **Une ligne par pièce** (#619) : nom, état, cargaison — l'entretien est dans les
                      jauges, derrière « détails ». */
                   <>
-                    <span className="block min-w-0 flex-1 truncate text-[13px] font-bold text-[var(--ink)]">
+                    <span className="block min-w-0 flex-1 truncate text-body font-bold text-[var(--ink)]">
                       {roleLabel(troop.role, 1)}
                       <PatrolLine troop={troop} />
                     </span>
                     {/* Le bouton « débarquer » dit déjà « à bord » : il prend la place de l'état. */}
                     {(carrier === null || onDisembark === undefined) && (
-                      <span className="font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+                      <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                         {carrier === null
                           ? fr.stats.of(troop.strength, troop.nominalStrength)
                           : fr.hand.aboard}
                       </span>
                     )}
-                    <span className="text-[10.5px] text-[var(--ink-soft)]">
+                    <span className="text-fine text-[var(--ink-soft)]">
                       <SupplyPictos supplies={pileSupplies([troop])} />
                     </span>
                   </>
                 ) : (
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[13px] font-bold text-[var(--ink)]">
+                    <span className="block truncate text-body font-bold text-[var(--ink)]">
                       {roleLabel(troop.role, 1)}
                     </span>
-                    <span className="block font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+                    <span className="block font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                       {carrier === null
                         ? fr.troops.strength(troop.strength, troop.nominalStrength)
                         : fr.garrison.aboard(roleLabel(carrier.role, 1))}
@@ -233,7 +233,7 @@ export function GarrisonStack({
                       <Upkeep troop={troop} blitz={view.mode === 'blitz'} rate={stepRate} />
                     )}
                     <PatrolLine troop={troop} />
-                    <span className="block text-[10.5px] text-[var(--ink-soft)]">
+                    <span className="block text-fine text-[var(--ink-soft)]">
                       <SupplyPictos supplies={pileSupplies([troop])} />
                     </span>
                   </span>
@@ -247,7 +247,7 @@ export function GarrisonStack({
                         event.stopPropagation();
                         onDisembark([troop.id]);
                       }}
-                      className="cursor-pointer border border-[var(--ink)] px-[8px] py-[3px] text-[9.5px] tracking-[.14em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+                      className="cursor-pointer border border-[var(--ink)] px-[8px] py-[3px] text-fine tracking-[.04em] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
                     >
                       {fr.hand.disembark}
                     </button>
@@ -267,13 +267,13 @@ export function GarrisonStack({
       ))}
 
       {composes && onLand && !narrow && !statsBelow && (
-        <div className="mt-[9px] font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+        <div className="mt-[9px] font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
           {fr.garrison.paces[motorized(roles) ? 'motorized' : 'foot']}
         </div>
       )}
 
       {composes && !narrow && !statsBelow && view.mode !== 'blitz' && (
-        <div className="mt-[9px] font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+        <div className="mt-[9px] font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
           {fr.garrison.lootCapacity(carryCapacity)}
         </div>
       )}
@@ -281,13 +281,13 @@ export function GarrisonStack({
       {composes && lift.offered > 0 && (
         <div className="mt-[9px] border-t border-(color:--ink)/32 pt-[7px]">
           <span
-            className="font-(family-name:--font-mono) text-[11.5px]"
+            className="font-(family-name:--font-mono) text-small"
             style={{ color: stranded ? 'var(--critical)' : 'var(--ink-soft)' }}
           >
             {fr.garrison.seats(lift.needed, lift.offered)}
           </span>
           {stranded && (
-            <p className="mt-[3px] text-[11px] leading-[1.4] text-[var(--critical)]">
+            <p className="mt-[3px] text-fine leading-[1.4] text-[var(--critical)]">
               {fr.errors[strandedRefusal](lift)}
             </p>
           )}
@@ -307,7 +307,7 @@ export function GarrisonStack({
           detail={
             !statsBelow && (
               <span
-                className="font-(family-name:--font-mono) text-[11px]"
+                className="font-(family-name:--font-mono) text-fine"
                 style={{ color: stranded ? 'var(--critical)' : 'var(--ink-soft)' }}
               >
                 {/* Les places d'abord : c'est ce qui décide si la pile part (ADR 0025). */}
@@ -321,7 +321,7 @@ export function GarrisonStack({
         />
       ) : composes ? (
         <div className="mt-[11px] flex flex-wrap items-center justify-between gap-3">
-          <span className="font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+          <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
             {alone
               ? ''
               : picked.size === 0
@@ -333,7 +333,7 @@ export function GarrisonStack({
               type="button"
               disabled={picked.size === 0}
               onClick={() => onPrepare(station, [...picked])}
-              className="cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-[12px] py-[7px] text-[10px] tracking-[.18em] text-[var(--paper)] uppercase hover:bg-[var(--ink-soft)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-[12px] py-[7px] text-fine tracking-[.06em] text-[var(--paper)] uppercase hover:bg-[var(--ink-soft)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {fr.garrison.prepare}
             </button>
@@ -343,7 +343,7 @@ export function GarrisonStack({
         /** Un observateur n'a pas d'ordre à préparer et le silence est la bonne réponse : la
          *  phrase ne reste que là où une pile *pourrait* partir et ne le peut pas. */
         !canPrepare && (
-          <p className="mt-[11px] text-[11.5px] leading-[1.45] text-[var(--ink-soft)]">
+          <p className="mt-[11px] text-small leading-[1.45] text-[var(--ink-soft)]">
             {fr.garrison.unplaceable}
           </p>
         )
@@ -361,14 +361,14 @@ function Upkeep({ troop, blitz, rate }: { troop: TroopView; blitz: boolean; rate
   /** **La Blitz ne nourrit personne** : la ligne dit le soin, quand il court, et rien sinon. */
   if (blitz) {
     return troop.mending ? (
-      <span className="block font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+      <span className="block font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
         {fr.blitz.mending(1)}
       </span>
     ) : null;
   }
   return (
     <span
-      className="block font-(family-name:--font-mono) text-[10.5px]"
+      className="block font-(family-name:--font-mono) text-fine"
       style={{ color: troop.supplied ? 'var(--ink-soft)' : 'var(--critical)' }}
     >
       {troop.supplied
@@ -423,7 +423,7 @@ function RoleShortcuts({
             type="button"
             aria-pressed={on}
             onClick={() => onPick(new Set(troops.map((troop) => troop.id)))}
-            className={`min-h-[30px] cursor-pointer border border-[var(--ink)] px-[11px] text-[10.5px] font-semibold tracking-[.12em] uppercase ${
+            className={`min-h-[30px] cursor-pointer border border-[var(--ink)] px-[11px] text-fine font-semibold tracking-[.06em] uppercase ${
               on ? 'bg-[var(--ink)] text-[var(--paper)]' : ''
             }`}
           >
@@ -439,7 +439,7 @@ function RoleShortcuts({
 function PatrolLine({ troop }: { troop: TroopView }) {
   if (troop.patrol === undefined) return null;
   return (
-    <span className="block text-[11px] font-semibold text-[var(--ink)]">
+    <span className="block text-fine font-semibold text-[var(--ink)]">
       {fr.patrol.inGarrison(troop.patrol)}
     </span>
   );
@@ -488,21 +488,21 @@ function TroopCards({
           >
             <UnitSprite nation={nation} role={troop.role} height={58} width={40} />
             <span className="flex min-w-0 flex-1 flex-col gap-[3px] pr-[22px]">
-              <span className="text-[14.5px] leading-[1.1] font-bold break-words hyphens-auto">
+              <span className="text-lead leading-[1.1] font-bold break-words hyphens-auto">
                 {`${roleLabel(troop.role, 1)} · ${tierLabel(troop.tier)}`}
               </span>
               <PatrolLine troop={troop} />
               {carrier === null ? (
                 <Upkeep troop={troop} blitz={blitz} rate={upkeepRate} />
               ) : (
-                <span className="text-[11.5px] font-semibold text-[var(--ink-soft)]">
+                <span className="text-small font-semibold text-[var(--ink-soft)]">
                   {fr.garrison.aboard(roleLabel(carrier.role, 1))}
                 </span>
               )}
               {/* Dans le flux et non posé au pied : un nom sur deux lignes poussait le texte
                   sous la barre à 375 px. */}
               <span className="mt-auto flex flex-col gap-1 pt-[4px]">
-                <span className="font-(family-name:--font-mono) text-[11px] text-[var(--ink-quiet)]">
+                <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-quiet)]">
                   {fr.troops.strength(troop.strength, troop.nominalStrength)}{' '}
                   <SupplyPictos supplies={pileSupplies([troop])} />
                 </span>
@@ -512,7 +512,7 @@ function TroopCards({
             {composes && carrier === null && (
               <span
                 aria-hidden
-                className={`absolute top-2 right-2 flex h-[24px] w-[24px] items-center justify-center border-[1.5px] border-[var(--ink)] text-[14px] text-[var(--paper)] ${
+                className={`absolute top-2 right-2 flex h-[24px] w-[24px] items-center justify-center border-[1.5px] border-[var(--ink)] text-lead text-[var(--paper)] ${
                   on ? 'bg-[var(--ink)]' : ''
                 }`}
               >
@@ -548,7 +548,7 @@ export function PrepareBar({
    *  troupe ne passe dessous (#588). Ailleurs elle reste collée au bas de son cadre. */
   const foot = useSheetFoot();
   const count = (
-    <span className="text-[11.5px] font-bold tracking-[.08em] uppercase">
+    <span className="text-small font-bold tracking-[.08em] uppercase">
       {/* Sans « préparer », la fiche de la main dit le compte elle-même (#586). */}
       {picked === null || !onPrepare ? '' : fr.garrison.picked(picked)}
     </span>
@@ -558,7 +558,7 @@ export function PrepareBar({
       type="button"
       disabled={pickedIds.length === 0}
       onClick={() => onPrepare(station, pickedIds)}
-      className={`cursor-pointer bg-[var(--ink)] px-[12px] text-[12px] font-bold tracking-[.18em] text-[var(--paper)] uppercase disabled:cursor-not-allowed disabled:opacity-40 ${foot === undefined ? 'min-h-[52px] w-full' : 'min-h-[44px] w-[52%] shrink-0'}`}
+      className={`cursor-pointer bg-[var(--ink)] px-[12px] text-small font-bold tracking-[.18em] text-[var(--paper)] uppercase disabled:cursor-not-allowed disabled:opacity-40 ${foot === undefined ? 'min-h-[52px] w-full' : 'min-h-[44px] w-[52%] shrink-0'}`}
     >
       {fr.garrison.prepare}
     </button>

@@ -52,7 +52,7 @@ export function DispatchSheet({
     >
       <div className="px-4 pt-[10px] pb-[6px] text-[var(--ink)]">
         <h3
-          className="font-(family-name:--font-display) text-[22px] leading-[1.12] font-extrabold"
+          className="font-(family-name:--font-display) text-head leading-[1.12] font-extrabold"
           style={{ color: isAlarm(dispatch.kind) ? 'var(--critical)' : 'var(--ink)' }}
         >
           {said.title(attacking, combat.cause, where)}
@@ -68,27 +68,27 @@ export function DispatchSheet({
           <button
             type="button"
             onClick={onOpenGarrison}
-            className="min-h-[44px] w-full cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-[10px] text-[11px] tracking-[.18em] text-[var(--paper)] uppercase"
+            className="min-h-[44px] w-full cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-[10px] text-fine tracking-[.18em] text-[var(--paper)] uppercase"
           >
             {said.openGarrison}
           </button>
         )}
         <ReplayButton
           dispatch={dispatch}
-          className="min-h-[44px] w-full cursor-pointer border border-[var(--ink)] px-[10px] text-[11px] tracking-[.18em] text-[var(--ink)] uppercase"
+          className="min-h-[44px] w-full cursor-pointer border border-[var(--ink)] px-[10px] text-fine tracking-[.18em] text-[var(--ink)] uppercase"
         />
         <div className="flex gap-[8px]">
           <button
             type="button"
             onClick={onOpenJournal}
-            className="min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[10px] text-[11px] tracking-[.18em] text-[var(--ink)] uppercase"
+            className="min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[10px] text-fine tracking-[.18em] text-[var(--ink)] uppercase"
           >
             {said.openJournal}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[10px] text-[11px] tracking-[.18em] text-[var(--ink)] uppercase"
+            className="min-h-[44px] flex-1 cursor-pointer border border-[var(--ink)] px-[10px] text-fine tracking-[.18em] text-[var(--ink)] uppercase"
           >
             {said.later}
           </button>

@@ -76,7 +76,7 @@ export function Panel({
         )}
       </span>
       {marker && (
-        <span className="font-(family-name:--font-mono) text-[9px] text-[var(--ink-soft)]">
+        <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
           {marker}
         </span>
       )}
@@ -85,7 +85,7 @@ export function Panel({
         aria-expanded={!collapsed}
         title={collapsed ? fr.panel.expand : fr.panel.collapse}
         onClick={() => setCollapsed((previous) => !previous)}
-        className="h-[15px] w-[15px] shrink-0 cursor-pointer border border-[var(--ink)] text-[11px] leading-[13px] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+        className="h-[15px] w-[15px] shrink-0 cursor-pointer border border-[var(--ink)] text-fine leading-[13px] text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]"
       >
         {collapsed ? '+' : '–'}
       </button>
@@ -106,7 +106,7 @@ export function Panel({
           title={title}
           aside={
             marker && (
-              <span className="font-(family-name:--font-mono) text-[9px] text-[var(--ink-soft)]">
+              <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                 {marker}
               </span>
             )
@@ -144,10 +144,8 @@ export function Panel({
 export function Row({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-(color:--ink)/14 py-[5px] last:border-0">
-      <span className="text-[12.5px] text-[var(--ink-soft)]">{label}</span>
-      <span className="font-(family-name:--font-mono) text-[12.5px] text-[var(--ink)]">
-        {value}
-      </span>
+      <span className="text-body text-[var(--ink-soft)]">{label}</span>
+      <span className="font-(family-name:--font-mono) text-body text-[var(--ink)]">{value}</span>
     </div>
   );
 }

@@ -296,22 +296,22 @@ function Site({
       <UnderCapture view={view} buildingId={building.id} now={now} />
 
       {error && (
-        <p className="shrink-0 border-b border-[var(--critical)] px-4 py-[9px] text-[12.5px] text-[var(--critical)]">
+        <p className="shrink-0 border-b border-[var(--critical)] px-4 py-[9px] text-body text-[var(--critical)]">
           {error}
         </p>
       )}
 
       {workshop === undefined || facility === null ? (
-        <p className="px-4 py-6 text-[13px] text-[var(--ink-soft)]">{fr.production.opening}</p>
+        <p className="px-4 py-6 text-body text-[var(--ink-soft)]">{fr.production.opening}</p>
       ) : (
         <>
           <div className="flex shrink-0 flex-wrap items-center gap-x-[18px] gap-y-2 border-b border-(color:--ink)/35 px-4 py-[9px]">
             <span className="flex items-baseline gap-[9px]">
-              <span className="font-(family-name:--font-mono) text-[19px] text-[var(--ink)]">
+              <span className="font-(family-name:--font-mono) text-title text-[var(--ink)]">
                 {workshop.troopsInService}
               </span>
               <span className="eyebrow">{fr.production.inService}</span>
-              <span className="ml-[8px] font-(family-name:--font-mono) text-[19px] text-[var(--ink)]">
+              <span className="ml-[8px] font-(family-name:--font-mono) text-title text-[var(--ink)]">
                 {workshop.troopsQueued}
               </span>
               <span className="eyebrow">{fr.production.inQueue}</span>
@@ -385,7 +385,7 @@ function Site({
                 }`}
               >
                 {facility.queue.length === 0 ? (
-                  <p className="px-4 py-5 text-[12.5px] text-[var(--ink-soft)]">
+                  <p className="px-4 py-5 text-body text-[var(--ink-soft)]">
                     {fr.production.queueEmpty}
                   </p>
                 ) : (
@@ -492,7 +492,7 @@ function BlitzSite({
       <StruckState building={building} />
       <UnderCapture view={view} buildingId={building.id} now={now} />
       {error && (
-        <p className="shrink-0 border-b border-[var(--critical)] px-4 py-[9px] text-[12.5px] text-[var(--critical)]">
+        <p className="shrink-0 border-b border-[var(--critical)] px-4 py-[9px] text-body text-[var(--critical)]">
           {error}
         </p>
       )}
@@ -521,10 +521,10 @@ function BlitzSite({
                     />
                   </div>
                   <div className="px-4 pt-[10px]">
-                    <div className="font-(family-name:--font-display) text-[18px] leading-[1.1] font-extrabold text-[var(--ink)]">
+                    <div className="font-(family-name:--font-display) text-title leading-[1.1] font-extrabold text-[var(--ink)]">
                       {roleLabel(role, 1)}
                     </div>
-                    <div className="mt-[3px] font-(family-name:--font-mono) text-[12px] text-[var(--ink-soft)]">
+                    <div className="mt-[3px] font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
                       {fr.blitz.terms(price, asDuration(BLITZ.recruitMinutes))}
                     </div>
                   </div>
@@ -541,12 +541,12 @@ function BlitzSite({
                             tier: 1,
                           }).catch(onFailure);
                         }}
-                        className="w-full cursor-pointer border border-[var(--ink)] py-[8px] text-[10.5px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+                        className="w-full cursor-pointer border border-[var(--ink)] py-[8px] text-fine tracking-[.06em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
                       >
                         {fr.blitz.recruit(price)}
                       </button>
                     ) : (
-                      <p className="text-[12px] text-[var(--ink-soft)] italic">
+                      <p className="text-small text-[var(--ink-soft)] italic">
                         {refusal === 'INSUFFICIENT_FUNDS'
                           ? fr.blitz.short(price - funds)
                           : fr.errors[refusal]({})}
@@ -604,7 +604,7 @@ function BlitzSite({
               onPrepare={onPrepare}
             />
             {held.length > 0 && (
-              <p className="mt-2 text-[11.5px] text-[var(--ink-quiet)] italic">
+              <p className="mt-2 text-small text-[var(--ink-quiet)] italic">
                 {fr.blitz.mendNote(BLITZ.mend.sharePerStep, BLITZ.mend.stepMinutes * 60)}
               </p>
             )}
@@ -625,7 +625,7 @@ function BlitzSite({
       <BottomSheet
         title={fr.buildings[building.key]}
         aside={
-          <span className="min-w-0 truncate font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+          <span className="min-w-0 truncate font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
             {income > 0 ? `${fr.blitz.siteIncome(income)} · ` : ''}
             {fr.blitz.fundsHeld(funds)}
           </span>
@@ -648,11 +648,11 @@ function BlitzSite({
         onClose={onClose}
       >
         {income > 0 && (
-          <span className="font-(family-name:--font-mono) text-[12px] text-[var(--ink)]">
+          <span className="font-(family-name:--font-mono) text-small text-[var(--ink)]">
             {fr.blitz.siteIncome(income)}
           </span>
         )}
-        <span className="font-(family-name:--font-mono) text-[12px] text-[var(--ink-soft)]">
+        <span className="font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
           {fr.blitz.fundsHeld(funds)}
         </span>
       </WindowHead>
@@ -718,9 +718,7 @@ export function StruckState({ building }: { building: Building }) {
         tone={disabled ? 'critical' : 'ink'}
         size="small"
       />
-      <span
-        className={`text-[12.5px] ${disabled ? 'text-[var(--critical)]' : 'text-[var(--ink)]'}`}
-      >
+      <span className={`text-body ${disabled ? 'text-[var(--critical)]' : 'text-[var(--ink)]'}`}>
         {fr.stamps.struckWhy(building.integrity, asLocalTime(building.restoresAt), building.key)}
       </span>
     </div>
@@ -751,9 +749,7 @@ export function UnderCapture({
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-(color:--ink)/18 px-4 py-2">
       <Stamp label={fr.capture.underCapture} tone="critical" size="small" />
-      <span className="text-[12.5px] text-[var(--critical)]">
-        {captureSaid(capture, now, 'why')}
-      </span>
+      <span className="text-body text-[var(--critical)]">{captureSaid(capture, now, 'why')}</span>
     </div>
   );
 }
@@ -861,7 +857,7 @@ function NarrowSite({
   const waiting = queue.filter((batch) => !batch.started);
 
   const levelLine = (
-    <p className="truncate px-4 pt-[6px] text-[12px] text-[var(--ink-soft)]">
+    <p className="truncate px-4 pt-[6px] text-small text-[var(--ink-soft)]">
       {fr.production.siteLevel(building.level)} · {fr.economy.inRegion(regionName)}
     </p>
   );
@@ -874,10 +870,10 @@ function NarrowSite({
       className="paper-grain flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 border-b border-[var(--ink)] px-4 py-[6px] text-left"
     >
       <span className="min-w-0">
-        <span className="block truncate text-[12px] text-[var(--ink-soft)]">
+        <span className="block truncate text-small text-[var(--ink-soft)]">
           {fr.production.siteLevel(building.level)} · {fr.economy.inRegion(regionName)}
         </span>
-        <span className="block truncate text-[12.5px]">
+        <span className="block truncate text-body">
           {ready
             ? fr.production.sheet.capLine(workshop.troopsInService, workshop.troopsQueued)
             : fr.production.opening}
@@ -906,7 +902,7 @@ function NarrowSite({
             role="tab"
             aria-selected={tab === id}
             onClick={() => pick(id)}
-            className={`flex cursor-pointer items-center justify-center gap-[6px] border-b-[3px] text-[10.5px] tracking-[.14em] uppercase ${
+            className={`flex cursor-pointer items-center justify-center gap-[6px] border-b-[3px] text-fine tracking-[.06em] uppercase ${
               tab === id
                 ? 'border-[var(--ink)] font-bold text-[var(--ink)]'
                 : 'border-transparent font-semibold text-[var(--ink-soft)]'
@@ -914,7 +910,7 @@ function NarrowSite({
           >
             {fr.production.sheet.tabs[id]}
             {counts[id] !== '' && (
-              <span className="font-(family-name:--font-mono) text-[11px] tracking-normal">
+              <span className="font-(family-name:--font-mono) text-fine tracking-normal">
                 {counts[id]}
               </span>
             )}
@@ -925,7 +921,7 @@ function NarrowSite({
           n'en ont pas l'usage, et leur place sert aux troupes (#588). */}
       {ready && (tab === 'form' || tab === 'queue') && (
         <div className="flex min-h-[42px] items-center border-t border-(color:--ink)/25 py-[6px] pr-[14px] pl-4">
-          <span className="truncate text-[12.5px] leading-[1.1]">
+          <span className="truncate text-body leading-[1.1]">
             {fr.production.sheet.capLine(workshop.troopsInService, workshop.troopsQueued)}
           </span>
         </div>
@@ -952,7 +948,7 @@ function NarrowSite({
       {unrolled && (
         <article ref={sheet} className={`text-[var(--ink)] ${fade ?? ''}`}>
           {error && (
-            <p className="border-b border-[var(--critical)] px-4 py-[9px] text-[12.5px] text-[var(--critical)]">
+            <p className="border-b border-[var(--critical)] px-4 py-[9px] text-body text-[var(--critical)]">
               {error}
             </p>
           )}
@@ -966,7 +962,7 @@ function NarrowSite({
                 onClick={onOpenGunnery}
                 title={fr.gunnery.open}
                 aria-label={fr.gunnery.open}
-                className="mx-4 mt-3 inline-flex min-h-[44px] cursor-pointer items-center gap-[8px] border border-[var(--ink)] px-[12px] text-[10px] tracking-[.14em] uppercase"
+                className="mx-4 mt-3 inline-flex min-h-[44px] cursor-pointer items-center gap-[8px] border border-[var(--ink)] px-[12px] text-fine tracking-[.06em] uppercase"
               >
                 <AbacusMark size={18} />
                 {fr.gunnery.openShort}
@@ -976,7 +972,7 @@ function NarrowSite({
               <RazeButton view={view} building={building} className="px-4 py-3" />
             </>
           ) : !ready ? (
-            <p className="px-4 py-6 text-[13px] text-[var(--ink-soft)]">{fr.production.opening}</p>
+            <p className="px-4 py-6 text-body text-[var(--ink-soft)]">{fr.production.opening}</p>
           ) : tab === 'form' ? (
             <>
               {!view.me.defeated && (
@@ -1010,10 +1006,10 @@ function NarrowSite({
               {locked.length > 0 && (
                 <>
                   <div className="mt-[18px] flex items-baseline justify-between gap-[10px] border-t-2 border-[var(--ink)] px-4 pt-3 pb-[6px]">
-                    <span className="font-(family-name:--font-display) text-[18px] font-extrabold">
+                    <span className="font-(family-name:--font-display) text-title font-extrabold">
                       {fr.production.sheet.lockedHeader}
                     </span>
-                    <span className="text-[12px] text-[var(--ink-quiet)]">
+                    <span className="text-small text-[var(--ink-quiet)]">
                       {fr.production.sheet.lockedNote}
                     </span>
                   </div>
@@ -1059,13 +1055,13 @@ function NarrowSite({
               )}
               {queue.length === 0 && (
                 <div className="px-4 pt-7 pb-1">
-                  <div className="text-[13.5px] leading-[1.45] text-[var(--ink-soft)]">
+                  <div className="text-body leading-[1.45] text-[var(--ink-soft)]">
                     {fr.personalBoard.siteQueueEmpty}
                   </div>
                   <button
                     type="button"
                     onClick={() => pick('form')}
-                    className="mt-[14px] h-[48px] cursor-pointer border border-[var(--ink)] px-[18px] text-[11px] font-bold tracking-[.16em] uppercase"
+                    className="mt-[14px] h-[48px] cursor-pointer border border-[var(--ink)] px-[18px] text-fine font-bold tracking-[.16em] uppercase"
                   >
                     {fr.production.sheet.formHeader}
                   </button>
@@ -1077,10 +1073,10 @@ function NarrowSite({
             </>
           ) : held.length === 0 ? (
             <div className="px-4 pt-7 pb-6">
-              <div className="font-(family-name:--font-display) text-[19px] leading-[1.2] font-extrabold">
+              <div className="font-(family-name:--font-display) text-title leading-[1.2] font-extrabold">
                 {fr.production.sheet.garrisonEmpty[facility.domain ?? 'land']}
               </div>
-              <div className="mt-[6px] text-[13.5px] leading-[1.45] text-[var(--ink-soft)]">
+              <div className="mt-[6px] text-body leading-[1.45] text-[var(--ink-soft)]">
                 {fr.production.sheet.garrisonEmptyNote}
               </div>
             </div>
@@ -1119,8 +1115,8 @@ function NarrowSite({
 function SheetHeading({ title, note }: { title: string; note: string }) {
   return (
     <div className="flex items-baseline justify-between gap-[10px] px-4 pt-[14px] pb-1">
-      <span className="text-[10px] font-bold tracking-[.18em] uppercase">{title}</span>
-      <span className="text-right text-[12px] text-[var(--ink-quiet)]">{note}</span>
+      <span className="text-fine font-bold tracking-[.06em] uppercase">{title}</span>
+      <span className="text-right text-small text-[var(--ink-quiet)]">{note}</span>
     </div>
   );
 }
@@ -1147,10 +1143,10 @@ function SiteLadder({
   return (
     <div className="mx-3 mt-3 flex items-center gap-[10px] border border-[var(--ink)] bg-(--paper)/35 py-[10px] pr-[10px] pl-3">
       <div className="min-w-0 flex-1">
-        <div className="text-[10px] font-semibold tracking-[.16em] text-[var(--ink-soft)] uppercase">
+        <div className="text-fine font-semibold tracking-[.06em] text-[var(--ink-soft)] uppercase">
           {fr.production.sheet.siteKicker(siteLevel)}
         </div>
-        <div className="mt-[3px] text-[14.5px] leading-[1.2] font-bold">
+        <div className="mt-[3px] text-lead leading-[1.2] font-bold">
           {sped ? fr.common.levelSpeed(siteLevel) : fr.production.siteLevel(siteLevel)}
         </div>
       </div>
@@ -1199,20 +1195,20 @@ function RoleSheetCard({
           <UnitSprite nation={nation} role={role} tier={tier} height={84} width={104} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="font-(family-name:--font-display) text-[19px] leading-[1.1] font-extrabold first-letter:uppercase">
+          <div className="font-(family-name:--font-display) text-title leading-[1.1] font-extrabold first-letter:uppercase">
             {roleLabel(role, 1)}
           </div>
-          <div className="mt-[2px] text-[12.5px] text-[var(--ink-soft)]">
+          <div className="mt-[2px] text-body text-[var(--ink-soft)]">
             {[equipment, `${cost.strength} ${fr.strengthUnits[role]}`].filter(Boolean).join(' · ')}
           </div>
-          <div className="mt-[2px] text-[11px] text-[var(--ink-soft)]" title={fr.supplies.formed}>
+          <div className="mt-[2px] text-fine text-[var(--ink-soft)]" title={fr.supplies.formed}>
             <SupplyPictos supplies={pileSupplies([{ role, supplies: fullSupplies(role) }])} />
           </div>
-          <div className="mt-px font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+          <div className="mt-px font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
             {total} {fr.production.inService}
           </div>
           {sheet.kind === 'combat' ? (
-            <div className="mt-[6px] text-[12.5px] leading-[1.4]">
+            <div className="mt-[6px] text-body leading-[1.4]">
               <div>
                 <span className="text-[var(--ink-soft)]">{fr.production.strongAgainst} </span>
                 {sheet.strongAgainst.join(', ')}
@@ -1223,7 +1219,7 @@ function RoleSheetCard({
               </div>
             </div>
           ) : (
-            <p className="mt-[6px] text-[12.5px] leading-[1.4] text-[var(--ink-soft)] italic">
+            <p className="mt-[6px] text-body leading-[1.4] text-[var(--ink-soft)] italic">
               {sheet.contribution} {fr.production.supportNote}
             </p>
           )}
@@ -1246,7 +1242,7 @@ function RoleSheetCard({
                     lockedBy !== null ? researchRequired(lockedBy) : fr.production.tierLabel(level)
                   }
                   onClick={() => onTier(level)}
-                  className={`h-[52px] w-[52px] shrink-0 cursor-pointer border border-[var(--ink)] font-(family-name:--font-mono) text-[12.5px] disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`h-[52px] w-[52px] shrink-0 cursor-pointer border border-[var(--ink)] font-(family-name:--font-mono) text-body disabled:cursor-not-allowed disabled:opacity-40 ${
                     tier === level ? 'bg-[var(--ink)] text-[var(--paper)]' : ''
                   }`}
                 >
@@ -1261,16 +1257,16 @@ function RoleSheetCard({
               title={fr.production.enqueueTitle(roleLabel(role, 1), tierLabel(tier), siteName)}
               className="flex h-[52px] min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 bg-[var(--ink)] px-[14px] text-[var(--paper)]"
             >
-              <span className="text-[11.5px] font-bold tracking-[.12em] whitespace-nowrap uppercase">
+              <span className="text-small font-bold tracking-[.12em] whitespace-nowrap uppercase">
                 {fr.production.enqueue}
               </span>
-              <span className="font-(family-name:--font-mono) text-[11px] whitespace-nowrap text-[var(--paper-dim-2)]">
+              <span className="font-(family-name:--font-mono) text-fine whitespace-nowrap text-[var(--paper-dim-2)]">
                 <Price costs={cost.costs} onPaper={false} lacking={lacking} size={11} />
                 {` · ${asDuration(cost.minutes)}`}
               </span>
             </button>
           ) : (
-            <span className="flex min-h-[52px] min-w-0 flex-1 items-center border border-dashed border-[var(--critical)] px-3 py-[6px] text-[12.5px] leading-[1.3] text-[var(--critical)]">
+            <span className="flex min-h-[52px] min-w-0 flex-1 items-center border border-dashed border-[var(--critical)] px-3 py-[6px] text-body leading-[1.3] text-[var(--critical)]">
               {blocked}
             </span>
           )}
@@ -1292,18 +1288,18 @@ function LockedRoleLine({ entry, nation }: { entry: GridEntry; nation: string })
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="text-[16px] leading-[1.1] font-bold first-letter:uppercase">
+          <span className="text-lead leading-[1.1] font-bold first-letter:uppercase">
             {roleLabel(role, 1)}
           </span>
-          <span className="shrink-0 font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+          <span className="shrink-0 font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
             <Price costs={unit.costs} size={11} />
             {` · ${asDuration(unit.minutes)}`}
           </span>
         </div>
-        <div className="mt-[2px] text-[12px] text-[var(--ink-soft)]">
+        <div className="mt-[2px] text-small text-[var(--ink-soft)]">
           {[equipment, `${unit.strength} ${fr.strengthUnits[role]}`].filter(Boolean).join(' · ')}
         </div>
-        <div className="mt-1 text-[10.5px] font-semibold tracking-[.1em] text-[var(--critical)] uppercase">
+        <div className="mt-1 text-fine font-semibold tracking-[.1em] text-[var(--critical)] uppercase">
           {unit.lockedBy === null
             ? fr.production.formsIn(aBuilding(entry.producedBy))
             : researchRequired(unit.lockedBy)}
@@ -1354,23 +1350,23 @@ function RunningCard({
           <UnitSprite nation={nation} role={batch.role} tier={tier} height={52} width={64} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[10px] font-semibold tracking-[.16em] text-[var(--ink-soft)] uppercase">
+          <div className="text-fine font-semibold tracking-[.06em] text-[var(--ink-soft)] uppercase">
             {fr.production.sheet.running}
           </div>
-          <div className="mt-[2px] font-(family-name:--font-display) text-[19px] leading-[1.05] font-extrabold">
+          <div className="mt-[2px] font-(family-name:--font-display) text-title leading-[1.05] font-extrabold">
             {batchName(batch)}
           </div>
-          <div className="mt-[2px] text-[12.5px] text-[var(--ink-soft)]">
+          <div className="mt-[2px] text-body text-[var(--ink-soft)]">
             {[equipment, `${batch.strength} ${fr.strengthUnits[batch.role]}`]
               .filter(Boolean)
               .join(' · ')}
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="font-(family-name:--font-display) text-[23px] leading-none font-extrabold">
+          <div className="font-(family-name:--font-display) text-head leading-none font-extrabold">
             {asDuration(left)}
           </div>
-          <div className="mt-[5px] text-[10px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+          <div className="mt-[5px] text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
             {fr.production.sheet.remaining}
           </div>
         </div>
@@ -1378,7 +1374,7 @@ function RunningCard({
       <div className="mt-[10px] h-[4px] bg-(--ink)/16">
         <div className="h-[4px] bg-[var(--ink)]" style={{ width: `${Math.round(done * 100)}%` }} />
       </div>
-      <div className="mt-2 text-[12px] text-[var(--ink-quiet)] italic">
+      <div className="mt-2 text-small text-[var(--ink-quiet)] italic">
         {fr.production.sheet.deliveredAround(deliveredAt)} · {fr.production.cancelStarted}
       </div>
       <MoreButton onMore={onMore} />
@@ -1393,7 +1389,7 @@ function MoreButton({ onMore, inline = false }: { onMore: (() => void) | null; i
     <button
       type="button"
       onClick={onMore}
-      className={`h-[44px] shrink-0 cursor-pointer border border-[var(--ink)] px-[10px] text-[10.5px] font-semibold tracking-[.12em] uppercase ${inline ? '' : 'mt-[10px] w-full'}`}
+      className={`h-[44px] shrink-0 cursor-pointer border border-[var(--ink)] px-[10px] text-fine font-semibold tracking-[.06em] uppercase ${inline ? '' : 'mt-[10px] w-full'}`}
     >
       {fr.production.sheet.plusOne}
     </button>
@@ -1420,7 +1416,7 @@ function WaitingLine({
 }) {
   return (
     <div className="flex min-h-[58px] items-center gap-[10px] border-b border-(color:--ink)/18 py-[2px] pr-[10px] pl-4">
-      <span className="w-[28px] shrink-0 font-(family-name:--font-display) text-[18px] font-extrabold">
+      <span className="w-[28px] shrink-0 font-(family-name:--font-display) text-title font-extrabold">
         {fr.production.sheet.rank(rank)}
       </span>
       <span className="flex h-[36px] w-[46px] shrink-0 items-center justify-center">
@@ -1433,8 +1429,8 @@ function WaitingLine({
         />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-bold">{batchName(batch)}</span>
-        <span className="block truncate text-[12px] text-[var(--ink-soft)]">
+        <span className="block truncate text-lead font-bold">{batchName(batch)}</span>
+        <span className="block truncate text-small text-[var(--ink-soft)]">
           {asDuration(minutes)} · {fr.production.sheet.deliveredAround(deliveredAt)}
         </span>
       </span>
@@ -1444,7 +1440,7 @@ function WaitingLine({
           type="button"
           onClick={onCancel}
           title={fr.production.cancelRefund}
-          className="h-[44px] shrink-0 cursor-pointer px-[6px] text-[10.5px] font-semibold tracking-[.16em] uppercase underline underline-offset-[3px]"
+          className="h-[44px] shrink-0 cursor-pointer px-[6px] text-fine font-semibold tracking-[.06em] uppercase underline underline-offset-[3px]"
         >
           {fr.production.cancel}
         </button>
@@ -1476,12 +1472,12 @@ function RecruitedNotice({
       className="sticky bottom-3 z-[3] mx-[10px] mt-3 flex min-h-[60px] items-center gap-[10px] bg-[var(--ink)] py-2 pr-2 pl-[14px] text-[var(--paper)] float"
     >
       <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-        <span className="text-[13.5px] font-bold">
+        <span className="text-body font-bold">
           {batch.started
             ? fr.production.sheet.toastRunning(batchName(batch), deliveredAt)
             : fr.production.sheet.toastQueued(batchName(batch), rank, deliveredAt)}
         </span>
-        <span className="text-[11px] leading-[1.3] text-[var(--paper-dim-2)]">
+        <span className="text-fine leading-[1.3] text-[var(--paper-dim-2)]">
           {batch.started
             ? fr.production.sheet.toastRunningNote
             : fr.production.sheet.toastQueuedNote}
@@ -1494,7 +1490,7 @@ function RecruitedNotice({
             onUndo();
             onDone();
           }}
-          className="h-[44px] shrink-0 cursor-pointer border border-[var(--paper-dim)] px-3 text-[10.5px] font-semibold tracking-[.16em] uppercase"
+          className="h-[44px] shrink-0 cursor-pointer border border-[var(--paper-dim)] px-3 text-fine font-semibold tracking-[.06em] uppercase"
         >
           {fr.production.cancel}
         </button>
@@ -1553,7 +1549,7 @@ function RoleCard({
                     locked !== null ? researchRequired(locked) : fr.production.tierLabel(level)
                   }
                   onClick={() => onTier(level)}
-                  className={`cursor-pointer border border-[var(--ink)] px-[5px] py-[3px] font-(family-name:--font-mono) text-[9.5px] leading-none disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`cursor-pointer border border-[var(--ink)] px-[5px] py-[3px] font-(family-name:--font-mono) text-fine leading-none disabled:cursor-not-allowed disabled:opacity-40 ${
                     tier === level
                       ? 'bg-[var(--ink)] text-[var(--paper)]'
                       : 'bg-[var(--paper)] text-[var(--ink)]'
@@ -1566,24 +1562,22 @@ function RoleCard({
           </div>
         )}
         <span className="absolute top-[8px] right-[8px] flex items-baseline gap-[5px]">
-          <span className="text-[9.5px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+          <span className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
             {fr.production.inService}
           </span>
-          <span className="font-(family-name:--font-mono) text-[14px] text-[var(--ink)]">
+          <span className="font-(family-name:--font-mono) text-lead text-[var(--ink)]">
             {total}
           </span>
         </span>
       </div>
 
       <div className="px-4 pt-[10px] pb-[8px]">
-        <div className="font-(family-name:--font-display) text-[19px] leading-[1.1] font-extrabold text-[var(--ink)]">
+        <div className="font-(family-name:--font-display) text-title leading-[1.1] font-extrabold text-[var(--ink)]">
           {roleLabel(role, 1)}
         </div>
-        {equipment && (
-          <div className="mt-[2px] text-[12.5px] text-[var(--ink-soft)]">{equipment}</div>
-        )}
+        {equipment && <div className="mt-[2px] text-body text-[var(--ink-soft)]">{equipment}</div>}
         {lockedBy !== null && (
-          <div className="mt-[3px] text-[11.5px] text-[var(--critical)]">
+          <div className="mt-[3px] text-small text-[var(--critical)]">
             {researchRequired(lockedBy)}
           </div>
         )}
@@ -1593,28 +1587,28 @@ function RoleCard({
           answers, and the only figures on the card that decide anything. */}
       <div className="mx-4 flex items-stretch border-y border-(color:--ink)/16">
         <div className="flex-1 py-[7px]">
-          <div className="text-[9px] tracking-[.16em] text-[var(--ink-quiet)] uppercase">
+          <div className="text-fine tracking-[.04em] text-[var(--ink-quiet)] uppercase">
             {fr.production.costLabel}
           </div>
-          <div className="mt-[3px] font-(family-name:--font-mono) text-[13.5px] text-[var(--ink)]">
+          <div className="mt-[3px] font-(family-name:--font-mono) text-body text-[var(--ink)]">
             <Price costs={cost.costs} lacking={lacking} size={12} />
           </div>
         </div>
         <div className="w-px self-stretch bg-(--ink)/16" />
         <div className="flex-1 py-[7px] pl-3">
-          <div className="text-[9px] tracking-[.16em] text-[var(--ink-quiet)] uppercase">
+          <div className="text-fine tracking-[.04em] text-[var(--ink-quiet)] uppercase">
             {fr.production.trainingLabel}
           </div>
           <div className="mt-[3px] flex items-baseline gap-[9px]">
-            <span className="font-(family-name:--font-mono) text-[13.5px] text-[var(--ink)]">
+            <span className="font-(family-name:--font-mono) text-body text-[var(--ink)]">
               {asDuration(cost.minutes)}
             </span>
-            <span className="font-(family-name:--font-mono) text-[13.5px] text-[var(--ink)]">
+            <span className="font-(family-name:--font-mono) text-body text-[var(--ink)]">
               {cost.strength}
             </span>
-            <span className="text-[10.5px] text-[var(--ink-soft)]">{fr.strengthUnits[role]}</span>
+            <span className="text-fine text-[var(--ink-soft)]">{fr.strengthUnits[role]}</span>
           </div>
-          <div className="mt-[2px] text-[11px] text-[var(--ink-soft)]" title={fr.supplies.formed}>
+          <div className="mt-[2px] text-fine text-[var(--ink-soft)]" title={fr.supplies.formed}>
             <SupplyPictos supplies={pileSupplies([{ role, supplies: fullSupplies(role) }])} />
           </div>
         </div>
@@ -1622,7 +1616,7 @@ function RoleCard({
 
       <div className="flex-1 px-4 pt-[9px]">
         {sheet.kind === 'combat' ? (
-          <div className="text-[12.5px] leading-[1.5]">
+          <div className="text-body leading-[1.5]">
             <div>
               <span className="text-[var(--ink-soft)]">{fr.production.strongAgainst} </span>
               <span className="text-[var(--ink)]">{sheet.strongAgainst.join(', ')}</span>
@@ -1633,7 +1627,7 @@ function RoleCard({
             </div>
           </div>
         ) : (
-          <p className="text-[12.5px] leading-[1.5] text-[var(--ink-soft)] italic">
+          <p className="text-body leading-[1.5] text-[var(--ink-soft)] italic">
             {sheet.contribution} {fr.production.supportNote}
           </p>
         )}
@@ -1646,7 +1640,7 @@ function RoleCard({
             type="button"
             onClick={onEnqueue}
             title={fr.production.enqueueTitle(roleLabel(role, 1), tierLabel(tier), siteName)}
-            className="w-full cursor-pointer border border-[var(--ink)] py-[8px] text-[10.5px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+            className="w-full cursor-pointer border border-[var(--ink)] py-[8px] text-fine tracking-[.06em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
           >
             {fr.production.enqueue}
           </button>
@@ -1686,13 +1680,13 @@ function QueueRow({
         width={38}
       />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[12.5px] text-[var(--ink)]">
+        <div className="truncate text-body text-[var(--ink)]">
           {roleLabel(batch.role, 1)}{' '}
-          <span className="font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+          <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
             {tierLabel(batch.tier === 2 ? 2 : 1)} — {batch.strength} {fr.strengthUnits[batch.role]}
           </span>
         </div>
-        <div className="text-[10px] tracking-[.14em] text-[var(--ink-soft)] uppercase">
+        <div className="text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
           {batch.frozen === true
             ? fr.production.frozen
             : batch.started
@@ -1700,12 +1694,12 @@ function QueueRow({
               : fr.production.pending}
         </div>
         {batch.started && (
-          <div className="text-[11px] leading-[1.4] text-[var(--ink-quiet)] italic">
+          <div className="text-fine leading-[1.4] text-[var(--ink-quiet)] italic">
             {fr.production.cancelStarted}
           </div>
         )}
       </div>
-      <span className="shrink-0 font-(family-name:--font-mono) text-[12.5px] text-[var(--ink)]">
+      <span className="shrink-0 font-(family-name:--font-mono) text-body text-[var(--ink)]">
         {asDuration(
           batch.frozen === true
             ? batch.minutesLeft
@@ -1717,7 +1711,7 @@ function QueueRow({
           type="button"
           onClick={onCancel}
           title={fr.production.cancelRefund}
-          className="shrink-0 cursor-pointer border border-[var(--ink)] px-[7px] py-[3px] text-[9px] tracking-[.14em] text-[var(--ink)] uppercase hover:bg-[var(--critical)] hover:text-[var(--paper)]"
+          className="shrink-0 cursor-pointer border border-[var(--ink)] px-[7px] py-[3px] text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--critical)] hover:text-[var(--paper)]"
         >
           {fr.production.cancel}
         </button>

@@ -27,7 +27,7 @@
 .tour-sheet-x {
   padding: 4px 8px;
   border: 1px solid var(--ink);
-  font: 600 10px/1 var(--font-body);
+  font: 600 var(--text-fine)/1 var(--font-body);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -42,12 +42,12 @@
 
 .tour-sheet-title h2 {
   margin: 0;
-  font: 700 21px/1.05 var(--font-display);
+  font: 700 var(--text-title)/1.05 var(--font-display);
 }
 
 .tour-sheet-title p {
   margin: 0;
-  font: italic 12px/1.3 var(--font-text);
+  font: italic var(--text-small)/1.3 var(--font-text);
   color: var(--ink-soft);
 }
 
@@ -85,11 +85,11 @@
 }
 
 .board-sheet .tour-sheet-title h2 {
-  font-size: 17px;
+  font-size: var(--text-lead);
 }
 
 .board-sheet .tour-sheet-title p {
-  font-size: 11px;
+  font-size: var(--text-fine);
 }
 
 .tour-sheet button,
@@ -109,7 +109,7 @@
   padding: 9px;
   border: 1px solid var(--ink);
   background: transparent;
-  font: 600 12px/1 var(--font-body);
+  font: 600 var(--text-small)/1 var(--font-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -125,11 +125,11 @@
   grid-template-columns: auto 1fr;
   gap: 3px 10px;
   margin: 0;
-  font: 500 11px/1.25 var(--font-mono);
+  font: 500 var(--text-fine)/1.25 var(--font-mono);
 }
 
 .tour-sum dt {
-  font: 600 11px/1.25 var(--font-body);
+  font: 600 var(--text-fine)/1.25 var(--font-body);
   color: var(--ink-soft);
 }
 
@@ -144,14 +144,14 @@
   padding: 7px 9px;
   border: 1px solid var(--ink);
   background: var(--paper);
-  font: 12px/1.3 var(--font-text);
+  font: var(--text-small)/1.3 var(--font-text);
 }
 
 .tour-propose button {
   padding: 5px 9px;
   border: 1px solid var(--ink);
   background: transparent;
-  font: 600 10px/1 var(--font-body);
+  font: 600 var(--text-fine)/1 var(--font-body);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -165,7 +165,7 @@
 
 .tour-refusal {
   color: var(--critical);
-  font: 600 11.5px/1.3 var(--font-body);
+  font: 600 var(--text-small)/1.3 var(--font-body);
 }
 
 /* une carte d'arrêt */
@@ -218,7 +218,7 @@
   align-self: stretch;
   place-items: center;
   color: var(--ink-soft);
-  font: 700 13px/1 var(--font-mono);
+  font: 700 var(--text-body)/1 var(--font-mono);
   letter-spacing: -2px;
   cursor: grab;
   touch-action: none;
@@ -231,7 +231,7 @@
   height: 22px;
   place-items: center;
   border-radius: 50%;
-  font: 700 11px/1 var(--font-mono);
+  font: 700 var(--text-fine)/1 var(--font-mono);
 }
 
 .tour-n--give {
@@ -244,17 +244,17 @@
 }
 
 .tour-n--base {
-  font-size: 8.5px;
+  font-size: var(--text-fine);
   box-shadow: inset 0 0 0 1px var(--ink-soft);
 }
 
 .tour-nm {
-  font: 600 13px/1.1 var(--font-body);
+  font: 600 var(--text-body)/1.1 var(--font-body);
 }
 
 .tour-eff {
   grid-column: 3;
-  font: 500 11px/1.25 var(--font-mono);
+  font: 500 var(--text-fine)/1.25 var(--font-mono);
 }
 
 .tour-card--fixed .tour-eff {
@@ -263,7 +263,7 @@
 
 .tour-note {
   grid-column: 3 / -1;
-  font: italic 10.5px/1.3 var(--font-text);
+  font: italic var(--text-fine)/1.3 var(--font-text);
   color: var(--ink-soft);
 }
 
@@ -273,7 +273,7 @@
 
 .tour-note--warn {
   color: var(--critical);
-  font: 600 10.5px/1.3 var(--font-body);
+  font: 600 var(--text-fine)/1.3 var(--font-body);
 }
 
 .tour-aboard {
@@ -290,12 +290,12 @@
 }
 
 .tour-aboard b {
-  font: 600 12px/1 var(--font-mono);
+  font: 600 var(--text-small)/1 var(--font-mono);
 }
 
 .tour-aboard small {
-  font: 600 8px/1 var(--font-body);
-  letter-spacing: 0.14em;
+  font: 600 var(--text-fine)/1 var(--font-body);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -324,7 +324,7 @@
   border: 1px solid var(--ink);
   border-radius: 50%;
   background: var(--paper);
-  font-size: 11px;
+  font-size: var(--text-fine);
   line-height: 1;
   translate: 40% -40%;
   cursor: pointer;
@@ -340,7 +340,7 @@
   padding: 11px;
   border: 1.5px dashed var(--ink);
   background: transparent;
-  font: 600 12px/1 var(--font-body);
+  font: 600 var(--text-small)/1 var(--font-body);
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
@@ -354,7 +354,7 @@
 .tour-add--no {
   border-color: var(--critical);
   color: var(--critical);
-  font: 600 12px/1.3 var(--font-body);
+  font: 600 var(--text-small)/1.3 var(--font-body);
   letter-spacing: 0;
   text-transform: none;
   cursor: default;
@@ -376,27 +376,27 @@
 }
 
 .tour-pick-head b {
-  font: 700 14px/1.1 var(--font-display);
+  font: 700 var(--text-lead)/1.1 var(--font-display);
 }
 
 .tour-pick-head button {
   padding: 4px 7px;
   border: 1px solid var(--ink);
   background: transparent;
-  font: 600 10px/1 var(--font-body);
+  font: 600 var(--text-fine)/1 var(--font-body);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .tour-hint {
-  font: italic 11px/1.3 var(--font-text);
+  font: italic var(--text-fine)/1.3 var(--font-text);
   color: var(--ink-soft);
 }
 
 .tour-hint--warn {
   color: var(--critical);
-  font: 600 11px/1.3 var(--font-body);
+  font: 600 var(--text-fine)/1.3 var(--font-body);
 }
 
 .tour-opt {
@@ -417,7 +417,7 @@
 }
 
 .tour-opt b {
-  font: 600 12.5px/1.15 var(--font-body);
+  font: 600 var(--text-body)/1.15 var(--font-body);
 }
 
 .tour-r {
@@ -429,7 +429,7 @@
   border-radius: 50%;
   background: var(--arc-mine);
   color: var(--ink);
-  font: 700 10px/1 var(--font-mono);
+  font: 700 var(--text-fine)/1 var(--font-mono);
 }
 
 .tour-r--no {
@@ -440,14 +440,14 @@
 
 .tour-why {
   grid-column: 2;
-  font: italic 10.5px/1.3 var(--font-text);
+  font: italic var(--text-fine)/1.3 var(--font-text);
   color: var(--ink-soft);
 }
 
 .tour-opt .tour-eff {
   grid-row: 1 / span 2;
   grid-column: 3;
-  font: 500 10.5px/1.2 var(--font-mono);
+  font: 500 var(--text-fine)/1.2 var(--font-mono);
   text-align: right;
   white-space: nowrap;
 }
@@ -463,8 +463,8 @@
 
 .tour-group {
   padding: 6px 0 2px;
-  font: 600 8.5px/1 var(--font-body);
-  letter-spacing: 0.16em;
+  font: 600 var(--text-fine)/1 var(--font-body);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -490,11 +490,11 @@
 
 .board-sheet .tour-sum {
   grid-template-columns: auto 1fr auto 1fr;
-  font-size: 10.5px;
+  font-size: var(--text-fine);
 }
 
 .board-sheet .tour-sum dt {
-  font-size: 10.5px;
+  font-size: var(--text-fine);
 }
 
 .board-sheet .tour-btns button {

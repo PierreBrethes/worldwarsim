@@ -64,7 +64,7 @@ export function NationWindow({
         <div className="flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain">
           {view.me.asset !== null && (
             <Entry header={fr.nationSheet.assetHeader}>
-              <p className="text-[13px] leading-[1.5] text-[var(--ink)]">
+              <p className="text-body leading-[1.5] text-[var(--ink)]">
                 <b>{fr.nationAssets[view.me.asset].name}</b> — {fr.nationAssets[view.me.asset].rule}
               </p>
             </Entry>
@@ -77,7 +77,7 @@ export function NationWindow({
           <Registers press={view.press} />
 
           <Entry header={fr.nationSheet.armyHeader}>
-            <div className="flex flex-col gap-[5px] text-[12.5px]">
+            <div className="flex flex-col gap-[5px] text-body">
               <span className="flex justify-between gap-3">
                 <span className="text-[var(--ink-soft)]">{fr.nationSheet.present}</span>
                 <span className="text-right text-[var(--ink)]">
@@ -95,7 +95,7 @@ export function NationWindow({
 
           <Entry header={fr.nationSheet.standingHeader}>
             {standing.length === 0 ? (
-              <p className="text-[12.5px] text-[var(--ink-soft)]">{fr.nationSheet.standingNone}</p>
+              <p className="text-body text-[var(--ink-soft)]">{fr.nationSheet.standingNone}</p>
             ) : (
               <div className="flex flex-col">
                 {standing.map((group) => (
@@ -115,7 +115,7 @@ export function NationWindow({
 
           {view.mode !== 'blitz' && (
             <Entry header={fr.nationSheet.restHeader}>
-              <div className="flex items-center gap-2 font-(family-name:--font-mono) text-[14px] text-[var(--ink)]">
+              <div className="flex items-center gap-2 font-(family-name:--font-mono) text-lead text-[var(--ink)]">
                 {view.me.restWindow}
                 <HelpMark>
                   {fr.nationSheet.restNote} {fr.nationSheet.restFrozen}
@@ -151,14 +151,14 @@ function StandingRow({
     >
       <UnitSprite nation={nation} role={group.role} height={22} width={32} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[12.5px] font-semibold text-[var(--ink)]">
+        <span className="block truncate text-body font-semibold text-[var(--ink)]">
           {roleLabel(group.role, group.count)} · {group.count}
         </span>
-        <span className="block truncate font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+        <span className="block truncate font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
           {station} · {fr.troops.strength(group.strength, group.nominalStrength)}
         </span>
       </span>
-      <span className="shrink-0 text-[12px] text-[var(--interaction)]">›</span>
+      <span className="shrink-0 text-small text-[var(--interaction)]">›</span>
     </button>
   );
 }
@@ -188,23 +188,23 @@ function Registers({ press }: { press: PressEdition | null }) {
   ];
   return (
     <Entry header={said.title}>
-      <p className="mb-[6px] text-[10px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+      <p className="mb-[6px] text-fine tracking-[.06em] text-[var(--ink-soft)] uppercase">
         {fr.press.capturedAt(asLocalTime(press.at))}
       </p>
-      <div className="flex flex-col gap-[5px] text-[12.5px]">
+      <div className="flex flex-col gap-[5px] text-body">
         {lines.map((entry) => (
           <span key={entry.label} className="flex items-baseline justify-between gap-3">
             <span className="text-[var(--ink-soft)]">{entry.label}</span>
             <span className="flex items-baseline gap-[9px]">
               <span className="text-[var(--ink)]">{entry.value}</span>
-              <span className="w-[42px] text-right font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)]">
+              <span className="w-[42px] text-right font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                 {entry.delta}
               </span>
             </span>
           </span>
         ))}
       </div>
-      <p className="mt-[6px] text-[11px] leading-[1.45] text-[var(--ink-soft)]">
+      <p className="mt-[6px] text-fine leading-[1.45] text-[var(--ink-soft)]">
         {own.since === null ? said.noPrevious : said.since(asLocalTime(own.since))}
       </p>
     </Entry>
@@ -231,7 +231,7 @@ function FounderLine({ absence }: { absence: FounderAbsence }) {
   const since = asDuration(absence.hours * 60);
   return (
     <Entry header={fr.nationSheet.founderHeader}>
-      <p className="text-[12.5px] leading-[1.5] text-[var(--ink)]">
+      <p className="text-body leading-[1.5] text-[var(--ink)]">
         {absence.concludeOpensAt <= Date.now()
           ? fr.nationSheet.founderAbsentOpen(since)
           : fr.nationSheet.founderAbsent(since, asDayAndTime(absence.concludeOpensAt))}
@@ -256,11 +256,11 @@ function Census({ view }: { view: PlayerView }) {
   return (
     <Entry header={fr.nationSheet.censusHeader}>
       {hq === null ? (
-        <p className="text-[12.5px] leading-[1.4] text-[var(--critical)]">
+        <p className="text-body leading-[1.4] text-[var(--critical)]">
           {raise === null ? fr.nationSheet.hqMissing : raiseText(raise, now)}
         </p>
       ) : (
-        <p className="text-[12.5px] leading-[1.4]">
+        <p className="text-body leading-[1.4]">
           <span className="font-semibold">{fr.buildings.hq}</span>{' '}
           <span className="text-[var(--ink-soft)]">
             {fr.nationSheet.hqLine(view.me.hqLevel, MAX_HQ_LEVEL)}
@@ -268,9 +268,9 @@ function Census({ view }: { view: PlayerView }) {
         </p>
       )}
       {others.map((building) => (
-        <p key={building.id} className="mt-[3px] text-[12px] leading-[1.35]">
+        <p key={building.id} className="mt-[3px] text-small leading-[1.35]">
           <span className="font-semibold">{fr.buildings[building.key]}</span>{' '}
-          <span className="font-(family-name:--font-mono) text-[11px]">
+          <span className="font-(family-name:--font-mono) text-fine">
             {fr.common.level(building.level)}
           </span>{' '}
           <span className="text-[var(--ink-soft)]">· {region(building.regionId)} · </span>
@@ -333,7 +333,7 @@ function NationalGap({ view }: { view: PlayerView }) {
   return (
     <Entry header={fr.nationSheet.gapHeader}>
       <p
-        className="text-[13px] leading-[1.5]"
+        className="text-body leading-[1.5]"
         style={{ color: missing.length === 0 ? 'var(--ink-soft)' : 'var(--ink)' }}
       >
         {missing.length === 0

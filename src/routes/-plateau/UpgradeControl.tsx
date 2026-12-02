@@ -60,10 +60,10 @@ export function UpgradeControl({
     <div className="flex w-full min-w-0 flex-col items-end gap-[3px] md:w-auto md:shrink-0">
       <div className="flex flex-wrap items-center justify-end gap-x-[10px] gap-y-[4px]">
         <CostLine cost={building.nextLevelCost} lacking={hold?.kind === 'materials'} />
-        <span className="font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+        <span className="font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
           {asDuration(building.nextLevelMinutes)}
         </span>
-        <span className="font-(family-name:--font-mono) text-[11px] text-[var(--ink-quiet)]">
+        <span className="font-(family-name:--font-mono) text-fine text-[var(--ink-quiet)]">
           {/* La fiche d'un site : « −x % » ne se dit que d'un site de projection. Sur un QG ou un entrepôt
               qui lève l'infanterie, elle forme au niveau 1 (ADR 0047 §2) : le gain n'est pas le sien. */}
           {siteSpeedsUp(building.key, view.mode)
@@ -83,19 +83,19 @@ export function UpgradeControl({
               point: { lon: building.point[0], lat: building.point[1] },
             }).catch((problem: unknown) => handleError(problem, setError));
           }}
-          className="cursor-pointer border border-[var(--ink)] px-[10px] py-[5px] text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--ink)]"
+          className="cursor-pointer border border-[var(--ink)] px-[10px] py-[5px] text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--ink)]"
         >
           {fr.upgrade.action}
         </button>
       </div>
       {held !== null && (
-        <span className="max-w-[42ch] text-right text-[11px] leading-[1.35] text-[var(--ink-soft)]">
+        <span className="max-w-[42ch] text-right text-fine leading-[1.35] text-[var(--ink-soft)]">
           {held}
         </span>
       )}
       {hold?.kind === 'materials' && <WhenAffordable hold={hold} view={view} now={now} />}
       {error !== null && (
-        <span className="max-w-[42ch] text-right text-[11px] leading-[1.35] text-[var(--critical)]">
+        <span className="max-w-[42ch] text-right text-fine leading-[1.35] text-[var(--critical)]">
           {error}
         </span>
       )}
@@ -126,7 +126,7 @@ function WhenAffordable({
 
   return (
     <span
-      className="max-w-[42ch] text-right text-[11px] leading-[1.35]"
+      className="max-w-[42ch] text-right text-fine leading-[1.35]"
       style={{ color: when.kind === 'inMinutes' ? 'var(--ink-soft)' : 'var(--critical)' }}
     >
       {when.kind === 'inMinutes' ? (
@@ -163,7 +163,7 @@ function WhenAffordable({
 function CostLine({ cost, lacking }: { cost: Cost; lacking: boolean }) {
   return (
     <span
-      className="flex items-center justify-end gap-[10px] font-(family-name:--font-mono) text-[12.5px]"
+      className="flex items-center justify-end gap-[10px] font-(family-name:--font-mono) text-body"
       style={{ color: lacking ? 'var(--critical)' : 'var(--ink)' }}
     >
       {RESOURCES.filter((key) => (cost[key] ?? 0) > 0).map((key) => (

@@ -18,6 +18,19 @@
   --font-text: 'Source Serif 4', Georgia, serif;
   --font-body: 'Archivo Narrow', 'Arial Narrow', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
+
+  /* **L'échelle du HUD** (#675, revue d'interface du 29/11, n° 9) : sept marches au lieu d'une
+     quarantaine de tailles, et rien sous 11 px au zoom de 100 % — en deçà, une capitale espacée
+     de la réglette ne se lisait qu'au zoom d'interface. Chaque ancienne taille s'est rangée sur la
+     marche la plus proche, sans qu'un titre grossisse. `src/styles/type-scale.test.ts` les tient.
+     @a-mesurer : les marches au-dessus du plancher, tirées des usages et non d'une maquette. */
+  --text-fine: 11px;
+  --text-small: 12px;
+  --text-body: 13px;
+  --text-lead: 15px;
+  --text-title: 18px;
+  --text-head: 22px;
+  --text-display: 34px;
 }
 
 html,
@@ -303,6 +316,20 @@ body {
   color: var(--paper-dim);
 }
 
+/* **Sur le plateau, un surtitre ne descend pas sous 11 px** (#675). Les règles du dessus servent
+   aussi la connexion, l'accueil et la carte, qui gardent leurs 10 et 9 px ; `.on-board` est posé
+   par `Shell` sur la racine tant que le plateau est monté. L'espacement baisse pour que la
+   cellule d'un surtitre ne s'élargisse pas avec sa taille. */
+.on-board .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.on-board .eyebrow-dark {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
 /* Something is coming in. A light runs the length of the fill, left to right, the way the
    resource does — the gauge already says how full, never that it is still filling, and a
    stalled chain and a running one drew the same bar. Clipped by the fill itself, so the
@@ -488,7 +515,7 @@ body {
 .reserve-tag {
   position: absolute;
   padding: 2px 3px;
-  font: 600 9.5px/1 var(--font-mono);
+  font: 600 var(--text-fine)/1 var(--font-mono);
   color: var(--paper);
   white-space: nowrap;
   pointer-events: none;
@@ -710,7 +737,7 @@ body {
   padding: 2px 3px;
   background: var(--ink-soft);
   color: var(--paper);
-  font: 600 9px/1 var(--font-mono);
+  font: 600 var(--text-fine)/1 var(--font-mono);
 }
 /* Le refus entier d'une tuile retenue : une fiche de papier posée sur elle, au survol ou au focus. */
 .mat-refusal {

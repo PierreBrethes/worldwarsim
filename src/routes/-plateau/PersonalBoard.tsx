@@ -375,13 +375,13 @@ export function PersonalBoard({
         if (folded && open && shut) setShut(false);
         else onOpen(folded);
       }}
-      className="relative grid w-[28px] shrink-0 cursor-pointer place-items-center content-center gap-[6px] self-stretch border-r border-[var(--ink)] font-(family-name:--font-body) text-[10px] leading-none font-bold tracking-[.1em] whitespace-nowrap uppercase hover:bg-(--ink)/8"
+      className="relative grid w-[28px] shrink-0 cursor-pointer place-items-center content-center gap-[6px] self-stretch border-r border-[var(--ink)] font-(family-name:--font-body) text-fine leading-none font-bold tracking-[.1em] whitespace-nowrap uppercase hover:bg-(--ink)/8"
     >
       {/* Debout, la barre n'a pas la place du titre : la poignée dit son geste (#579). */}
       <span aria-hidden className="rotate-180 [writing-mode:vertical-rl]">
         {folded ? fr.personalBoard.unfold : fr.personalBoard.fold}
       </span>
-      <span aria-hidden className="font-(family-name:--font-body) text-[11px]">
+      <span aria-hidden className="font-(family-name:--font-body) text-fine">
         {folded ? '▴' : '▾'}
       </span>
     </button>
@@ -391,7 +391,7 @@ export function PersonalBoard({
       type="button"
       aria-expanded={research}
       onClick={() => onResearch(!research)}
-      className={`relative shrink-0 cursor-pointer border border-[var(--ink)] px-[9px] py-[5px] text-[10px] font-semibold tracking-[.14em] uppercase hover:bg-(--ink)/8 ${
+      className={`relative shrink-0 cursor-pointer border border-[var(--ink)] px-[9px] py-[5px] text-fine font-semibold tracking-[.06em] uppercase hover:bg-(--ink)/8 ${
         research ? 'bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--ink)]' : ''
       }`}
     >
@@ -460,7 +460,7 @@ export function PersonalBoard({
             hug
             title={fr.personalBoard.header}
             aside={
-              <span className="min-w-0 truncate text-[11px] leading-[1.2] text-[var(--ink-soft)]">
+              <span className="min-w-0 truncate text-fine leading-[1.2] text-[var(--ink-soft)]">
                 {/* Replié, le conseil du moment prend la ligne : la bulle n'a plus d'étage où se poser (#621). */}
                 {titleCued && rackCue !== null ? (
                   <b className="font-semibold text-[var(--ink)]">{rackCue.text}</b>
@@ -594,7 +594,7 @@ export function PersonalBoard({
             onTake={observing ? null : take}
           />
           <div className="flex w-[177px] shrink-0 flex-col justify-center gap-[6px] border-l border-[var(--ink)] px-[10px]">
-            <span className="line-clamp-2 text-[11px] leading-[1.2] text-[var(--ink-soft)]">
+            <span className="line-clamp-2 text-fine leading-[1.2] text-[var(--ink-soft)]">
               <WorkLine view={view} now={now} />
             </span>
             <span className="flex items-center justify-between gap-[6px]">
@@ -603,9 +603,9 @@ export function PersonalBoard({
                   type="button"
                   title={`${fr.personalBoard.harvestReplay} — ${ledger}`}
                   onClick={replay}
-                  className="inline-flex min-w-0 shrink cursor-pointer items-center overflow-hidden gap-[8px] px-[6px] py-[4px] font-(family-name:--font-mono) text-[11px] font-semibold whitespace-nowrap"
+                  className="inline-flex min-w-0 shrink cursor-pointer items-center overflow-hidden gap-[8px] px-[6px] py-[4px] font-(family-name:--font-mono) text-fine font-semibold whitespace-nowrap"
                 >
-                  <em className="font-(family-name:--font-display) text-[12px] font-medium text-[var(--ink-soft)]">
+                  <em className="font-(family-name:--font-display) text-small font-medium text-[var(--ink-soft)]">
                     {fr.personalBoard.harvestSince(harvest.hours)}
                   </em>
                   {harvest.deltas
@@ -622,7 +622,7 @@ export function PersonalBoard({
                           <span
                             aria-hidden
                             title={fr.personalBoard.lost(lost)}
-                            className="ml-[2px] inline-grid h-[11px] w-[11px] place-items-center rounded-full bg-[var(--critical)] font-(family-name:--font-body) text-[8px] leading-none font-bold text-[var(--paper)]"
+                            className="ml-[2px] inline-grid h-[11px] w-[11px] place-items-center rounded-full bg-[var(--critical)] font-(family-name:--font-body) text-fine leading-none font-bold text-[var(--paper)]"
                           >
                             !
                           </span>
@@ -1114,7 +1114,7 @@ function TileFrame({
         <span aria-hidden className="grid shrink-0 place-items-center overflow-hidden">
           {picture}
         </span>
-        <b className="line-clamp-2 min-w-0 text-[10.5px] leading-[1.1] font-semibold">{name}</b>
+        <b className="line-clamp-2 min-w-0 text-fine leading-[1.1] font-semibold">{name}</b>
       </button>
     );
   return (
@@ -1139,7 +1139,7 @@ function TileFrame({
       } ${'onClick' in grip ? 'cursor-pointer' : ''} ${lit ? 'outline-2 outline-offset-1 outline-[var(--ochre)]' : ''}`}
     >
       <b
-        className={`line-clamp-2 leading-[1.1] font-semibold ${narrow ? 'text-[11px]' : 'text-[12px]'}`}
+        className={`line-clamp-2 leading-[1.1] font-semibold ${narrow ? 'text-fine' : 'text-small'}`}
       >
         {name}
       </b>
@@ -1149,11 +1149,11 @@ function TileFrame({
           locked
             ? `${wide && !narrow ? 'line-clamp-3' : 'line-clamp-2'} font-semibold text-[var(--critical)]`
             : `line-clamp-2 font-(family-name:--font-mono) text-[var(--ink-soft)]`
-        } ${narrow ? 'text-[9px]' : 'text-[9.5px]'}`}
+        } ${narrow ? 'text-fine' : 'text-fine'}`}
       >
         {meta}
       </span>
-      <span className="mt-[2px] font-(family-name:--font-mono) text-[9.5px] whitespace-nowrap">
+      <span className="mt-[2px] font-(family-name:--font-mono) text-fine whitespace-nowrap">
         {price}
       </span>
       {/* Retenue, la carte dit son refus entier, au survol ou au focus (la tuile le porte déjà en
@@ -1161,7 +1161,7 @@ function TileFrame({
       {locked && !narrow && (
         <span
           aria-hidden
-          className="mat-refusal paper-grain absolute inset-[20px_3px_3px] hidden overflow-hidden border-t border-[var(--critical)] p-[4px] text-[10px] leading-[1.25] font-semibold text-[var(--critical)] group-hover:block group-focus-visible:block"
+          className="mat-refusal paper-grain absolute inset-[20px_3px_3px] hidden overflow-hidden border-t border-[var(--critical)] p-[4px] text-fine leading-[1.25] font-semibold text-[var(--critical)] group-hover:block group-focus-visible:block"
         >
           {meta}
         </span>
@@ -1252,14 +1252,14 @@ function RefusalSheet({
     >
       <span className="flex items-center gap-[8px]">
         <BuildingPlate building={refusal.key} height={26} />
-        <b className="min-w-0 flex-1 truncate font-(family-name:--font-display) text-[15px]">
+        <b className="min-w-0 flex-1 truncate font-(family-name:--font-display) text-lead">
           {refusal.name}
         </b>
         <button
           type="button"
           aria-label={fr.personalBoard.refusalClose}
           onClick={onClose}
-          className="shrink-0 cursor-pointer px-[10px] text-[16px] leading-none"
+          className="shrink-0 cursor-pointer px-[10px] text-lead leading-none"
         >
           ✕
         </button>
@@ -1267,7 +1267,7 @@ function RefusalSheet({
       {refusal.bill.map((line) => (
         <span
           key={line.resource}
-          className="text-[12px] leading-[1.25]"
+          className="text-small leading-[1.25]"
           style={line.missing > 0 ? { color: 'var(--critical)' } : undefined}
         >
           {fr.resources[line.resource]}{' '}
@@ -1276,7 +1276,7 @@ function RefusalSheet({
           {line.due}
         </span>
       ))}
-      <p className="text-[12px] leading-[1.3] font-semibold text-[var(--critical)]">
+      <p className="text-small leading-[1.3] font-semibold text-[var(--critical)]">
         {refusal.text}
       </p>
     </aside>
@@ -1356,7 +1356,7 @@ function Tile({
         'onClick' in grip ? 'cursor-pointer' : ''
       } ${lit ? 'outline-2 outline-offset-1 outline-[var(--ochre)]' : ''}`}
     >
-      <b className="col-span-2 truncate text-[11px] leading-[1.1] font-semibold">{name}</b>
+      <b className="col-span-2 truncate text-fine leading-[1.1] font-semibold">{name}</b>
       <span
         className={`grid min-h-0 place-items-center overflow-hidden ${refusal === null ? '' : 'opacity-75'}`}
       >
@@ -1364,16 +1364,16 @@ function Tile({
       </span>
       {refusal === null ? (
         <>
-          <span className="flex min-w-0 flex-col justify-center font-(family-name:--font-mono) text-[10px] leading-[1.15]">
+          <span className="flex min-w-0 flex-col justify-center font-(family-name:--font-mono) text-fine leading-[1.15]">
             {free ? fr.construction.free : <Price costs={costs} held={held} size={10} stacked />}
           </span>
-          <span className="col-span-2 truncate font-(family-name:--font-mono) text-[10px] leading-[1.15] text-[var(--ink-soft)]">
+          <span className="col-span-2 truncate font-(family-name:--font-mono) text-fine leading-[1.15] text-[var(--ink-soft)]">
             {meta}
           </span>
         </>
       ) : (
         <span
-          className={`line-clamp-3 self-center text-[10px] leading-[1.15] font-semibold ${
+          className={`line-clamp-3 self-center text-fine leading-[1.15] font-semibold ${
             awaitsHq ? '' : 'text-[var(--critical)]'
           }`}
         >
@@ -1384,7 +1384,7 @@ function Tile({
       <span
         aria-hidden
         data-refused={refusal === null ? undefined : true}
-        className={`desk-tile-more grid content-start gap-[2px] text-[10.5px] leading-[1.25] ${
+        className={`desk-tile-more grid content-start gap-[2px] text-fine leading-[1.25] ${
           refusal === null ? 'bg-[#efe5cc]' : 'bg-[var(--paper)]'
         }`}
       >
@@ -1430,7 +1430,7 @@ function FocusedBuilding({ building, view }: { building: Building; view: PlayerV
   const region = view.me.regions.find((one) => one.id === building.regionId)?.name;
   return (
     <section className="border-b border-(color:--ink)/32">
-      <p className="px-[10px] pt-[6px] text-[11px] leading-[1.3] text-[var(--ink-soft)]">
+      <p className="px-[10px] pt-[6px] text-fine leading-[1.3] text-[var(--ink-soft)]">
         <b className="font-semibold text-[var(--ink)]">{building.name}</b>
         {region === undefined ? '' : ` · ${region}`}
       </p>
@@ -1518,14 +1518,14 @@ function SiteBand({
   };
 
   const link =
-    'cursor-pointer py-[2px] text-[9.5px] tracking-[.14em] uppercase underline underline-offset-2';
+    'cursor-pointer py-[2px] text-fine tracking-[.04em] uppercase underline underline-offset-2';
   const head = (
     <div className="grid w-[104px] content-start gap-[5px] pr-1">
       <span className="flex items-center gap-[6px]">
         <BuildingPlate building={site.key} height={28} />
-        <b className="text-[13px] leading-[1.1] font-semibold">{siteName}</b>
+        <b className="text-body leading-[1.1] font-semibold">{siteName}</b>
       </span>
-      <span className="text-[11px] leading-[1.25] text-[var(--ink-soft)]">
+      <span className="text-fine leading-[1.25] text-[var(--ink-soft)]">
         {region} ·{' '}
         {isProjectionKey(site.key)
           ? fr.common.levelSpeed(site.level)
@@ -1555,9 +1555,7 @@ function SiteBand({
       >
         {head}
         {workshop === undefined ? (
-          <p className="self-center text-[11.5px] text-[var(--ink-soft)]">
-            {fr.production.opening}
-          </p>
+          <p className="self-center text-small text-[var(--ink-soft)]">{fr.production.opening}</p>
         ) : (
           <Rail narrow={false} motion={motion} label={fr.personalBoard.siteCards(siteName)}>
             {(grip) =>
@@ -1601,12 +1599,12 @@ function SiteBand({
         <div className="grid gap-[5px]">
           <span className="eyebrow">{fr.personalBoard.siteQueue}</span>
           {workshop === undefined || facility === null || facility.queue.length === 0 ? (
-            <p className="text-[11.5px] leading-[1.4] text-[var(--ink-soft)]">
+            <p className="text-small leading-[1.4] text-[var(--ink-soft)]">
               {fr.personalBoard.siteQueueEmpty}
             </p>
           ) : (
             facility.queue.map((batch) => (
-              <div key={batch.id} className="flex items-center gap-[8px] text-[12px] leading-[1.2]">
+              <div key={batch.id} className="flex items-center gap-[8px] text-small leading-[1.2]">
                 <UnitSprite
                   nation={view.me.nation}
                   role={batch.role}
@@ -1617,7 +1615,7 @@ function SiteBand({
                 <span className="min-w-0 flex-1 truncate font-semibold">
                   {pieceName(batch.role, batch.tier === 2 ? 2 : 1)}
                 </span>
-                <small className="font-(family-name:--font-mono) text-[10px] text-[var(--ink-soft)]">
+                <small className="font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
                   {countdownLabel(
                     currentMinutes(batch.minutesLeft, workshop.loadedAt, now) * 60_000,
                   )}
@@ -1666,12 +1664,12 @@ function Carried({ held, hint }: { held: BuildingKey; hint: Hint }) {
       {hint !== null && (
         <div
           role="status"
-          className="paper-grain absolute top-[calc(100%+8px)] left-1/2 w-max max-w-[280px] -translate-x-1/2 border border-[var(--ink)] px-[9px] py-[6px] text-[12px] leading-[1.3]"
+          className="paper-grain absolute top-[calc(100%+8px)] left-1/2 w-max max-w-[280px] -translate-x-1/2 border border-[var(--ink)] px-[9px] py-[6px] text-small leading-[1.3]"
           style={hint.refused ? { borderColor: 'var(--critical)', color: 'var(--critical)' } : {}}
         >
           <span className="block font-semibold">{hint.text}</span>
           {hint.cost !== undefined && (
-            <span className="mt-[2px] block font-(family-name:--font-mono) text-[11px] text-[var(--ink)]">
+            <span className="mt-[2px] block font-(family-name:--font-mono) text-fine text-[var(--ink)]">
               <Price costs={hint.cost} size={11} />
             </span>
           )}

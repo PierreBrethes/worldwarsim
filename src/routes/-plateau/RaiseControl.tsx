@@ -52,7 +52,7 @@ export function RaiseControl({
   if (hold !== null)
     return (
       <span
-        className={`shrink-0 px-1 text-[10.5px] leading-[1.35] font-bold tracking-[.1em] uppercase ${
+        className={`shrink-0 px-1 text-fine leading-[1.35] font-bold tracking-[.1em] uppercase ${
           wide ? 'block pt-1' : 'w-[128px] text-right'
         }`}
         style={{ color: hold.kind === 'materials' ? 'var(--critical)' : 'var(--ink-soft)' }}
@@ -85,20 +85,20 @@ export function RaiseControl({
             : 'flex-col items-start justify-center gap-[5px] border border-[var(--ink)] bg-(--paper)/40 px-[10px]'
         }`}
       >
-        <span className="text-[10.5px] leading-none font-bold tracking-[.12em] uppercase">
+        <span className="text-fine leading-none font-bold tracking-[.06em] uppercase">
           {fr.works.raise(next, asDuration(building.nextLevelMinutes))}
         </span>
         <span
-          className={`font-(family-name:--font-mono) text-[10.5px] leading-none ${
+          className={`font-(family-name:--font-mono) text-fine leading-none ${
             wide ? 'text-[var(--paper-dim-2)]' : 'text-[var(--ink-quiet)]'
           }`}
         >
           <Price costs={building.nextLevelCost} onPaper={!wide} size={11} />
         </span>
-        {speeds && <span className="text-[10.5px] leading-none">{fr.common.levelSpeed(next)}</span>}
+        {speeds && <span className="text-fine leading-none">{fr.common.levelSpeed(next)}</span>}
       </button>
       {error !== null && (
-        <span className="text-[11px] leading-[1.35] text-[var(--critical)]">{error}</span>
+        <span className="text-fine leading-[1.35] text-[var(--critical)]">{error}</span>
       )}
     </span>
   );

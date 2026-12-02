@@ -75,8 +75,8 @@ export function SettingsWindow({
         <div className="min-h-0 flex-1 overflow-auto overscroll-contain px-4 py-[14px]">
           <PatchnotesSection />
           <div className="flex items-baseline justify-between">
-            <span className="text-[13.5px] text-[var(--ink)]">{fr.settingsWindow.scaleLabel}</span>
-            <span className="font-(family-name:--font-mono) text-[15px] text-[var(--ink)]">
+            <span className="text-body text-[var(--ink)]">{fr.settingsWindow.scaleLabel}</span>
+            <span className="font-(family-name:--font-mono) text-lead text-[var(--ink)]">
               {scale} %
             </span>
           </div>
@@ -101,13 +101,13 @@ export function SettingsWindow({
             />
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="min-w-[180px] flex-1 text-[11.5px] text-[var(--ink-soft)]">
+            <span className="min-w-[180px] flex-1 text-small text-[var(--ink-soft)]">
               {fr.settingsWindow.scaleNote(MIN_HUD_SCALE, MAX_HUD_SCALE)}
             </span>
             <button
               type="button"
               onClick={resetHudScale}
-              className="shrink-0 cursor-pointer border border-[var(--ink)] px-2 py-1 text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              className="shrink-0 cursor-pointer border border-[var(--ink)] px-2 py-1 text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.settingsWindow.reset}
             </button>
@@ -118,13 +118,11 @@ export function SettingsWindow({
               sans réfléchir, trois sélecteurs en dessous pour qui veut sa propre main. */}
           {coarse ? (
             <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
-              <span className="text-[13.5px] text-[var(--ink)]">
-                {fr.settingsWindow.fingerLabel}
-              </span>
-              <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+              <span className="text-body text-[var(--ink)]">{fr.settingsWindow.fingerLabel}</span>
+              <p className="mt-[3px] text-small text-[var(--ink-soft)]">
                 {fr.settingsWindow.fingerNote}
               </p>
-              <dl className="mt-[10px] flex flex-col gap-[7px] text-[11.5px]">
+              <dl className="mt-[10px] flex flex-col gap-[7px] text-small">
                 {fr.mapUi.fingerGestures.map(({ gesture, effect }) => (
                   <div key={gesture} className="flex flex-wrap justify-between gap-2">
                     <dt className="text-[var(--ink)]">{gesture}</dt>
@@ -136,9 +134,7 @@ export function SettingsWindow({
           ) : (
             <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[13.5px] text-[var(--ink)]">
-                  {fr.settingsWindow.mouseLabel}
-                </span>
+                <span className="text-body text-[var(--ink)]">{fr.settingsWindow.mouseLabel}</span>
                 <div className="flex gap-[6px]">
                   {MOUSE_PRESETS.map((preset) => (
                     <Chip
@@ -150,13 +146,13 @@ export function SettingsWindow({
                   ))}
                 </div>
               </div>
-              <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+              <p className="mt-[3px] text-small text-[var(--ink-soft)]">
                 {fr.settingsWindow.mouseNote}
               </p>
               <div className="mt-[10px] flex flex-col gap-[7px]">
                 {MOUSE_BUTTONS.map((button) => (
                   <div key={button} className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[11.5px] text-[var(--ink)]">
+                    <span className="text-small text-[var(--ink)]">
                       {fr.mapUi.mouse.button[button]}
                     </span>
                     <div className="flex gap-[6px]">
@@ -179,9 +175,7 @@ export function SettingsWindow({
               parle d'animation, pas d'audio. */}
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-[13.5px] text-[var(--ink)]">
-                {fr.settingsWindow.soundLabel}
-              </span>
+              <span className="text-body text-[var(--ink)]">{fr.settingsWindow.soundLabel}</span>
               <div className="flex gap-[6px]">
                 {SOUNDS.map((option) => (
                   <Chip
@@ -193,16 +187,14 @@ export function SettingsWindow({
                 ))}
               </div>
             </div>
-            <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+            <p className="mt-[3px] text-small text-[var(--ink-soft)]">
               {fr.settingsWindow.soundNote}
             </p>
           </div>
 
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-[13.5px] text-[var(--ink)]">
-                {fr.settingsWindow.motionLabel}
-              </span>
+              <span className="text-body text-[var(--ink)]">{fr.settingsWindow.motionLabel}</span>
               <div className="flex gap-[6px]">
                 {MAP_MOTION_SETTINGS.map((setting) => (
                   <Chip
@@ -214,16 +206,14 @@ export function SettingsWindow({
                 ))}
               </div>
             </div>
-            <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+            <p className="mt-[3px] text-small text-[var(--ink-soft)]">
               {fr.settingsWindow.motionNote}
             </p>
           </div>
 
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-[13.5px] text-[var(--ink)]">
-                {fr.settingsWindow.dayCycleLabel}
-              </span>
+              <span className="text-body text-[var(--ink)]">{fr.settingsWindow.dayCycleLabel}</span>
               <div className="flex gap-[6px]">
                 {DAY_CYCLES.map((cycle) => (
                   <Chip
@@ -235,16 +225,14 @@ export function SettingsWindow({
                 ))}
               </div>
             </div>
-            <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+            <p className="mt-[3px] text-small text-[var(--ink-soft)]">
               {fr.settingsWindow.dayCycleNote}
             </p>
           </div>
 
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <span className="text-[13.5px] text-[var(--ink)]">
-                {fr.settingsWindow.contourLabel}
-              </span>
+              <span className="text-body text-[var(--ink)]">{fr.settingsWindow.contourLabel}</span>
               <div className="flex gap-[6px]">
                 {CONTOUR_WEIGHTS.map((weight) => (
                   <Chip
@@ -256,19 +244,17 @@ export function SettingsWindow({
                 ))}
               </div>
             </div>
-            <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+            <p className="mt-[3px] text-small text-[var(--ink-soft)]">
               {fr.settingsWindow.contourNote}
             </p>
           </div>
 
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
-            <span className="text-[13.5px] text-[var(--ink)]">
-              {fr.settingsWindow.pieceScaleLabel}
-            </span>
-            <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+            <span className="text-body text-[var(--ink)]">{fr.settingsWindow.pieceScaleLabel}</span>
+            <p className="mt-[3px] text-small text-[var(--ink-soft)]">
               {fr.settingsWindow.pieceScaleNote}
             </p>
-            <label className="mt-[8px] flex items-center gap-3 text-[11.5px]">
+            <label className="mt-[8px] flex items-center gap-3 text-small">
               <input
                 type="range"
                 aria-label={fr.settingsWindow.pieceScaleLabel}
@@ -291,17 +277,15 @@ export function SettingsWindow({
               nulle part ailleurs, qu'un joueur la retrouve. */}
           <div className="mt-[18px] flex flex-wrap items-baseline justify-between gap-2 border-t border-(color:--ink)/22 pt-[14px]">
             <div className="min-w-[180px] flex-1">
-              <div className="text-[13.5px] text-[var(--ink)]">
-                {fr.settingsWindow.briefingLabel}
-              </div>
-              <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+              <div className="text-body text-[var(--ink)]">{fr.settingsWindow.briefingLabel}</div>
+              <p className="mt-[3px] text-small text-[var(--ink-soft)]">
                 {fr.settingsWindow.briefingNote}
               </p>
             </div>
             <button
               type="button"
               onClick={onShowBriefing}
-              className="shrink-0 cursor-pointer border border-[var(--ink)] px-2 py-1 text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              className="shrink-0 cursor-pointer border border-[var(--ink)] px-2 py-1 text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.settingsWindow.briefingReopen}
             </button>
@@ -311,15 +295,15 @@ export function SettingsWindow({
               porte pas la manchette, et c'est ici que le dossier de la nation mène. */}
           <div className="mt-[18px] flex flex-wrap items-baseline justify-between gap-2 border-t border-(color:--ink)/22 pt-[14px]">
             <div className="min-w-[180px] flex-1">
-              <div className="text-[13.5px] text-[var(--ink)]">{fr.settingsWindow.homeLabel}</div>
-              <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+              <div className="text-body text-[var(--ink)]">{fr.settingsWindow.homeLabel}</div>
+              <p className="mt-[3px] text-small text-[var(--ink-soft)]">
                 {fr.settingsWindow.homeNote}
               </p>
             </div>
             <button
               type="button"
               onClick={() => void navigate({ to: '/accueil' })}
-              className="shrink-0 cursor-pointer border border-[var(--ink)] px-2 py-1 text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              className="shrink-0 cursor-pointer border border-[var(--ink)] px-2 py-1 text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.settingsWindow.home}
             </button>
@@ -330,10 +314,8 @@ export function SettingsWindow({
               c'est la même famille de geste, sauf que rien n'est effacé. */}
           {mayConclude && (
             <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
-              <div className="text-[13.5px] text-[var(--ink)]">
-                {fr.settingsWindow.concludeLabel}
-              </div>
-              <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+              <div className="text-body text-[var(--ink)]">{fr.settingsWindow.concludeLabel}</div>
+              <p className="mt-[3px] text-small text-[var(--ink-soft)]">
                 {fr.settingsWindow.concludeNote}
               </p>
               <DestroyButton
@@ -350,16 +332,14 @@ export function SettingsWindow({
               Une fois le geste fait il n'y a plus de bouton — la capitulation est irréversible,
               et un bouton qui ne rendrait rien serait un bouton qui ment. */}
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
-            <div className="text-[13.5px] text-[var(--ink)]">
-              {fr.settingsWindow.surrenderLabel}
-            </div>
+            <div className="text-body text-[var(--ink)]">{fr.settingsWindow.surrenderLabel}</div>
             {defeated ? (
-              <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+              <p className="mt-[3px] text-small text-[var(--ink-soft)]">
                 {fr.settingsWindow.surrendered}
               </p>
             ) : (
               <>
-                <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+                <p className="mt-[3px] text-small text-[var(--ink-soft)]">
                   {fr.settingsWindow.surrenderNote}
                 </p>
                 <DestroyButton
@@ -377,8 +357,8 @@ export function SettingsWindow({
               appareil, on ne rend pas son siège. D'où le clic simple, à côté de deux gestes
               qui, eux, en demandent deux. */}
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
-            <div className="text-[13.5px] text-[var(--ink)]">{fr.auth.logout}</div>
-            <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">{fr.auth.logoutNote}</p>
+            <div className="text-body text-[var(--ink)]">{fr.auth.logout}</div>
+            <p className="mt-[3px] text-small text-[var(--ink-soft)]">{fr.auth.logoutNote}</p>
             <button
               type="button"
               onClick={() =>
@@ -391,7 +371,7 @@ export function SettingsWindow({
                     void navigate({ to: '/connexion' });
                   })
               }
-              className="mt-[8px] w-full cursor-pointer border border-[var(--ink)] py-[9px] text-[10px] tracking-[.2em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              className="mt-[8px] w-full cursor-pointer border border-[var(--ink)] py-[9px] text-fine tracking-[.06em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.auth.logout}
             </button>
@@ -400,8 +380,8 @@ export function SettingsWindow({
           {/* L'appareil qu'on ne tient plus : il ne doit ni entrer ni sonner. Celui-ci reste —
               son abonnement est nommé au serveur pour être le seul gardé. */}
           <div className="mt-[18px] border-t border-(color:--ink)/22 pt-[14px]">
-            <div className="text-[13.5px] text-[var(--ink)]">{fr.auth.logoutOthers}</div>
-            <p className="mt-[3px] text-[11.5px] text-[var(--ink-soft)]">
+            <div className="text-body text-[var(--ink)]">{fr.auth.logoutOthers}</div>
+            <p className="mt-[3px] text-small text-[var(--ink-soft)]">
               {closedElsewhere === null
                 ? fr.auth.logoutOthersNote
                 : fr.auth.logoutOthersDone(closedElsewhere)}
@@ -420,7 +400,7 @@ export function SettingsWindow({
                   .then(({ closed }) => setClosedElsewhere(closed))
                   .catch(() => undefined)
               }
-              className="mt-[8px] w-full cursor-pointer border border-[var(--ink)] py-[9px] text-[10px] tracking-[.2em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              className="mt-[8px] w-full cursor-pointer border border-[var(--ink)] py-[9px] text-fine tracking-[.06em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
               {fr.auth.logoutOthers}
             </button>
@@ -444,8 +424,8 @@ function Chip({ label, marked, onClick }: { label: string; marked: boolean; onCl
       onClick={onClick}
       className={
         marked
-          ? 'cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-2 py-1 text-[9px] tracking-[.16em] text-[var(--paper)] uppercase'
-          : 'cursor-pointer border border-[var(--ink)] px-2 py-1 text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]'
+          ? 'cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-2 py-1 text-fine tracking-[.04em] text-[var(--paper)] uppercase'
+          : 'cursor-pointer border border-[var(--ink)] px-2 py-1 text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]'
       }
     >
       {label}
@@ -470,7 +450,7 @@ function Step({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="h-6 w-6 shrink-0 cursor-pointer border border-[var(--ink)] text-[14px] leading-none text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-40"
+      className="h-6 w-6 shrink-0 cursor-pointer border border-[var(--ink)] text-lead leading-none text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-40"
     >
       {sign}
     </button>

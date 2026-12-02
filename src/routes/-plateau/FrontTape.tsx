@@ -86,12 +86,12 @@ export function FrontTape() {
           'repeating-linear-gradient(0deg, transparent 0 17px, color-mix(in srgb, var(--ink) 10%, transparent) 17px 18px), color-mix(in srgb, var(--paper) 60%, white)',
       }}
     >
-      <div className="w-[58px] shrink-0 border-r border-[var(--ink)] bg-[var(--paper)] pt-[6px] pl-2 text-[8.5px] leading-[18px] font-semibold tracking-[.1em] whitespace-pre text-[var(--ink-soft)] uppercase max-md:w-[44px] max-md:pl-[5px] max-md:text-[7.5px] max-md:leading-[15px]">
+      <div className="w-[58px] shrink-0 border-r border-[var(--ink)] bg-[var(--paper)] pt-[6px] pl-2 text-fine leading-[18px] font-semibold tracking-[.04em] whitespace-pre text-[var(--ink-soft)] uppercase max-md:w-[48px] max-md:pl-[5px] max-md:text-fine max-md:leading-[15px]">
         {Object.values(fr.frontTape.step).join('\n')}
       </div>
       <div ref={strip} className="flex min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
         {lines.length === 0 ? (
-          <span className="self-center pl-3 font-(family-name:--font-text) text-[13px] leading-[1.3] text-[var(--ink-soft)] italic">
+          <span className="self-center pl-3 font-(family-name:--font-text) text-body leading-[1.3] text-[var(--ink-soft)] italic">
             {fr.frontTape.empty}
           </span>
         ) : (
@@ -154,7 +154,7 @@ function Phrase({ line, live, muted }: { line: TapeLine; live: boolean; muted: b
           )}
         </g>
       </svg>
-      <small className="pb-1 font-(family-name:--font-mono) text-[8.5px] leading-none font-semibold whitespace-nowrap text-[var(--ink-soft)] uppercase">
+      <small className="pb-1 font-(family-name:--font-mono) text-fine leading-none font-semibold whitespace-nowrap text-[var(--ink-soft)] uppercase">
         {legend}
         {line.silent && (
           <span className="text-[var(--notable)]">{` · ${fr.frontTape.silent}`}</span>

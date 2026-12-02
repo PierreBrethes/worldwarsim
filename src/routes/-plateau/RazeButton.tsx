@@ -55,12 +55,12 @@ export function RazeButton({
           type="button"
           title={fr.compass.demolishConsequence}
           onClick={(event) => raze(building.id, { x: event.clientX, y: event.clientY })}
-          className="min-h-[44px] w-full cursor-pointer border border-[var(--critical)] px-[10px] py-[4px] text-[10px] tracking-[.16em] text-[var(--critical)] uppercase"
+          className="min-h-[44px] w-full cursor-pointer border border-[var(--critical)] px-[10px] py-[4px] text-fine tracking-[.06em] text-[var(--critical)] uppercase"
         >
           {fr.compass.razeNamed(building.name, region)}
         </button>
       ) : (
-        <p className="text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">{fr.errors[refusal]()}</p>
+        <p className="text-fine leading-[1.4] text-[var(--ink-soft)]">{fr.errors[refusal]()}</p>
       )}
     </div>
   );

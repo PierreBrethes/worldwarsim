@@ -38,7 +38,7 @@ export function ReplayButton({
         {fr.replay.play}
       </button>
       {refusal !== null && (
-        <span role="status" className="text-[11.5px] text-[var(--critical)]">
+        <span role="status" className="text-small text-[var(--critical)]">
           {refusal}
         </span>
       )}
@@ -82,9 +82,9 @@ export function ReplayDeck({
   const frame = `cursor-pointer border border-[var(--ink)] px-3 font-semibold tracking-[.16em] uppercase ${
     narrow ? 'min-h-[44px] flex-1' : 'py-[6px]'
   }`;
-  const control = `${frame} text-[10.5px]`;
+  const control = `${frame} text-fine`;
   /** Un chevron en petites capitales se perdait dans un bouton de 44 px au pouce. */
-  const arrow = `${frame} ${narrow ? 'text-[18px] leading-none' : 'text-[10.5px]'}`;
+  const arrow = `${frame} ${narrow ? 'text-title leading-none' : 'text-fine'}`;
   return (
     /* Au téléphone, le relief de « à faire » monte de la barre de pied dans le bandeau : la marge
        basse le laisse sous les boutons au lieu de les toucher. */
@@ -102,10 +102,10 @@ export function ReplayDeck({
           aria-label={fr.replay.leaveQuestion}
           className="flex flex-col gap-2"
         >
-          <span className="font-(family-name:--font-display) text-[17px] font-bold">
+          <span className="font-(family-name:--font-display) text-lead font-bold">
             {fr.replay.leaveQuestion}
           </span>
-          <span className="text-[12px] text-[var(--ink-soft)]">{fr.replay.leaveNote}</span>
+          <span className="text-small text-[var(--ink-soft)]">{fr.replay.leaveNote}</span>
           <div className="flex gap-2">
             <button
               type="button"
@@ -123,10 +123,10 @@ export function ReplayDeck({
       ) : (
         <div className={`flex items-center gap-2 ${narrow ? 'flex-wrap' : ''}`}>
           <span className="flex min-w-0 flex-1 items-baseline gap-2">
-            <span className="text-[10px] font-bold tracking-[.2em] text-[var(--ink-soft)] uppercase">
+            <span className="text-fine font-bold tracking-[.06em] text-[var(--ink-soft)] uppercase">
               {fr.replay.kicker}
             </span>
-            <span className="truncate font-(family-name:--font-display) text-[16px] font-bold">
+            <span className="truncate font-(family-name:--font-display) text-lead font-bold">
               {step === null
                 ? ''
                 : step === 'frappe' || step === 'riposte'
@@ -169,10 +169,10 @@ export function ReplayDeck({
 export function ReplayAccount({ view, said }: { view: ReplayView; said: string }) {
   const mineLost = view.mine.reduce((sum, entry) => sum + entry.lost, 0);
   const mineDry = view.mine.reduce((sum, entry) => sum + (entry.dry ?? 0), 0);
-  const cell = 'px-2 py-[3px] text-right font-(family-name:--font-mono) text-[12px]';
+  const cell = 'px-2 py-[3px] text-right font-(family-name:--font-mono) text-small';
   const row = (label: string, tally: CombatTally, rule = 'border-t border-(color:--ink)/20') => (
     <tr key={label} className={rule}>
-      <th scope="row" className="py-[3px] pr-2 text-left text-[12.5px] font-normal">
+      <th scope="row" className="py-[3px] pr-2 text-left text-body font-normal">
         {label}
       </th>
       <td className={cell}>{tally.troops}</td>
@@ -190,7 +190,7 @@ export function ReplayAccount({ view, said }: { view: ReplayView; said: string }
       <th
         colSpan={5}
         scope="rowgroup"
-        className="pt-2 text-left text-[10px] font-bold tracking-[.2em] uppercase"
+        className="pt-2 text-left text-fine font-bold tracking-[.06em] uppercase"
       >
         {label}
       </th>
@@ -199,7 +199,7 @@ export function ReplayAccount({ view, said }: { view: ReplayView; said: string }
   return (
     <section aria-label={fr.replay.steps['compte-rendu']} className="flex flex-col gap-2 pb-1">
       <div className="flex items-start gap-3">
-        <span className="min-w-0 flex-1 font-(family-name:--font-text) text-[14px] leading-[1.35] text-pretty">
+        <span className="min-w-0 flex-1 font-(family-name:--font-text) text-lead leading-[1.35] text-pretty">
           {said}
         </span>
         <Stamp
@@ -215,7 +215,7 @@ export function ReplayAccount({ view, said }: { view: ReplayView; said: string }
           tone={view.won ? 'ink' : 'critical'}
         />
       </div>
-      <p className="font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+      <p className="font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
         {fr.combat.beats(
           view.side === 'attacker',
           mineLost,
@@ -225,13 +225,13 @@ export function ReplayAccount({ view, said }: { view: ReplayView; said: string }
         )}
       </p>
       {mineDry + (view.theirs.dry ?? 0) > 0 && (
-        <p className="font-(family-name:--font-mono) text-[11.5px] text-[var(--critical)]">
+        <p className="font-(family-name:--font-mono) text-small text-[var(--critical)]">
           {fr.dispatchSheet.dryValue(mineDry, view.theirs.dry ?? 0, view.side === 'attacker')}
         </p>
       )}
       <table className="w-full border-collapse">
         <thead>
-          <tr className="text-[9.5px] tracking-[.14em] text-[var(--ink-soft)] uppercase">
+          <tr className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
             <th />
             <th className="px-2 text-right font-normal">{fr.replay.columns.troops}</th>
             <th className="px-2 text-right font-normal">{fr.replay.columns.lost}</th>

@@ -185,7 +185,7 @@ export function GarrisonPanel({
         }}
       />
       {ashoreError !== null && (
-        <p className="mt-[6px] text-[11px] text-[var(--critical)]">{ashoreError}</p>
+        <p className="mt-[6px] text-fine text-[var(--critical)]">{ashoreError}</p>
       )}
     </div>
   );
@@ -243,7 +243,7 @@ export function GarrisonPanel({
             {/** **Le temps restant en clair** (15/09) : le cachet dit l'état, il ne dit pas
              *  combien de temps encore — et c'est la seule chose que le joueur ait à peser ici,
              *  sa zone étant hachurée sur la carte pendant tout ce temps (ADR 0020 §7). */}
-            <span className="text-center text-[10.5px] text-[var(--ink-soft)]">
+            <span className="text-center text-fine text-[var(--ink-soft)]">
               {disabledText(outpost.disabledMinutesLeft)}
             </span>
           </div>
@@ -258,16 +258,16 @@ export function GarrisonPanel({
         {outpost !== null && outpost.standsAt !== null && (
           <div className="mb-[9px] flex shrink-0 flex-col items-center gap-[6px]">
             <Stamp label={fr.stamps.outpostUnderConstruction} tone="critical" />
-            <span className="text-center text-[10.5px] text-[var(--ink-soft)]">
+            <span className="text-center text-fine text-[var(--ink-soft)]">
               {fr.garrison.standsAt(asLocalTime(outpost.standsAt))}
             </span>
-            <span className="text-center text-[10.5px] text-[var(--ink-quiet)] italic">
+            <span className="text-center text-fine text-[var(--ink-quiet)] italic">
               {fr.garrison.foundationHeld}
             </span>
           </div>
         )}
 
-        <div className="flex shrink-0 items-baseline gap-2 text-[11.5px] text-[var(--ink-soft)]">
+        <div className="flex shrink-0 items-baseline gap-2 text-small text-[var(--ink-soft)]">
           <span>{projection ? fr.garrison.projection : (ground ?? '')}</span>
           <span className="ml-auto font-(family-name:--font-mono)">
             {fr.garrison.troopCount(held.length)}
@@ -275,7 +275,7 @@ export function GarrisonPanel({
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer border border-[var(--ink)] px-[7px] py-[2px] text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] max-md:hidden"
+            className="cursor-pointer border border-[var(--ink)] px-[7px] py-[2px] text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] max-md:hidden"
           >
             {fr.common.close}
           </button>
@@ -396,7 +396,7 @@ function OutpostSheet({
         <OutpostLookout view={view} outpost={outpost} />
       ) : tab === 'point' ? (
         <>
-          <p className="font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+          <p className="font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
             {fr.garrison.depot} : {depotWords(outpost)}
           </p>
           <OutpostDismantle outpost={outpost} onDismantle={onDismantle} />
@@ -404,7 +404,7 @@ function OutpostSheet({
       ) : (
         <>
           {building && (
-            <p className="mb-[8px] text-center text-[10.5px] text-[var(--ink-quiet)] italic">
+            <p className="mb-[8px] text-center text-fine text-[var(--ink-quiet)] italic">
               {fr.garrison.foundationHeld}
             </p>
           )}
@@ -434,11 +434,11 @@ function OutpostLookout({ view, outpost }: { view: PlayerView; outpost: OutpostV
         <>
           {/* Sans charbon, la ligne aveugle plus bas dit pourquoi : pas de rayon promis. */}
           {!view.me.upkeep.listeningSilent && (
-            <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">
+            <p className="mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]">
               {fr.garrison.lookout(lookoutKmOf(outpost), lookoutCoalPerHour(outpost.level))}
             </p>
           )}
-          <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">
+          <p className="mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]">
             {fr.garrison.liaisons(
               liaisonCountOf(view.me.outposts, outpost.id),
               RELAY_SPEED_MULTIPLIER,
@@ -446,12 +446,12 @@ function OutpostLookout({ view, outpost }: { view: PlayerView; outpost: OutpostV
           </p>
         </>
       ) : (
-        <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">
+        <p className="mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]">
           {fr.garrison.lookoutCut}
         </p>
       )}
       {view.me.upkeep.listeningSilent && (
-        <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--critical)]">
+        <p className="mt-[5px] text-fine leading-[1.4] text-[var(--critical)]">
           {fr.garrison.blind} {fr.economy.listeningSilentFix}
         </p>
       )}
@@ -489,12 +489,12 @@ function OutpostDismantle({
           type="button"
           title={fr.compass.dismantleConsequence}
           onClick={(event) => onDismantle(outpost.id, { x: event.clientX, y: event.clientY })}
-          className="min-h-[44px] w-full cursor-pointer border border-[var(--critical)] px-[10px] py-[4px] text-[10px] tracking-[.16em] text-[var(--critical)] uppercase"
+          className="min-h-[44px] w-full cursor-pointer border border-[var(--critical)] px-[10px] py-[4px] text-fine tracking-[.06em] text-[var(--critical)] uppercase"
         >
           {fr.compass.dismantle}
         </button>
       ) : (
-        <p className="text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">{fr.errors[refusal]()}</p>
+        <p className="text-fine leading-[1.4] text-[var(--ink-soft)]">{fr.errors[refusal]()}</p>
       )}
     </div>
   );
@@ -556,13 +556,13 @@ function OutpostRaise({
   return (
     <div className="mt-[11px] border-t border-(color:--ink)/32 pt-[9px]">
       <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px]">
-        <span className="text-[9px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+        <span className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
           {fr.garrison.raiseHeader}
         </span>
         {hold?.kind !== 'maxLevel' && (
           <>
             <span
-              className="flex items-center gap-[10px] font-(family-name:--font-mono) text-[12.5px]"
+              className="flex items-center gap-[10px] font-(family-name:--font-mono) text-body"
               style={{ color: hold?.kind === 'materials' ? 'var(--critical)' : 'var(--ink)' }}
             >
               {RESOURCES.filter((key) => (cost[key] ?? 0) > 0).map((key) => (
@@ -572,7 +572,7 @@ function OutpostRaise({
                 </span>
               ))}
             </span>
-            <span className="font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+            <span className="font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
               {asDuration(outpost.nextLevelMinutes)}
             </span>
           </>
@@ -592,7 +592,7 @@ function OutpostRaise({
       {/** **L'élévation au niveau 2 porte le choix** (ADR 0037 §3) : un geste, un chantier. */}
       {raiseChoosesSpecialty(outpost.level) && hold?.kind !== 'maxLevel' && (
         <>
-          <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">
+          <p className="mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]">
             {fr.garrison.raiseChoose}
           </p>
           <SpecialtyChoices
@@ -607,17 +607,17 @@ function OutpostRaise({
       {/* Ce que le niveau ouvre, en chiffres : le rayon suivant. Sans
           eux « monter au niveau 2 » n'achète rien de lisible. */}
       {hold?.kind !== 'maxLevel' && (
-        <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">
+        <p className="mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]">
           {fr.garrison.raiseCarries(outpostReachKm(next))}
         </p>
       )}
       {held !== null && (
-        <p className="mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]">{held}</p>
+        <p className="mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]">{held}</p>
       )}
       {hold?.kind === 'materials' && (
         <RaiseAvailability hold={hold} view={view} stock={stocks[hold.resource]} />
       )}
-      {error !== null && <p className="mt-[6px] text-[11px] text-[var(--critical)]">{error}</p>}
+      {error !== null && <p className="mt-[6px] text-fine text-[var(--critical)]">{error}</p>}
     </div>
   );
 }
@@ -643,7 +643,7 @@ function RaiseAvailability({
   if (when.kind === 'now') return null;
   return (
     <p
-      className="mt-[4px] text-[10.5px] leading-[1.4]"
+      className="mt-[4px] text-fine leading-[1.4]"
       style={{ color: when.kind === 'inMinutes' ? 'var(--ink-soft)' : 'var(--critical)' }}
     >
       {when.kind === 'inMinutes'
@@ -665,7 +665,7 @@ function liaisonCountOf(outposts: ReadonlyArray<OutpostView>, id: string): numbe
 }
 
 const ORDER_BUTTON =
-  'cursor-pointer border border-[var(--ink)] px-[10px] py-[4px] text-[9px] tracking-[.16em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--ink)] max-md:min-h-[44px]';
+  'cursor-pointer border border-[var(--ink)] px-[10px] py-[4px] text-fine tracking-[.04em] text-[var(--ink)] uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-[var(--ink)] max-md:min-h-[44px]';
 
 /** **Les métiers offerts, chacun avec ce qu'il fait et ses chiffres** (ADR 0037 §3) : on choisit
  *  sur ce que le point fera, pas sur un nom. */
@@ -694,7 +694,7 @@ function SpecialtyChoices({
           >
             {label(fr.specialties[specialty])}
           </button>
-          <span className="text-[10.5px] leading-[1.35] text-[var(--ink-soft)]">
+          <span className="text-fine leading-[1.35] text-[var(--ink-soft)]">
             {specialtyEffectText(specialty, level)}
           </span>
         </li>
@@ -755,15 +755,15 @@ function OutpostSpecialty({
       (problem: unknown) => handleError(problem, setError),
     );
   };
-  const note = 'mt-[5px] text-[10.5px] leading-[1.4] text-[var(--ink-soft)]';
+  const note = 'mt-[5px] text-fine leading-[1.4] text-[var(--ink-soft)]';
 
   return (
     <>
       <div className="flex items-center gap-2">
-        <span className="text-[9px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+        <span className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
           {fr.garrison.specialty}
         </span>
-        <span className="text-[11px] text-[var(--ink)]">{fr.specialties[outpost.specialty]}</span>
+        <span className="text-fine text-[var(--ink)]">{fr.specialties[outpost.specialty]}</span>
       </div>
       {outpost.changingTo !== null ? (
         <>
@@ -782,11 +782,11 @@ function OutpostSpecialty({
             <p className={note}>{fr.garrison.chooseFree}</p>
           ) : (
             <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[4px]">
-              <span className="text-[9px] tracking-[.16em] text-[var(--ink-soft)] uppercase">
+              <span className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
                 {fr.garrison.changeHeader}
               </span>
               <span
-                className="flex items-center gap-[10px] font-(family-name:--font-mono) text-[12.5px]"
+                className="flex items-center gap-[10px] font-(family-name:--font-mono) text-body"
                 style={{
                   color: refusal?.kind === 'materials' ? 'var(--critical)' : 'var(--ink)',
                 }}
@@ -798,7 +798,7 @@ function OutpostSpecialty({
                   </span>
                 ))}
               </span>
-              <span className="font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-soft)]">
+              <span className="font-(family-name:--font-mono) text-small text-[var(--ink-soft)]">
                 {asDuration(outpost.respecialtyMinutes)}
               </span>
             </div>
@@ -812,7 +812,7 @@ function OutpostSpecialty({
             onChoose={choose}
           />
           {refusal !== null && <p className={note}>{specialtyRefusalText(refusal)}</p>}
-          {error !== null && <p className="mt-[6px] text-[11px] text-[var(--critical)]">{error}</p>}
+          {error !== null && <p className="mt-[6px] text-fine text-[var(--critical)]">{error}</p>}
         </div>
       )}
     </>

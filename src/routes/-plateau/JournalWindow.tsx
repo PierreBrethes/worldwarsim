@@ -208,7 +208,7 @@ export function JournalWindow({
               }`}
             >
               <b
-                className="font-(family-name:--font-mono) text-[13px] leading-none font-semibold"
+                className="font-(family-name:--font-mono) text-body leading-none font-semibold"
                 style={
                   key === 'unread' && filter !== key && unread > 0
                     ? { color: 'var(--critical)' }
@@ -217,7 +217,7 @@ export function JournalWindow({
               >
                 {count(key)}
               </b>
-              <span className="text-[8.5px] leading-none font-semibold tracking-[.12em] uppercase">
+              <span className="text-fine leading-none font-semibold tracking-[.04em] uppercase">
                 {fr.journal.filters[key]}
               </span>
             </button>
@@ -248,7 +248,7 @@ export function JournalWindow({
             );
           })}
           {shown.length === 0 && (
-            <p className="px-4 py-6 text-center font-(family-name:--font-text) text-[14px] text-[var(--ink-soft)] italic">
+            <p className="px-4 py-6 text-center font-(family-name:--font-text) text-lead text-[var(--ink-soft)] italic">
               {lines.length === 0 ? fr.journal.none : fr.journal.noneFiltered}
             </p>
           )}
@@ -284,12 +284,12 @@ function Waking({ view, stalled }: { view: PlayerView; stalled: ReadonlyArray<Jo
   return (
     <div className="flex flex-col gap-[3px] border-b border-(color:--ink)/30 bg-(--paper-pile)/40 px-3 py-[7px]">
       <div className="flex items-baseline gap-2">
-        <span className="text-[9px] font-bold tracking-[.18em] uppercase">
+        <span className="text-fine font-bold tracking-[.04em] uppercase">
           {fr.journal.atWaking}
         </span>
         <span className="flex-1" />
-        <span className="text-[11px] text-[var(--ink-soft)]">{fr.journal.slotsEngaged}</span>
-        <span className="font-(family-name:--font-mono) text-[12px]">
+        <span className="text-fine text-[var(--ink-soft)]">{fr.journal.slotsEngaged}</span>
+        <span className="font-(family-name:--font-mono) text-small">
           {view.me.slots.used} / {view.me.slots.total}
         </span>
       </div>
@@ -297,7 +297,7 @@ function Waking({ view, stalled }: { view: PlayerView; stalled: ReadonlyArray<Jo
         stalled.map((entry) => (
           <p
             key={keyOf(entry)}
-            className="font-(family-name:--font-text) text-[12.5px] leading-[1.35] break-words"
+            className="font-(family-name:--font-text) text-body leading-[1.35] break-words"
           >
             {entry.text}
             {fr.journal.stalledResolution}
@@ -305,7 +305,7 @@ function Waking({ view, stalled }: { view: PlayerView; stalled: ReadonlyArray<Jo
           </p>
         ))
       ) : (
-        <p className="font-(family-name:--font-text) text-[12.5px] leading-[1.35] text-[var(--ink-soft)]">
+        <p className="font-(family-name:--font-text) text-body leading-[1.35] text-[var(--ink-soft)]">
           {fr.journal.noneStalled}
         </p>
       )}
@@ -356,7 +356,7 @@ function TelexLine({
         style={unread ? { background: ink } : { borderLeft: `2px dotted ${ink}` }}
       />
       <span
-        className="col-start-2 row-start-1 font-(family-name:--font-mono) text-[11px] @[420px]:col-start-1"
+        className="col-start-2 row-start-1 font-(family-name:--font-mono) text-fine @[420px]:col-start-1"
         style={{
           color: unread ? 'var(--ink)' : 'var(--ink-soft)',
           fontWeight: unread ? 600 : 400,
@@ -365,13 +365,13 @@ function TelexLine({
         {dispatch.t.slice(0, 5)}
       </span>
       <span
-        className="col-start-3 row-start-1 line-clamp-2 text-[9px] leading-[1.25] font-semibold tracking-[.08em] uppercase"
+        className="col-start-3 row-start-1 line-clamp-2 text-fine leading-[1.25] font-semibold tracking-normal uppercase"
         style={{ color: isAlarm(dispatch.kind) ? 'var(--critical)' : 'var(--ink-soft)' }}
       >
         {fr.stamps.dispatches[dispatch.kind]}
       </span>
       <span
-        className="col-span-3 col-start-2 row-start-2 line-clamp-2 font-(family-name:--font-text) text-[14px] leading-[1.3] @[420px]:col-span-1 @[420px]:col-start-4 @[420px]:row-start-1 @[420px]:line-clamp-1 @[420px]:text-[13.5px]"
+        className="col-span-3 col-start-2 row-start-2 line-clamp-2 font-(family-name:--font-text) text-lead leading-[1.3] @[420px]:col-span-1 @[420px]:col-start-4 @[420px]:row-start-1 @[420px]:line-clamp-1 @[420px]:text-body"
         style={{
           color: unread ? 'var(--ink)' : 'var(--ink-soft)',
           fontWeight: unread ? 600 : 400,
@@ -380,7 +380,7 @@ function TelexLine({
         {dispatch.text}
       </span>
       {end !== undefined && (
-        <span className="col-start-4 row-start-1 flex items-center gap-[6px] font-(family-name:--font-mono) text-[11px] text-[var(--ink-soft)] @[420px]:col-start-5">
+        <span className="col-start-4 row-start-1 flex items-center gap-[6px] font-(family-name:--font-mono) text-fine text-[var(--ink-soft)] @[420px]:col-start-5">
           {end}
         </span>
       )}
@@ -442,7 +442,7 @@ function Bundle({
               }`}
             >
               <span
-                className="font-(family-name:--font-mono) text-[11px]"
+                className="font-(family-name:--font-mono) text-fine"
                 style={{
                   color: dispatch.unread ? 'var(--ink)' : 'var(--ink-soft)',
                   fontWeight: dispatch.unread ? 600 : 400,
@@ -451,7 +451,7 @@ function Bundle({
                 {dispatch.t.slice(0, 5)}
               </span>
               <span
-                className="line-clamp-2 font-(family-name:--font-text) text-[13.5px] leading-[1.3] @[420px]:line-clamp-1"
+                className="line-clamp-2 font-(family-name:--font-text) text-body leading-[1.3] @[420px]:line-clamp-1"
                 style={{
                   color: dispatch.unread ? 'var(--ink)' : 'var(--ink-soft)',
                   fontWeight: dispatch.unread ? 600 : 400,
@@ -494,15 +494,15 @@ function DispatchReader({
   const { dispatch, earlier } = line;
   const { combat, place } = dispatch;
   const step =
-    'grid h-8 w-9 cursor-pointer place-items-center border border-[var(--ink)] text-[16px] leading-none disabled:cursor-default disabled:opacity-35';
-  const act = 'min-h-[42px] flex-1 cursor-pointer text-[10px] font-bold tracking-[.14em] uppercase';
+    'grid h-8 w-9 cursor-pointer place-items-center border border-[var(--ink)] text-lead leading-none disabled:cursor-default disabled:opacity-35';
+  const act = 'min-h-[42px] flex-1 cursor-pointer text-fine font-bold tracking-[.06em] uppercase';
   return (
     <aside
       aria-label={fr.journal.dispatchLabel}
       className="absolute inset-x-0 bottom-0 z-[3] flex max-h-[56%] flex-col border-t-2 border-[var(--ink)] paper-grain shadow-[var(--shadow-float)]"
     >
       <div className="flex items-center gap-[6px] border-b border-(color:--ink)/30 py-2 pr-[10px] pl-[14px]">
-        <span className="flex-1 font-(family-name:--font-mono) text-[10px] tracking-[.1em] text-[var(--ink-soft)] uppercase">
+        <span className="flex-1 font-(family-name:--font-mono) text-fine tracking-[.1em] text-[var(--ink-soft)] uppercase">
           {fr.journal.sheetKicker(dispatch.t, rank + 1, total)}
         </span>
         <button
@@ -534,7 +534,7 @@ function DispatchReader({
             style={{ background: SEVERITY_INK[dispatch.severity] }}
           />
           <span
-            className="text-[9.5px] font-bold tracking-[.18em] uppercase"
+            className="text-fine font-bold tracking-[.04em] uppercase"
             style={{ color: SEVERITY_INK[dispatch.severity] }}
           >
             {fr.journal.severities[dispatch.severity]}
@@ -546,16 +546,16 @@ function DispatchReader({
             size="small"
           />
         </div>
-        <h3 className="font-(family-name:--font-display) text-[16px] leading-[1.25] font-bold text-pretty break-words">
+        <h3 className="font-(family-name:--font-display) text-lead leading-[1.25] font-bold text-pretty break-words">
           {dispatch.text}
         </h3>
         {dispatch.resolutionAt && (
-          <span className="font-(family-name:--font-text) text-[12.5px] text-[var(--ink-soft)]">
+          <span className="font-(family-name:--font-text) text-body text-[var(--ink-soft)]">
             {fr.journal.resolutionAt(dispatch.resolutionAt)}
           </span>
         )}
         {earlier > 0 && (
-          <span className="font-(family-name:--font-text) text-[12.5px] text-[var(--ink-soft)] italic">
+          <span className="font-(family-name:--font-text) text-body text-[var(--ink-soft)] italic">
             {fr.journal.earlierEditions(earlier)}
           </span>
         )}
@@ -601,19 +601,19 @@ function WorldEvents({
   return (
     <section className="mt-4 border-t-2 border-[var(--ink)] pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--ink)] pb-2">
-        <h3 className="text-[11px] font-bold tracking-[.22em] text-[var(--ink)] uppercase">
+        <h3 className="text-fine font-bold tracking-[.22em] text-[var(--ink)] uppercase">
           {fr.journal.worldEvents.title}
         </h3>
-        <span className="font-(family-name:--font-text) text-[13px] text-[var(--ink-quiet)] italic">
+        <span className="font-(family-name:--font-text) text-body text-[var(--ink-quiet)] italic">
           {fr.journal.worldEvents.note}
         </span>
       </div>
       {rumors === undefined ? (
-        <p className="py-3 font-(family-name:--font-text) text-[14px] text-[var(--ink-soft)]">
+        <p className="py-3 font-(family-name:--font-text) text-lead text-[var(--ink-soft)]">
           {fr.journal.worldEvents.loading}
         </p>
       ) : rumors.length === 0 ? (
-        <p className="py-3 font-(family-name:--font-text) text-[14px] text-[var(--ink-soft)]">
+        <p className="py-3 font-(family-name:--font-text) text-lead text-[var(--ink-soft)]">
           {fr.journal.worldEvents.empty}
         </p>
       ) : (
@@ -634,7 +634,7 @@ function WorldEvents({
                     : 'border-(color:--ink)/35 hover:border-[var(--ink)] hover:bg-(--ink)/5'
                 }`}
               >
-                <span className="flex items-center justify-between gap-3 text-[10px] tracking-[.16em] uppercase">
+                <span className="flex items-center justify-between gap-3 text-fine tracking-[.06em] uppercase">
                   <span className="font-(family-name:--font-mono) text-[var(--ink-soft)]">
                     {fr.journal.worldEvents.published(asDayAndTime(rumor.publishedAt))}
                   </span>
@@ -648,10 +648,10 @@ function WorldEvents({
                     {fr.journal.worldEvents.states[rumor.state]}
                   </span>
                 </span>
-                <span className="mt-[5px] block font-(family-name:--font-display) text-[16px] leading-[1.3] font-semibold text-[var(--ink)]">
+                <span className="mt-[5px] block font-(family-name:--font-display) text-lead leading-[1.3] font-semibold text-[var(--ink)]">
                   {fr.journal.worldEvents.report}
                 </span>
-                <span className="mt-1 block font-(family-name:--font-text) text-[12.5px] text-[var(--ink-soft)]">
+                <span className="mt-1 block font-(family-name:--font-text) text-body text-[var(--ink-soft)]">
                   {selected ? fr.journal.worldEvents.dismiss : fr.journal.worldEvents.locate}
                 </span>
               </button>

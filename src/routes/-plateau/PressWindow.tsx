@@ -145,7 +145,7 @@ function BlitzEnding({
       />
       <div className="flex shrink-0 flex-wrap items-center justify-center gap-4 border-b border-[var(--ink)] px-4 py-[14px]">
         {final !== null && <Stamp label={fr.press.final} />}
-        <h1 className="font-(family-name:--font-display) text-[34px] leading-none font-extrabold tracking-[.12em] uppercase">
+        <h1 className="font-(family-name:--font-display) text-display leading-none font-extrabold tracking-[.12em] uppercase">
           {fr.press.title}
         </h1>
       </div>
@@ -158,10 +158,10 @@ function BlitzEnding({
               className="flex items-center gap-3 border-b border-[var(--ink)] py-[10px] last:border-b-0"
             >
               <Flag nation={line.nation} width={28} onPaper />
-              <span className="font-(family-name:--font-display) text-[20px] font-extrabold">
+              <span className="font-(family-name:--font-display) text-title font-extrabold">
                 {nationLabel(line.nation)}
               </span>
-              <span className="flex-1 truncate text-[12.5px] text-[var(--ink-soft)]">
+              <span className="flex-1 truncate text-body text-[var(--ink-soft)]">
                 {line.nickname}
               </span>
               <Stamp label={fr.blitz.ending.outcome[outcomeOf(line, verdict)]} size="small" />
@@ -204,11 +204,11 @@ function Ending({
   return (
     <div className="shrink-0 border-b border-[var(--ink)] px-4 py-[12px] text-center">
       {outcome !== null && (
-        <p className="font-(family-name:--font-display) text-[13px] leading-none font-extrabold tracking-[.3em] text-[var(--critical)]">
+        <p className="font-(family-name:--font-display) text-body leading-none font-extrabold tracking-[.3em] text-[var(--critical)]">
           {outcome}
         </p>
       )}
-      <p className="mt-[6px] font-(family-name:--font-display) text-[19px] leading-[1.3] font-bold text-[var(--ink)]">
+      <p className="mt-[6px] font-(family-name:--font-display) text-title leading-[1.3] font-bold text-[var(--ink)]">
         {verdict !== null
           ? fr.victory.verdictConcluded(
               verdict.reason,
@@ -218,21 +218,21 @@ function Ending({
           : fr.blitz.ending.eliminated(ending.eliminatedAt ?? '')}
       </p>
       {ending.fall !== null && (
-        <p className="mt-[6px] font-(family-name:--font-text) text-[13px] leading-[1.4] text-[var(--ink)]">
+        <p className="mt-[6px] font-(family-name:--font-text) text-body leading-[1.4] text-[var(--ink)]">
           {ending.fall}
         </p>
       )}
       <div className="mt-[10px] flex justify-center gap-3">
         <Link
           to="/accueil"
-          className="border border-[var(--ink)] px-3 py-[6px] text-[10px] font-semibold tracking-[.18em] uppercase"
+          className="border border-[var(--ink)] px-3 py-[6px] text-fine font-semibold tracking-[.06em] uppercase"
         >
           {fr.blitz.ending.home}
         </Link>
         <button
           type="button"
           onClick={onClose}
-          className="cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-3 py-[6px] text-[10px] font-semibold tracking-[.18em] text-[var(--paper)] uppercase"
+          className="cursor-pointer border border-[var(--ink)] bg-[var(--ink)] px-3 py-[6px] text-fine font-semibold tracking-[.06em] text-[var(--paper)] uppercase"
         >
           {verdict === null ? fr.blitz.ending.observe : fr.blitz.ending.watch}
         </button>
@@ -320,28 +320,28 @@ function PressColumn({
           onClick={() => setRegistersOpen(!registersOpen)}
           className="grid shrink-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-[10px] border-b border-[var(--ink)] bg-(--paper-pile)/60 py-2 pr-[10px] pl-3 text-left"
         >
-          <span className="row-span-2 font-(family-name:--font-display) text-[36px] leading-[.8] font-extrabold text-[var(--critical)]">
+          <span className="row-span-2 font-(family-name:--font-display) text-display leading-[.8] font-extrabold text-[var(--critical)]">
             {mine.rank}
-            <span className="align-top text-[15px]">{fr.press.ordinalSuffix(mine.rank)}</span>
+            <span className="align-top text-lead">{fr.press.ordinalSuffix(mine.rank)}</span>
           </span>
           <span className="flex min-w-0 items-center gap-[6px]">
             <Flag nation={mine.nation} width={22} onPaper />
-            <span className="truncate font-(family-name:--font-display) text-[15px] leading-[1.1] font-bold">
+            <span className="truncate font-(family-name:--font-display) text-lead leading-[1.1] font-bold">
               {nationLabel(mine.nation)}
             </span>
-            <span className="truncate text-[11.5px] text-[var(--ink-soft)]">
+            <span className="truncate text-small text-[var(--ink-soft)]">
               {mine.nickname} · {fr.press.you}
             </span>
           </span>
           <span
             aria-hidden
-            className={`row-span-2 text-[16px] text-[var(--ink-soft)] transition-transform ${registersOpen ? 'rotate-90' : ''}`}
+            className={`row-span-2 text-lead text-[var(--ink-soft)] transition-transform ${registersOpen ? 'rotate-90' : ''}`}
           >
             ›
           </span>
-          <span className="mt-1 flex flex-wrap items-baseline gap-x-3 font-(family-name:--font-mono) text-[12px] whitespace-nowrap">
+          <span className="mt-1 flex flex-wrap items-baseline gap-x-3 font-(family-name:--font-mono) text-small whitespace-nowrap">
             <span>
-              <span className="font-(family-name:--font-display) text-[14px] font-extrabold">
+              <span className="font-(family-name:--font-display) text-lead font-extrabold">
                 {fr.press.percent(mine.territory)}
               </span>{' '}
               {mine.delta && <Delta value={mine.delta.territory} decimals={1} />}
@@ -365,7 +365,7 @@ function PressColumn({
         {archive !== null && (
           <p
             role="status"
-            className="border-b border-[var(--ink)] px-4 py-[10px] text-center font-(family-name:--font-text) text-[13px] text-[var(--ink-quiet)] italic"
+            className="border-b border-[var(--ink)] px-4 py-[10px] text-center font-(family-name:--font-text) text-body text-[var(--ink-quiet)] italic"
           >
             {archive === 'pending' ? fr.finalEdition.pending : fr.finalEdition.absent}
           </p>
@@ -373,7 +373,7 @@ function PressColumn({
         {mine !== null && registersOpen && <Registers own={mine} />}
         <Race points={points} race={race} />
         {press === null ? (
-          <p className="mx-auto max-w-[62ch] px-6 py-12 text-center font-(family-name:--font-display) text-[18px] leading-[1.45] text-[var(--ink-quiet)] italic">
+          <p className="mx-auto max-w-[62ch] px-6 py-12 text-center font-(family-name:--font-display) text-title leading-[1.45] text-[var(--ink-quiet)] italic">
             {fr.press.none}
           </p>
         ) : (
@@ -406,8 +406,8 @@ function Table({
       <span
         className={`flex items-center justify-end gap-1 whitespace-nowrap ${
           key === sort
-            ? 'font-(family-name:--font-display) text-[13px] font-bold'
-            : 'font-(family-name:--font-mono) text-[12.5px]'
+            ? 'font-(family-name:--font-display) text-body font-bold'
+            : 'font-(family-name:--font-mono) text-body'
         }`}
         style={lead ? { color: 'var(--critical)' } : undefined}
       >
@@ -428,7 +428,7 @@ function Table({
       {/* **Le tri se fait au titre de la colonne** : une lecture, jamais un ordre — la page
           n'envoie rien, et l'ordre servi reste celui du territoire. */}
       <div
-        className={`sticky top-0 z-[2] grid ${GRID} h-[30px] items-stretch gap-x-[5px] border-b border-[var(--ink)] bg-[var(--paper)] px-3 text-[9px] font-semibold tracking-[.12em] text-[var(--ink-soft)] uppercase @xl:gap-x-3 @xl:px-4`}
+        className={`sticky top-0 z-[2] grid ${GRID} h-[30px] items-stretch gap-x-[5px] border-b border-[var(--ink)] bg-[var(--paper)] px-3 text-fine font-semibold tracking-[.04em] text-[var(--ink-soft)] uppercase @xl:gap-x-3 @xl:px-4`}
       >
         <span className="col-span-3 self-center @xl:col-span-3">
           {fr.press.columns.rank} · {fr.press.columns.nation}
@@ -447,7 +447,7 @@ function Table({
           >
             <span className="@xl:hidden">{fr.press.columnsShort[key]}</span>
             <span className="hidden @xl:inline">{fr.press.columns[key]}</span>
-            <span className="text-[7px]">▼</span>
+            <span className="text-fine">▼</span>
           </button>
         ))}
       </div>
@@ -464,18 +464,18 @@ function Table({
            ses positions tiennent et son encre est encore sur la carte. */
           style={row.defeated ? { opacity: 0.5 } : undefined}
         >
-          <span className="font-(family-name:--font-display) text-[17px] leading-none font-extrabold">
+          <span className="font-(family-name:--font-display) text-lead leading-none font-extrabold">
             {row.rank}
           </span>
           <Flag nation={row.nation} width={16} onPaper />
           <span className="min-w-0">
-            <span className="block truncate font-(family-name:--font-display) text-[12.5px] leading-[1.15] font-bold">
+            <span className="block truncate font-(family-name:--font-display) text-body leading-[1.15] font-bold">
               {nationLabel(row.nation)}
             </span>
-            <span className="flex items-center gap-[6px] text-[11px] text-[var(--ink-soft)] @xl:hidden">
+            <span className="flex items-center gap-[6px] text-fine text-[var(--ink-soft)] @xl:hidden">
               <span className="truncate">{row.nickname}</span>
               {row.own !== null && (
-                <span className="shrink-0 text-[9px] font-bold tracking-[.14em] text-[var(--ink)] uppercase">
+                <span className="shrink-0 text-fine font-bold tracking-[.04em] text-[var(--ink)] uppercase">
                   · {fr.press.you}
                 </span>
               )}
@@ -483,7 +483,7 @@ function Table({
             </span>
           </span>
           <span className="hidden min-w-0 items-center gap-3 @xl:flex">
-            <span className={`truncate text-[13px] ${row.own === null ? '' : 'font-bold'}`}>
+            <span className={`truncate text-body ${row.own === null ? '' : 'font-bold'}`}>
               {row.nickname}
             </span>
             {row.defeated && <Stamp label={fr.stamps.defeated} size="small" />}
@@ -493,7 +493,7 @@ function Table({
           {figure(row, 'deeds')}
         </div>
       ))}
-      <p className="px-3 pt-[10px] pb-[22px] font-(family-name:--font-text) text-[12.5px] text-[var(--ink-note)] italic">
+      <p className="px-3 pt-[10px] pb-[22px] font-(family-name:--font-text) text-body text-[var(--ink-note)] italic">
         {fr.press.frozen}
       </p>
     </>
@@ -535,12 +535,12 @@ function Registers({ own }: { own: PressOwnLine }) {
   return (
     <section className="border-b border-[var(--ink)] bg-(--paper-pile)/35 px-3 pt-[6px] pb-[10px]">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 border-b border-(color:--ink)/30 pb-1">
-        <span className="text-[9.5px] font-bold tracking-[.16em] uppercase">{said.title}</span>
-        <span className="text-[11.5px] text-[var(--ink-note)] italic">
+        <span className="text-fine font-bold tracking-[.04em] uppercase">{said.title}</span>
+        <span className="text-small text-[var(--ink-note)] italic">
           {own.since === null ? said.noPrevious : said.since(asClockTime(own.since))}
         </span>
       </div>
-      <div className="grid grid-cols-[1fr_auto_52px] items-baseline gap-x-[10px] gap-y-1 pt-[6px] text-[13px]">
+      <div className="grid grid-cols-[1fr_auto_52px] items-baseline gap-x-[10px] gap-y-1 pt-[6px] text-body">
         {lines.map((line, rank) => (
           <div key={line.label} className="contents">
             <span className={rank === 0 ? 'font-bold' : ''}>{line.label}</span>
@@ -551,7 +551,7 @@ function Registers({ own }: { own: PressOwnLine }) {
           </div>
         ))}
       </div>
-      <p className="mt-1 font-(family-name:--font-display) text-[11.5px] text-[var(--ink-soft)] italic">
+      <p className="mt-1 font-(family-name:--font-display) text-small text-[var(--ink-soft)] italic">
         {fr.press.ownRegisters}
       </p>
     </section>
@@ -563,7 +563,7 @@ function Delta({ value, decimals = 0 }: { value: number; decimals?: number }) {
   const said = fr.press.delta(value, decimals);
   return (
     <span
-      className="font-(family-name:--font-mono) text-[10.5px]"
+      className="font-(family-name:--font-mono) text-fine"
       style={{
         color:
           said === fr.press.delta(0)
@@ -610,18 +610,18 @@ function Race({
         onClick={() => setOpen(!open)}
         className="relative flex w-full cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 py-2 pr-8 pl-3 text-left"
       >
-        <span className="font-(family-name:--font-display) text-[13.5px] font-bold whitespace-nowrap">
+        <span className="font-(family-name:--font-display) text-body font-bold whitespace-nowrap">
           {fr.points.race.title}
         </span>
         <RaceMarks marks={raceMarksOf(points)} size={9} />
-        <span className="min-w-[5.5rem] flex-1 text-[11.5px] text-[var(--ink-soft)]">
+        <span className="min-w-[5.5rem] flex-1 text-small text-[var(--ink-soft)]">
           {leader === undefined
             ? fr.points.race.nobody
             : `${nationLabel(leader[0])} ${fr.points.race.count(leader[1].length)}`}
         </span>
         <span
           aria-hidden
-          className={`absolute top-2 right-[10px] text-[16px] text-[var(--ink-soft)] transition-transform ${open ? 'rotate-90' : ''}`}
+          className={`absolute top-2 right-[10px] text-lead text-[var(--ink-soft)] transition-transform ${open ? 'rotate-90' : ''}`}
         >
           ›
         </span>
@@ -629,7 +629,7 @@ function Race({
       {race !== null && (
         <p
           role="timer"
-          className="px-3 pb-2 font-(family-name:--font-display) text-[13.5px] font-bold text-[var(--critical)]"
+          className="px-3 pb-2 font-(family-name:--font-display) text-body font-bold text-[var(--critical)]"
         >
           {fr.points.race.countdown(
             nationLabel(race.leaderNation),
@@ -638,8 +638,8 @@ function Race({
         </p>
       )}
       {open && (
-        <div className="flex flex-col gap-1 px-3 pb-[10px] text-[12.5px]">
-          <p className="text-[11.5px] text-[var(--ink-soft)] italic">{fr.points.race.chapo}</p>
+        <div className="flex flex-col gap-1 px-3 pb-[10px] text-body">
+          <p className="text-small text-[var(--ink-soft)] italic">{fr.points.race.chapo}</p>
           {standings.length === 0 ? (
             <p className="text-[var(--ink-quiet)]">{fr.points.race.waiting}</p>
           ) : (
@@ -657,11 +657,11 @@ function Race({
           )}
           {points.some((point) => point.longest !== null) && (
             <>
-              <h3 className="mt-[6px] text-[10px] font-bold tracking-[.16em] uppercase">
+              <h3 className="mt-[6px] text-fine font-bold tracking-[.06em] uppercase">
                 {fr.points.race.palmares}
               </h3>
               {points.map((point) => (
-                <p key={point.id} className="flex items-baseline gap-2 text-[12px]">
+                <p key={point.id} className="flex items-baseline gap-2 text-small">
                   <span className="font-bold">{fr.points.names[point.key]}</span>
                   {point.longest === null ? (
                     <span className="text-[var(--ink-quiet)]">{fr.points.race.neverHeld}</span>
@@ -677,7 +677,7 @@ function Race({
               ))}
             </>
           )}
-          <p className="text-[11px] text-[var(--ink-soft)]">
+          <p className="text-fine text-[var(--ink-soft)]">
             {points
               .map(
                 (point) =>

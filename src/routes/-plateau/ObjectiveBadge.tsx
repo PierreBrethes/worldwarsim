@@ -80,20 +80,20 @@ export function ObjectiveBadge({
               image cassée pour un dessin qui n'existe pas encore. */}
         <ObjectivePlate objective={objective.key} label={name} height={30} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-bold text-[var(--ink)] max-md:font-(family-name:--font-display) max-md:text-[20px] max-md:leading-[1.15] max-md:font-extrabold">
+          <span className="block truncate text-body font-bold text-[var(--ink)] max-md:font-(family-name:--font-display) max-md:text-title max-md:leading-[1.15] max-md:font-extrabold">
             {name}
           </span>
-          <span className="block font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+          <span className="block font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
             {tier}
           </span>
         </span>
       </div>
 
-      <p className="mt-[6px] font-(family-name:--font-mono) text-[10.5px] text-[var(--ink-soft)]">
+      <p className="mt-[6px] font-(family-name:--font-mono) text-fine text-[var(--ink-soft)]">
         {depot}
       </p>
 
-      <p className="mt-[6px] text-[10.5px] leading-[1.4] text-[var(--ink-quiet)]">
+      <p className="mt-[6px] text-fine leading-[1.4] text-[var(--ink-quiet)]">
         {fr.objectives.unknownGarrison}
       </p>
 

@@ -86,7 +86,7 @@ export function MapButtons({
           aria-label={fr.mapUi.controlsLabel}
           aria-keyshortcuts="?"
           onClick={() => toggle('controls')}
-          className={`${MAP_BUTTON} ${size} font-(family-name:--font-body) text-[16px] leading-none`}
+          className={`${MAP_BUTTON} ${size} font-(family-name:--font-body) text-lead leading-none`}
         >
           ?
         </button>
@@ -107,7 +107,7 @@ export function MapButtons({
         >
           <SettingsGlyph size={18} />
           {unread.size > 0 && <UnreadDot />}
-          <span className="text-[7.5px] leading-none font-semibold tracking-[.1em] uppercase">
+          <span className="text-fine leading-none font-semibold tracking-[.04em] uppercase">
             {fr.rail.settingsShort}
           </span>
         </Link>

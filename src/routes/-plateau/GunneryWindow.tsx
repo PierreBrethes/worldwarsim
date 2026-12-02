@@ -80,13 +80,13 @@ export function GunneryWindow({
      la liste : fixe, il laissait cinq lignes à l'écran. */
   const guarantee = (
     <div className="shrink-0 border-b border-(color:--ink)/35 px-4 py-[10px]">
-      <p className="font-(family-name:--font-display) text-[17px] leading-[1.25] text-[var(--ink)]">
+      <p className="font-(family-name:--font-display) text-lead leading-[1.25] text-[var(--ink)]">
         {fr.gunnery.guarantee}
       </p>
       {/* Le bonus de défense et le contact, repliés au bout de la phrase : ils se lisent une
           fois, la table tous les jours. Le contact est le même pour tous — il se dit ici, et
           jamais sur la fiche d'un rôle, où il passerait pour une de ses qualités. */}
-      <div className="mt-[5px] max-w-[74ch] text-[12px] leading-[1.45] text-[var(--ink-soft)]">
+      <div className="mt-[5px] max-w-[74ch] text-small leading-[1.45] text-[var(--ink-soft)]">
         {fr.gunnery.lead}{' '}
         <HelpMark>
           {fr.gunnery.before(GARRISON_DAMAGE_TAKEN, workshop?.blitz === true)}{' '}
@@ -96,7 +96,7 @@ export function GunneryWindow({
     </div>
   );
   const transports = (
-    <p className="border-t border-(color:--ink)/35 px-4 py-[9px] text-[11.5px] leading-[1.45] text-[var(--ink-soft)]">
+    <p className="border-t border-(color:--ink)/35 px-4 py-[9px] text-small leading-[1.45] text-[var(--ink-soft)]">
       {fr.gunnery.transports(TRANSPORT_PROFILES.map((profile) => profileLabel(profile)).join(', '))}
     </p>
   );
@@ -110,10 +110,10 @@ export function GunneryWindow({
 
         <div ref={scroller} className="min-h-0 flex-1 overflow-auto overscroll-contain">
           {narrow && guarantee}
-          <h3 className="px-4 pt-3 pb-1 font-(family-name:--font-display) text-[19px] leading-none font-bold">
+          <h3 className="px-4 pt-3 pb-1 font-(family-name:--font-display) text-title leading-none font-bold">
             {fr.gunnery.pieces}
           </h3>
-          <p className="px-4 pb-2 text-[12px] leading-[1.4] text-[var(--ink-soft)]">
+          <p className="px-4 pb-2 text-small leading-[1.4] text-[var(--ink-soft)]">
             {narrow ? fr.gunnery.rankingLeadPhone : fr.gunnery.rankingLead}
           </p>
 
@@ -129,12 +129,12 @@ export function GunneryWindow({
               theatre={theatre}
             />
           ) : (
-            <table className="w-full border-collapse text-[12px]">
+            <table className="w-full border-collapse text-small">
               <thead>
                 <tr>
                   <th
                     scope="col"
-                    className="sticky top-0 left-0 z-20 border-b border-[var(--ink)] bg-[var(--paper)] px-2 py-[6px] text-left text-[9px] tracking-[.14em] text-[var(--ink-soft)] uppercase"
+                    className="sticky top-0 left-0 z-20 border-b border-[var(--ink)] bg-[var(--paper)] px-2 py-[6px] text-left text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase"
                   >
                     {fr.gunnery.piece}
                   </th>
@@ -150,7 +150,7 @@ export function GunneryWindow({
                       <button
                         type="button"
                         onClick={() => setSort(key)}
-                        className={`flex w-full cursor-pointer items-center gap-[3px] px-[4px] py-[6px] text-[9px] tracking-[.14em] whitespace-nowrap uppercase ${
+                        className={`flex w-full cursor-pointer items-center gap-[3px] px-[4px] py-[6px] text-fine tracking-[.04em] whitespace-nowrap uppercase ${
                           sort === key
                             ? 'font-bold text-[var(--ink)] shadow-[inset_0_-3px_0_var(--ink)]'
                             : 'font-semibold text-[var(--ink-soft)]'
@@ -178,10 +178,10 @@ export function GunneryWindow({
                       >
                         <th
                           scope="row"
-                          className="sticky left-0 z-[1] bg-[var(--paper)] px-2 py-[5px] text-left text-[13px] font-normal whitespace-nowrap text-[var(--ink)]"
+                          className="sticky left-0 z-[1] bg-[var(--paper)] px-2 py-[5px] text-left text-body font-normal whitespace-nowrap text-[var(--ink)]"
                         >
                           {profileLabel(profile)}
-                          <span className="ml-[4px] text-[9px] tracking-[.14em] text-[var(--ink-soft)] uppercase">
+                          <span className="ml-[4px] text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
                             {fr.production.domains[DOMAIN_BY_ROLE[piece.role]]}
                           </span>
                         </th>
@@ -212,7 +212,7 @@ export function GunneryWindow({
             </table>
           )}
           {theatre === null && (
-            <p className="px-4 py-[8px] text-[11.5px] leading-[1.45] text-[var(--ink-soft)]">
+            <p className="px-4 py-[8px] text-small leading-[1.45] text-[var(--ink-soft)]">
               {fr.gunnery.upkeepNote(
                 UPKEEP_STEPS.map(({ rate, upTo }) => ({
                   rate,
@@ -223,20 +223,20 @@ export function GunneryWindow({
             </p>
           )}
 
-          <h3 className="px-4 pt-4 pb-1 font-(family-name:--font-display) text-[19px] leading-none font-bold">
+          <h3 className="px-4 pt-4 pb-1 font-(family-name:--font-display) text-title leading-none font-bold">
             {fr.gunnery.whoBeatsWho}
-            <small className="ml-2 font-(family-name:--font-text) text-[13px] font-medium text-[var(--ink-soft)] italic">
+            <small className="ml-2 font-(family-name:--font-text) text-body font-medium text-[var(--ink-soft)] italic">
               {fr.gunnery.whoBeatsWhoNote}
             </small>
           </h3>
           <Legend />
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-[11.5px]">
+            <table className="w-full border-collapse text-small">
               <thead>
                 <tr>
                   <th
                     scope="col"
-                    className="sticky top-0 left-0 z-20 border-b border-[var(--ink)] bg-[var(--paper)] px-3 py-[6px] text-left text-[9px] tracking-[.18em] text-[var(--ink-soft)] uppercase"
+                    className="sticky top-0 left-0 z-20 border-b border-[var(--ink)] bg-[var(--paper)] px-3 py-[6px] text-left text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase"
                   >
                     {fr.gunnery.piece}
                   </th>
@@ -245,7 +245,7 @@ export function GunneryWindow({
                       key={defender}
                       scope="col"
                       title={profileLabel(defender)}
-                      className="sticky top-0 z-10 border-b border-[var(--ink)] bg-[var(--paper)] px-[6px] py-[6px] font-(family-name:--font-mono) text-[9.5px] tracking-[.06em] text-[var(--ink-soft)]"
+                      className="sticky top-0 z-10 border-b border-[var(--ink)] bg-[var(--paper)] px-[6px] py-[6px] font-(family-name:--font-mono) text-fine tracking-[.06em] text-[var(--ink-soft)]"
                     >
                       {profileAbbreviation(defender)}
                     </th>
@@ -257,7 +257,7 @@ export function GunneryWindow({
                   <tr key={row.attacker} className="border-b border-(color:--ink)/18">
                     <th
                       scope="row"
-                      className="sticky left-0 z-[1] bg-[var(--paper)] px-3 py-[5px] text-left text-[12px] font-normal whitespace-nowrap text-[var(--ink)]"
+                      className="sticky left-0 z-[1] bg-[var(--paper)] px-3 py-[5px] text-left text-small font-normal whitespace-nowrap text-[var(--ink)]"
                     >
                       {profileLabel(row.attacker)}
                     </th>
@@ -271,7 +271,7 @@ export function GunneryWindow({
                          une panne au lieu d'une règle. */
                       <td
                         colSpan={COMBAT_PROFILES.length}
-                        className="border-l border-(color:--ink)/14 px-[10px] py-[5px] text-[11.5px] text-[var(--ink-soft)] italic"
+                        className="border-l border-(color:--ink)/14 px-[10px] py-[5px] text-small text-[var(--ink-soft)] italic"
                       >
                         {fr.gunnery.firesNothing}
                       </td>
@@ -313,13 +313,13 @@ function RankCell({
       className={`${stat === 'training' ? NARROW_HIDDEN : ''} min-w-[54px] px-[4px] py-[4px] align-bottom ${sorted ? 'bg-(--ink)/6' : ''}`}
     >
       {reading === undefined ? (
-        <span className="block font-(family-name:--font-mono) text-[11.5px] text-[var(--ink-note)]">
+        <span className="block font-(family-name:--font-mono) text-small text-[var(--ink-note)]">
           {fr.gunnery.outOfReach}
         </span>
       ) : (
         <>
           <span
-            className={`mb-[3px] block font-(family-name:--font-mono) text-[11.5px] leading-none whitespace-nowrap ${
+            className={`mb-[3px] block font-(family-name:--font-mono) text-small leading-none whitespace-nowrap ${
               sorted ? 'font-semibold' : ''
             } ${share === null ? 'text-[var(--ink-note)]' : ''}`}
           >
@@ -369,7 +369,7 @@ function RankingList({
         value={sort}
         onChange={(event) => onSort(event.target.value as TroopStatKey)}
         aria-label={fr.gunnery.sortMenu}
-        className="mb-[6px] min-h-[44px] border border-[var(--ink)] bg-[var(--paper-pile)] px-2 text-[13px] font-semibold text-[var(--ink)]"
+        className="mb-[6px] min-h-[44px] border border-[var(--ink)] bg-[var(--paper-pile)] px-2 text-body font-semibold text-[var(--ink)]"
       >
         {columns.map((key) => (
           <option key={key} value={key}>
@@ -388,7 +388,7 @@ function RankingList({
               data-row={profile}
               onClick={() => onFold(profile)}
               aria-expanded={open === profile}
-              className="grid min-h-[36px] cursor-pointer grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-[6px] text-left text-[12.5px]"
+              className="grid min-h-[36px] cursor-pointer grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-[6px] text-left text-body"
             >
               <span>{profileLabel(profile)}</span>
               <span className="block h-[12px] bg-(--ink)/10">
@@ -400,7 +400,7 @@ function RankingList({
                 )}
               </span>
               <span
-                className={`font-(family-name:--font-mono) text-[12px] whitespace-nowrap ${
+                className={`font-(family-name:--font-mono) text-small whitespace-nowrap ${
                   share === null ? 'text-[var(--ink-note)]' : 'font-semibold'
                 }`}
               >
@@ -509,7 +509,7 @@ export function GunnerySheet({
       >
         <UnitSprite nation={nation} role={role} tier={tier} height={104} width={150} />
         {equipmentLabel(nation, role, tier) && (
-          <span className="text-center text-[13.5px] leading-[1.2] text-[var(--ink)] italic">
+          <span className="text-center text-body leading-[1.2] text-[var(--ink)] italic">
             {equipmentLabel(nation, role, tier)}
           </span>
         )}
@@ -517,7 +517,7 @@ export function GunnerySheet({
 
       <div className="relative flex min-w-0 flex-1 flex-col gap-[11px] px-[18px] py-[14px]">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <span className="font-(family-name:--font-display) text-[20px] leading-none font-extrabold text-[var(--ink)]">
+          <span className="font-(family-name:--font-display) text-title leading-none font-extrabold text-[var(--ink)]">
             {roleLabel(role, 1)}
             {marked && !blitz ? ` ${tierLabel(tier)}` : ''}
           </span>
@@ -532,26 +532,24 @@ export function GunnerySheet({
           {sheet.kind === 'combat' ? (
             <>
               <span className="flex min-w-0 flex-col gap-[1px]">
-                <span className="text-[9.5px] tracking-[.2em] text-[var(--interaction)] uppercase">
+                <span className="text-fine tracking-[.04em] text-[var(--interaction)] uppercase">
                   {fr.production.strongAgainst}
                 </span>
-                <span className="text-[13.5px] text-[var(--ink)]">
+                <span className="text-body text-[var(--ink)]">
                   {sheet.strongAgainst.join(', ')}
                 </span>
               </span>
               <span className="flex min-w-0 flex-col gap-[1px]">
-                <span className="text-[9.5px] tracking-[.2em] text-[var(--critical)] uppercase">
+                <span className="text-fine tracking-[.04em] text-[var(--critical)] uppercase">
                   {fr.production.weakAgainst}
                 </span>
-                <span className="text-[13.5px] text-[var(--ink)]">
-                  {sheet.weakAgainst.join(', ')}
-                </span>
+                <span className="text-body text-[var(--ink)]">{sheet.weakAgainst.join(', ')}</span>
               </span>
             </>
           ) : (
             <span className="flex max-w-[52ch] flex-col gap-[2px]">
-              <span className="text-[13.5px] text-[var(--ink)]">{sheet.contribution}</span>
-              <span className="text-[12.5px] text-[var(--ink-quiet)] italic">
+              <span className="text-body text-[var(--ink)]">{sheet.contribution}</span>
+              <span className="text-body text-[var(--ink-quiet)] italic">
                 {fr.production.supportNote}
               </span>
             </span>
@@ -564,7 +562,7 @@ export function GunnerySheet({
         {entry !== null && (
           <div className="flex flex-wrap items-center gap-x-[10px] gap-y-[6px] border-t border-(color:--ink)/22 pt-[9px]">
             <span aria-hidden className="h-[7px] w-[7px] shrink-0 bg-[var(--ink)]" />
-            <span className="text-[13.5px] text-[var(--ink)]">
+            <span className="text-body text-[var(--ink)]">
               {blitz
                 ? fr.blitz.formsIn(rolesFormingSites(role).map(aBuilding))
                 : fr.production.formsIn(aBuilding(entry.producedBy))}
@@ -572,17 +570,15 @@ export function GunnerySheet({
             {lockedBy !== null && !blitz && (
               <>
                 <span aria-hidden className="h-[14px] w-px bg-(--ink)/40" />
-                <span className="text-[13.5px] text-[var(--ink)]">
-                  {researchRequired(lockedBy)}
-                </span>
+                <span className="text-body text-[var(--ink)]">{researchRequired(lockedBy)}</span>
               </>
             )}
             <span className="ml-auto flex items-baseline gap-2">
-              <span className="text-[9.5px] tracking-[.2em] text-[var(--ink-soft)] uppercase">
+              <span className="text-fine tracking-[.04em] text-[var(--ink-soft)] uppercase">
                 {fr.production.inService}
               </span>
               <span
-                className="font-(family-name:--font-mono) text-[12.5px]"
+                className="font-(family-name:--font-mono) text-body"
                 style={{ color: roster > 0 ? 'var(--ink)' : 'var(--ink-note)' }}
               >
                 {roster}
@@ -614,7 +610,7 @@ function Cell({ attacker, shot }: { attacker: CombatProfile; shot: GunneryShot }
     return (
       <td
         title={fr.gunnery.noShot(from, target)}
-        className="border-l border-(color:--ink)/14 px-[6px] py-[5px] text-center font-(family-name:--font-mono) text-[11px] text-[var(--ink-note)]"
+        className="border-l border-(color:--ink)/14 px-[6px] py-[5px] text-center font-(family-name:--font-mono) text-fine text-[var(--ink-note)]"
       >
         {fr.gunnery.outOfReach}
       </td>
@@ -626,7 +622,7 @@ function Cell({ attacker, shot }: { attacker: CombatProfile; shot: GunneryShot }
     <td
       title={fr.gunnery.shot(from, target, printed)}
       style={BAND_STYLE[shot.band]}
-      className="border-l border-(color:--ink)/14 px-[6px] py-[5px] text-center font-(family-name:--font-mono) text-[11px]"
+      className="border-l border-(color:--ink)/14 px-[6px] py-[5px] text-center font-(family-name:--font-mono) text-fine"
     >
       {printed}
     </td>
@@ -646,17 +642,17 @@ function Legend() {
             className="inline-block h-[12px] w-[18px] border border-(color:--ink)/35"
             style={{ background: BAND_STYLE[band].background }}
           />
-          <span className="text-[11.5px] text-[var(--ink-soft)]">{fr.gunnery.bands[band]}</span>
+          <span className="text-small text-[var(--ink-soft)]">{fr.gunnery.bands[band]}</span>
         </span>
       ))}
       <span className="flex items-center gap-[6px]">
         <span
           aria-hidden
-          className="inline-block w-[18px] text-center font-(family-name:--font-mono) text-[11px] text-[var(--ink-note)]"
+          className="inline-block w-[18px] text-center font-(family-name:--font-mono) text-fine text-[var(--ink-note)]"
         >
           {fr.gunnery.outOfReach}
         </span>
-        <span className="text-[11.5px] text-[var(--ink-soft)]">{fr.gunnery.bands.none}</span>
+        <span className="text-small text-[var(--ink-soft)]">{fr.gunnery.bands.none}</span>
       </span>
     </div>
   );
