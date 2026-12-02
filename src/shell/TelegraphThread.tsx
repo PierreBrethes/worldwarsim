@@ -144,7 +144,7 @@ export function TelegraphThread({
             className={`shrink-0 cursor-pointer bg-[var(--ink)] text-[var(--paper)] uppercase hover:bg-[var(--interaction)] disabled:cursor-not-allowed disabled:opacity-40 ${
               narrow
                 ? 'min-h-[46px] px-4 text-[11px] font-bold tracking-[.18em]'
-                : 'px-3 py-[7px] text-[9px] tracking-[.2em]'
+                : 'px-3 py-[7px] text-[9px] tracking-[.2em] board:text-fine board:tracking-[.12em]'
             }`}
           >
             {fr.telegraph.send}
@@ -181,7 +181,7 @@ function Bands({ messages }: { messages: ReadonlyArray<TelegraphMessage> }) {
       {/* Chaque séparateur est le premier de son enveloppe : `first:` les aurait tous collés. */}
       {opensDay && (
         <div
-          className={`flex items-center gap-[10px] text-[9.5px] tracking-[.18em] text-[var(--ink-note)] uppercase ${
+          className={`flex items-center gap-[10px] text-[9.5px] tracking-[.18em] text-[var(--ink-note)] uppercase board:text-fine board:tracking-[.12em] ${
             index === 0 ? 'mb-2' : 'my-2'
           }`}
         >
@@ -199,12 +199,12 @@ function Bands({ messages }: { messages: ReadonlyArray<TelegraphMessage> }) {
           <div className="mx-[2px] mb-[2px] flex items-baseline gap-2">
             <span
               title={message.mine ? undefined : nationLabel(message.nation)}
-              className="text-[9.5px] font-bold tracking-[.18em] uppercase"
+              className="text-[9.5px] font-bold tracking-[.18em] uppercase board:text-fine board:tracking-[.12em]"
               style={{ color: message.mine ? 'var(--ink-soft)' : typeInk(message.ink) }}
             >
               {message.mine ? fr.telegraph.you : message.nickname}
             </span>
-            <span className="font-(family-name:--font-mono) text-[9.5px] text-[var(--ink-note)]">
+            <span className="font-(family-name:--font-mono) text-[9.5px] text-[var(--ink-note)] board:text-fine">
               {timeOf(message.at)}
             </span>
           </div>
@@ -219,7 +219,7 @@ function Bands({ messages }: { messages: ReadonlyArray<TelegraphMessage> }) {
           {message.text}
         </p>
         {message.readAtIstanbul === true && (
-          <span className="mx-[2px] mt-[2px] font-(family-name:--font-mono) text-[9px] tracking-[.18em] text-[var(--critical)] uppercase">
+          <span className="mx-[2px] mt-[2px] font-(family-name:--font-mono) text-[9px] tracking-[.18em] text-[var(--critical)] uppercase board:text-fine board:tracking-[.12em]">
             {fr.points.istanbul.stamp}
           </span>
         )}

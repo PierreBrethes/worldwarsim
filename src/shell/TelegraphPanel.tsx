@@ -50,7 +50,7 @@ export function TelegraphPanel({
       {telegraph.direct.length > 0 && (
         <div
           role="tablist"
-          className="flex shrink-0 overflow-x-auto border-b border-[var(--ink)] text-[10px] tracking-[.14em] uppercase"
+          className="flex shrink-0 overflow-x-auto border-b border-[var(--ink)] text-[10px] tracking-[.14em] uppercase board:text-fine board:tracking-[.1em]"
         >
           <Tab
             label={fr.telegraph.general}
@@ -119,7 +119,7 @@ function Tab({
       {!selected && unread > 0 && (
         <span
           aria-label={fr.rail.telegraphUnread(unread)}
-          className="min-w-[16px] bg-[var(--critical)] px-1 text-center text-[9px] text-[var(--paper)]"
+          className="min-w-[16px] bg-[var(--critical)] px-1 text-center text-[9px] text-[var(--paper)] board:text-fine"
         >
           {unread}
         </span>

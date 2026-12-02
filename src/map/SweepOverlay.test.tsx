@@ -6,7 +6,7 @@ import type { LonLat } from '@/domain/geo';
 import type { PlayerView } from '@/domain/player-view';
 import type { MapEngine, SweepTag } from './engine';
 import { fr } from '@/i18n/fr';
-import { clearOf, RUNNING_OPACITY, SweepOverlay } from './SweepOverlay';
+import { clearOf, givenWay, RUNNING_OPACITY, SweepOverlay } from './SweepOverlay';
 
 vi.mock('@/data/mapMotion', () => ({ useMapMotion: () => 'full' }));
 
@@ -135,5 +135,22 @@ describe('clearOf', () => {
   it('leaves a card clear of them where it is', () => {
     expect(clearOf({ left: 1200, right: 1432, top: 300, bottom: 340 }, buttons)).toBe(0);
     expect(clearOf({ left: 600, right: 800, top: 820, bottom: 880 }, buttons)).toBe(0);
+  });
+});
+
+/** Au zoom d'ouverture, trois bassins voisins posaient leurs cartouches l'un sur l'autre (02/12). */
+describe('givenWay', () => {
+  const card = (left: number, top: number) => ({ left, right: left + 150, top, bottom: top + 40 });
+  it('slides a later card under those it would cover, past each in turn', () => {
+    const first = card(600, 410);
+    const second = card(650, 456);
+    expect(givenWay(card(620, 420), [first], 880)).toBe(410 + 40 + 4 - 420);
+    expect(givenWay(card(620, 420), [first, second], 880)).toBe(456 + 40 + 4 - 420);
+  });
+  it('slides it up instead when the band at the foot would stop it', () => {
+    expect(givenWay(card(620, 800), [card(600, 790)], 850)).toBe(790 - 4 - 840);
+  });
+  it('leaves a card that covers nothing where it is', () => {
+    expect(givenWay(card(620, 420), [card(800, 420)], 880)).toBe(0);
   });
 });

@@ -8,6 +8,12 @@
 @import './tour-sheet.css';
 @import './entrance.css';
 
+/* **`board:` : sur le plateau seulement** (#675). Le télégraphe, les avis et le bouton détruire
+   sont aussi montés au salon et à l'accueil, qui gardent leurs tailles ; `.on-board` est posé par
+   `Shell` sur la racine tant que le plateau est monté, et ce variant y porte leur texte à
+   l'échelle du HUD. */
+@custom-variant board (:where(.on-board) &);
+
 @theme {
   --font-display: 'Bodoni Moda', Georgia, serif;
   /* **La face de labeur, en regard de la didone** (retour de Pierre, 04/09). Bodoni est dessinée

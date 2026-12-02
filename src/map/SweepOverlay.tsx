@@ -43,6 +43,8 @@ const EDGE_ROOM_PX = 16;
 const MARGIN_PX = 8;
 /** An edge card stands this far behind its arrow's tip. */
 const ARROW_PX = 18;
+/** Two cards on the map keep this much paper between them. */
+const CARD_GAP_PX = 4;
 
 /**
  * **Ce que la sonde pose sur la carte** (#249, maquette `radar-gisements/choisie.html`) : l'onde
@@ -72,6 +74,9 @@ export function SweepOverlay({
   }, [engine, sweep]);
   const [tags, setTags] = useState<ReadonlyArray<SweepTag> | null>(null);
   const [ran, setRan] = useState(still);
+  /** Where each card stood at its last layout, in the map's pixels: a card gives way to those
+   *  before it in the wave's order, which lay out first. */
+  const boxes = useRef(new Map<string, Span>());
 
   useEffect(() => {
     if (engine === null || result === null) return;
@@ -140,14 +145,20 @@ export function SweepOverlay({
     engine.regionAtLonLat(hit.deposit.lonLat)?.name ?? countryLabel(hit.deposit.country);
   return (
     <div className="pointer-events-none absolute inset-0 z-[var(--z-band)] overflow-hidden">
-      {tags?.map((tag) => {
+      {tags?.map((tag, rank) => {
         const hit = result.found.find((one) => one.deposit.id === tag.id);
         if (hit === undefined) return null;
         const place = placeOf(hit);
+        const ahead = (tags ?? []).slice(0, rank);
         return (
           <SweepTagCard
             key={tag.id}
             tag={tag}
+            cardsAhead={() => ahead.flatMap((one) => boxes.current.get(one.id) ?? [])}
+            onPlaced={(box) => {
+              if (box === null) boxes.current.delete(tag.id);
+              else boxes.current.set(tag.id, box);
+            }}
             hit={hit}
             place={place}
             still={still}
@@ -199,6 +210,8 @@ export const noneBubbleBottom = (insetsBottom: number): string =>
 /** The cartouche, under its basin or at the edge of the map with an arrow pointing the way. */
 function SweepTagCard({
   tag,
+  cardsAhead,
+  onPlaced,
   hit,
   place: where,
   still,
@@ -207,6 +220,10 @@ function SweepTagCard({
   onGo,
 }: {
   tag: SweepTag;
+  /** The boxes of the cards before this one, which it must not cover. */
+  cardsAhead: () => ReadonlyArray<Span>;
+  /** Where this card now stands, `null` once it has left the map. */
+  onPlaced: (box: Span | null) => void;
   hit: SweepHit;
   place: string;
   still: boolean;
@@ -237,6 +254,10 @@ function SweepTagCard({
   useLayoutEffect(() => {
     const node = card.current;
     const map = node?.offsetParent;
+    if (phase === 'gone') {
+      onPlaced(null);
+      return;
+    }
     if (!node || !(map instanceof HTMLElement)) return;
     const box = map.getBoundingClientRect();
     const covered = Math.max(
@@ -247,24 +268,32 @@ function SweepTagCard({
     if (tag.off) {
       const lift = Math.max(0, tag.y + EDGE_ROOM_PX - floor);
       const buttons = buttonsOn(map, box);
-      const nudge = buttons === null ? 0 : clearOf(edgeSpan(tag, lift, node), buttons);
+      const span = edgeSpan(tag, lift, node);
+      const nudge = buttons === null ? 0 : clearOf(span, buttons);
+      // An edge card keeps its height, and so its arrow's bearing: those after it give way.
+      onPlaced({ ...span, left: span.left + nudge, right: span.right + nudge });
       return setPlace({ nudge, dy: 0, lift });
     }
-    const left = tag.x - node.offsetWidth / 2;
+    const width = node.offsetWidth;
+    const height = node.offsetHeight;
+    const left = tag.x - width / 2;
     const below = tag.radius * RIM_SHARE + TAG_GAP_PX;
-    const above = -(tag.radius * RIM_SHARE + TAG_GAP_ABOVE_PX + node.offsetHeight);
-    setPlace({
-      nudge:
-        Math.max(0, MARGIN_PX - left) +
-        Math.min(0, map.clientWidth - MARGIN_PX - left - node.offsetWidth),
-      // A basin under the band itself keeps its card just above the band.
-      dy:
-        tag.y + below + node.offsetHeight <= floor
-          ? below
-          : Math.min(above, floor - node.offsetHeight - tag.y),
-      lift: 0,
-    });
-  }, [tag, bottomInset]);
+    const above = -(tag.radius * RIM_SHARE + TAG_GAP_ABOVE_PX + height);
+    const nudge =
+      Math.max(0, MARGIN_PX - left) + Math.min(0, map.clientWidth - MARGIN_PX - left - width);
+    // A basin under the band itself keeps its card just above the band.
+    const dy = tag.y + below + height <= floor ? below : Math.min(above, floor - height - tag.y);
+    const top = tag.y + dy;
+    const span = { left: left + nudge, right: left + nudge + width, top, bottom: top + height };
+    const shift = givenWay(span, cardsAhead(), floor);
+    onPlaced({ ...span, top: span.top + shift, bottom: span.bottom + shift });
+    setPlace({ nudge, dy: dy + shift, lift: 0 });
+    // The cards ahead are read at each layout; a card is laid out again whenever the map moves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tag, bottomInset, phase === 'gone']);
+  // Its box leaves with it; the call only deletes by this card's id, the first one does.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => onPlaced(null), []);
   const cos = Math.cos(tag.angle);
   const sin = Math.sin(tag.angle);
   // At the edge the card stands behind the arrow's tip, towards the middle of the map.
@@ -374,6 +403,35 @@ export const clearOf = (span: Span, buttons: Span): number =>
   span.top < buttons.bottom + MARGIN_PX
     ? buttons.left - MARGIN_PX - span.right
     : 0;
+
+const crosses = (one: Span, other: Span): boolean =>
+  one.right + CARD_GAP_PX > other.left &&
+  one.left < other.right + CARD_GAP_PX &&
+  one.bottom + CARD_GAP_PX > other.top &&
+  one.top < other.bottom + CARD_GAP_PX;
+
+/** How far a card slides, down (`1`) or up (`-1`), past every card ahead it would cover. */
+const slid = (span: Span, ahead: ReadonlyArray<Span>, way: 1 | -1): number => {
+  let shift = 0;
+  for (let tries = 0; tries <= ahead.length; tries++) {
+    const moved = { ...span, top: span.top + shift, bottom: span.bottom + shift };
+    const hit = ahead.find((other) => crosses(moved, other));
+    if (hit === undefined) return shift;
+    shift = way === 1 ? hit.bottom + CARD_GAP_PX - span.top : hit.top - CARD_GAP_PX - span.bottom;
+  }
+  return shift;
+};
+
+/**
+ * **Deux bassins proches ne posent pas leurs cartouches l'un sur l'autre** : au zoom d'ouverture,
+ * Calvados, Northamptonshire et Meurthe-et-Moselle se couvraient. Le cartouche venu plus tard
+ * glisse sous ceux qui le précèdent, ou au-dessus quand la bande du pied l'arrête. Boîtes et
+ * plancher en pixels de la carte ; rend le décalage vertical.
+ */
+export const givenWay = (span: Span, ahead: ReadonlyArray<Span>, floor: number): number => {
+  const down = slid(span, ahead, 1);
+  return span.bottom + down <= floor ? down : slid(span, ahead, -1);
+};
 
 /** The map buttons' box in the map's pixels, `null` when they are not on the board. */
 const buttonsOn = (map: HTMLElement, box: DOMRect): Span | null => {

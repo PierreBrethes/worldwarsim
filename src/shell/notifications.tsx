@@ -90,7 +90,7 @@ function Card({ notification }: { notification: Notification }) {
       className="paper-grain pointer-events-auto flex items-start gap-3 border border-[var(--critical)] px-[14px] py-[10px] float"
     >
       <div className="min-w-0 flex-1">
-        <div className="text-[9px] tracking-[.22em] text-[var(--critical)] uppercase">
+        <div className="text-[9px] tracking-[.22em] text-[var(--critical)] uppercase board:text-fine board:tracking-[.14em]">
           {fr.notifications.kicker}
         </div>
         <p className="mt-[3px] text-[12.5px] leading-[1.45] text-[var(--ink)]">
@@ -117,7 +117,7 @@ function Notice({ message }: { message: string }) {
       role="status"
       className="paper-grain pointer-events-none border border-(color:--ink)/42 px-[14px] py-[9px] float"
     >
-      <div className="text-[9px] tracking-[.22em] text-[var(--ink-quiet)] uppercase">
+      <div className="text-[9px] tracking-[.22em] text-[var(--ink-quiet)] uppercase board:text-fine board:tracking-[.14em]">
         {fr.notifications.noticeKicker}
       </div>
       <p className="mt-[3px] text-[12.5px] leading-[1.45] text-[var(--ink)]">{message}</p>
