@@ -55,16 +55,19 @@ export function CornerCard({
   title,
   onClose,
   children,
+  wide = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** The layers' card: each toggle carries a box, a mark and a word on one line. */
+  wide?: boolean;
 }) {
   return (
     <section
       role="dialog"
       aria-label={title}
-      className="hud paper-grain w-[320px] border border-[var(--ink)] font-(family-name:--font-body) text-[var(--ink)] float"
+      className={`hud paper-grain ${wide ? 'w-[400px]' : 'w-[320px]'} border border-[var(--ink)] font-(family-name:--font-body) text-[var(--ink)] float`}
     >
       <div className="flex items-baseline justify-between border-b border-[var(--ink)] px-4 pt-3 pb-2">
         <h2 className="text-[9px] tracking-[.2em] text-[var(--ink-soft)] uppercase">{title}</h2>

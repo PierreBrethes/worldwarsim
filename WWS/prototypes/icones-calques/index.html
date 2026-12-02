@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Icônes des calques</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@400;600&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=IBM+Plex+Mono:wght@500&display=swap" />
+<style>
+  :root { --paper:#e4d8bd; --paper-hi:#ece2ca; --ink:#2a2118; --ink-note:#6b5b3b; }
+  body { margin:0; background:#cfc09e; font-family:'Archivo Narrow','Arial Narrow',sans-serif; color:var(--ink); padding:24px; }
+  h1 { font:600 15px/1 'Archivo Narrow'; letter-spacing:.14em; text-transform:uppercase; margin:0 0 4px; }
+  p.note { margin:0 0 18px; font-size:13px; color:var(--ink-note); max-width:1180px; }
+  .row { display:flex; gap:22px; align-items:flex-start; }
+  .col { width:380px; }
+  .col h2 { font:600 12px/1 'Archivo Narrow'; letter-spacing:.14em; text-transform:uppercase; margin:0 0 6px; }
+  .col .why { font-size:12px; color:var(--ink-note); margin:0 0 8px; min-height:48px; }
+  .card { background:var(--paper); border:1px solid var(--ink); box-shadow:0 6px 18px rgba(0,0,0,.25); }
+  .card .title { font:500 11px/1 'IBM Plex Mono'; letter-spacing:.16em; text-transform:uppercase; padding:14px 18px; border-bottom:1px solid rgba(42,33,24,.35); display:flex; justify-content:space-between; }
+  ul { list-style:none; margin:0; padding:16px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  li { display:flex; }
+  button { all:unset; box-sizing:border-box; display:flex; width:100%; min-height:44px; align-items:center; gap:10px; padding:0 10px; border:1px solid var(--ink); font-size:13px; line-height:1.35; }
+  button.off { border-color:rgba(42,33,24,.35); }
+  .box { width:16px; height:16px; border:1px solid var(--ink); display:flex; align-items:center; justify-content:center; flex-shrink:0; box-sizing:border-box; }
+  .box i { width:8px; height:8px; background:var(--ink); display:block; }
+  button.off .box i { display:none; }
+  .ico { width:20px; height:20px; flex-shrink:0; display:block; color:var(--ink); }
+  button.off .ico { opacity:.5; }
+  .lbl::first-letter { text-transform:uppercase; }
+  .picto { display:block; background-color:currentColor; mask-size:contain; mask-repeat:no-repeat; mask-position:center; -webkit-mask-size:contain; -webkit-mask-repeat:no-repeat; -webkit-mask-position:center; }
+  svg.ico { overflow:visible; }
+  .zoom { margin-top:26px; }
+  .zoom table { border-collapse:collapse; background:var(--paper); }
+  .zoom td, .zoom th { border:1px solid rgba(42,33,24,.3); padding:8px 14px; font-size:13px; text-align:center; }
+  .zoom th { font:600 11px/1.2 'Archivo Narrow'; letter-spacing:.12em; text-transform:uppercase; }
+  .zoom td:first-child { text-align:left; }
+  .zoom .ico { width:40px; height:40px; margin:auto; }
+  .tag { font-size:10px; color:var(--ink-note); display:block; margin-top:3px; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+<h1>Icônes des calques — planche à taille réelle</h1>
+<p class="note">La carte « Calques de la carte » telle qu'au bureau (largeur 380 px), un calque éteint (« hors champ ») pour voir l'état. La case à cocher reste : elle dit l'état, l'icône dit la nature. Dessous, les mêmes icônes à 40 px.</p>
+<div class="row" id="cards"></div>
+<div class="zoom"><table id="zoom"></table></div>
+<script>
+const PICTO = (n) => `<span class="ico picto" style="mask-image:url('/public/pictograms/${n}-20.png');-webkit-mask-image:url('/public/pictograms/${n}-20.png')"></span>`;
+const PICTO40 = (n) => `<span class="ico picto" style="mask-image:url('/public/pictograms/${n}-40.png');-webkit-mask-image:url('/public/pictograms/${n}-40.png')"></span>`;
+const S = (d) => `<svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">${d}</svg>`;
+
+// Les marques déjà dessinées pour les jetons au bord de l'écran (src/shell/IndicatorGlyph.tsx).
+const EDGE = {
+  buildings: S('<path d="M3.5 16.5v-6l4-3 4 3v6"/><path d="M11.5 16.5v-4h5v4"/><path d="M14 12.5v-3"/><path d="M2.5 16.5h15"/>'),
+  deposits: S('<path d="M2.5 6.5h15"/><path d="M7 13.8 4.4 10.6 7 7.4l2.6 3.2z"/><path d="M14 16 12 13.4l2-2.6 2 2.6z"/>'),
+  inbound: S('<path d="M16.5 10h-8"/><path d="M12.2 6.2 8.5 10l3.7 3.8"/><circle cx="4.6" cy="10" r="1.7"/>'),
+  strategic: S('<path d="M6.5 17V3.5"/><path d="M6.5 4.5h8l-2.2 2.8 2.2 2.8h-8"/>'),
+};
+// Neuves, au même trait (viewBox 20, trait 1,8).
+const NEW = {
+  zones: S('<circle cx="5.5" cy="13.5" r="3"/><circle cx="14.5" cy="6.5" r="3"/><path d="M7.9 11.6l4.2-3.2" stroke-dasharray="1.4 1.2"/>'),
+  offscreen: S('<path d="M12.5 3.5H3.5v13h9"/><path d="M14.5 6.8 17.7 10l-3.2 3.2"/><path d="M9 10h8.4" stroke-dasharray="1.6 1.4"/>'),
+  cityRing: S('<circle cx="4.6" cy="12.6" r="2.1"/><path d="M8.6 12.6h9" /><path d="M8.6 8.2h6" stroke-width="1.4"/>'),
+  cityLetter: `<svg class="ico" viewBox="0 0 20 20"><circle cx="3.6" cy="14.4" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="7" y="16.4" font-family="Bodoni Moda" font-style="italic" font-weight="500" font-size="15" fill="currentColor">A</text></svg>`,
+  tour: S('<path d="M10 3.5A6.5 6.5 0 1 1 3.5 10.6" stroke-dasharray="2.4 1.6"/><path d="M1.2 12.4 3.5 9.6l2.3 2.8"/><circle cx="10" cy="10" r="1.5" fill="currentColor" stroke="none"/>'),
+  crate: S('<path d="M3 6.5 10 3l7 3.5v7.5L10 17.5 3 14z"/><path d="M3 6.5 10 10l7-3.5M10 10v7.5"/>'),
+};
+
+const LABELS = { buildings:'bâtiments', deposits:'gisements', objectives:'objectifs neutres', 'outpost-zones':'zones et liaisons des avant-postes', inbound:'cap sur moi', race:'points du meneur', offscreen:'hors champ', 'city-names':'noms des villes', 'tour-ink':'tracé des tournées' };
+const ORDER = Object.keys(LABELS);
+
+const VARIANTS = [
+  { key:'actuel', title:'Actuel', why:'Une case et un mot. Rien ne relie le bouton à ce qu’il allume sur la carte.', icons:null },
+  { key:'A', title:'A · Les marques du bord', why:'Reprend telles quelles les cinq marques des jetons « hors champ » (même dessin au bord de l’écran et au calque) ; trait neuf pour les quatre sans équivalent.', icons:{
+    buildings:EDGE.buildings, deposits:EDGE.deposits, objectives:PICTO('supply'), 'outpost-zones':PICTO('outpost'), inbound:EDGE.inbound, race:EDGE.strategic, offscreen:NEW.offscreen, 'city-names':NEW.cityLetter, 'tour-ink':NEW.tour } },
+  { key:'B', title:'B · Tout au trait', why:'Une seule famille, au trait : la caisse et la cabane redessinées en trait, les zones dites par deux cercles liés, la ville par son rond et son nom.', icons:{
+    buildings:EDGE.buildings, deposits:EDGE.deposits, objectives:NEW.crate, 'outpost-zones':NEW.zones, inbound:EDGE.inbound, race:EDGE.strategic, offscreen:NEW.offscreen, 'city-names':NEW.cityRing, 'tour-ink':NEW.tour } },
+];
+const ZOOM = { ...VARIANTS[1].icons, objectives:PICTO40('supply'), 'outpost-zones':PICTO40('outpost') };
+
+document.getElementById('cards').innerHTML = VARIANTS.map(v => `
+  <div class="col"><h2>${v.title}</h2><p class="why">${v.why}</p>
+  <div class="card"><div class="title"><span>Calques de la carte</span><span>×</span></div><ul>
+  ${ORDER.map(k => `<li><button class="${k==='offscreen'?'off':''}"><span class="box"><i></i></span>${v.icons?v.icons[k]:''}<span class="lbl">${LABELS[k]}</span></button></li>`).join('')}
+  </ul></div></div>`).join('');
+
+document.getElementById('zoom').innerHTML = `<tr><th>calque</th><th>A</th><th>B</th></tr>` + ORDER.map(k => {
+  const a = ZOOM[k], b = VARIANTS[2].icons[k];
+  const same = a === b;
+  return `<tr><td>${LABELS[k]}</td><td>${a}</td><td>${same?'<span class="tag">idem A</span>':b}</td></tr>`;
+}).join('');
+</script>
+</body>
+</html>

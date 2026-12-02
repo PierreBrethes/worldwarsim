@@ -2,6 +2,7 @@ import { fr } from '@/i18n/fr';
 import { LAYERS } from '@/domain/indicators';
 import { toggleIndicator, useIndicatorToggles } from '@/data/indicatorToggles';
 import { BottomSheet } from './BottomSheet';
+import { LayerGlyph } from './IndicatorGlyph';
 
 /**
  * **Les bascules des calques, en cases de 44 px sur deux colonnes** (A4). Deux portes l'ouvrent
@@ -30,7 +31,7 @@ export function LayersGrid() {
               type="button"
               aria-pressed={on}
               onClick={() => toggleIndicator(layer)}
-              className={`flex w-full cursor-pointer items-center gap-[10px] border px-[10px] text-left ${
+              className={`flex w-full cursor-pointer items-center gap-[8px] border px-[8px] text-left ${
                 on ? 'border-[var(--ink)]' : 'border-(color:--ink)/35'
               }`}
             >
@@ -39,6 +40,9 @@ export function LayersGrid() {
                 className="flex h-[16px] w-[16px] shrink-0 items-center justify-center border border-[var(--ink)]"
               >
                 {on && <span className="h-[8px] w-[8px] bg-[var(--ink)]" />}
+              </span>
+              <span className={`shrink-0 ${on ? '' : 'opacity-50'}`}>
+                <LayerGlyph layer={layer} size={16} />
               </span>
               <span className="block text-body first-letter:uppercase">{fr.layers[layer]}</span>
             </button>

@@ -4064,7 +4064,11 @@ function BoardContent({
                         />
                       )}
                       {corner === 'layers' && (
-                        <CornerCard title={fr.foot.layersTitle} onClose={() => setCorner(null)}>
+                        <CornerCard
+                          wide
+                          title={fr.foot.layersTitle}
+                          onClose={() => setCorner(null)}
+                        >
                           <LayersGrid />
                         </CornerCard>
                       )}
