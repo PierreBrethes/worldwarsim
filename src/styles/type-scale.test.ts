@@ -42,6 +42,18 @@ const MOUNTED_OFF_BOARD = new Set([
   'src/shell/CueBubble.tsx',
 ]);
 
+/**
+ * **Montés hors du plateau, mais lus sur le plateau** : le télégraphe, les avis et le bouton
+ * détruire gardent hors jeu leurs tailles de `main`, et y portent le plancher par le variant
+ * `board:` (`index.css`). Chaque taille sous 11 px y va avec son `board:text-*` sur la même ligne.
+ */
+const RAISED_ON_BOARD = [
+  'src/shell/TelegraphPanel.tsx',
+  'src/shell/TelegraphThread.tsx',
+  'src/shell/notifications.tsx',
+  'src/shell/DestroyButton.tsx',
+];
+
 /** Redessiné par un autre fil (le bouton Sonder) : il garde ses tailles jusqu'à sa refonte. */
 const REDRAWN_ELSEWHERE = new Set(['src/shell/SweepButton.tsx']);
 
@@ -71,6 +83,7 @@ const ARBITRARY_IN_SOURCE = [
 ];
 const ARBITRARY_IN_CSS = [/font-size:\s*[0-9.]+px/g, /font:[^;]*?\b[0-9.]+px/g];
 
+const SCALE_ON_BOARD = /(?<![\w-])board:text-(fine|small|body|lead|title|head|display)(?![\w-])/;
 const SCALE_CLASS = /(?<![\w-])text-(fine|small|body|lead|title|head|display)(?![\w-])/g;
 /** Les tailles par défaut de Tailwind (`text-sm`…) restent dans le thème et n'ont rien à faire dans le HUD. */
 const DEFAULT_TAILWIND_SIZE = /(?<![\w-])text-(?:xs|sm|base|lg|xl|[2-9]xl)(?![\w-])/g;
@@ -131,6 +144,21 @@ describe('l’échelle typographique du HUD', () => {
         .map((match) => `${path}: ${match[0]}`),
     );
     expect(tooSmall).toEqual([]);
+  });
+
+  it('porte au plancher, sur le plateau, le texte des pièces montées aussi hors du plateau', () => {
+    const under = RAISED_ON_BOARD.flatMap((path) =>
+      read(path)
+        .split('\n')
+        .filter((line) =>
+          [...line.matchAll(/(?<![\w:-])text-\[([0-9.]+)px\]/g)].some(
+            (match) => Number(match[1]) < FLOOR_PX,
+          ),
+        )
+        .filter((line) => !SCALE_ON_BOARD.test(line))
+        .map((line) => `${path}: ${line.trim()}`),
+    );
+    expect(under).toEqual([]);
   });
 
   it('tient la taille de texte de la feuille de marche au plancher quel que soit le zoom', () => {

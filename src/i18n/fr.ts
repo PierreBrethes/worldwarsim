@@ -3738,7 +3738,10 @@ export const fr = {
       outpost: 'Envoyez-la fonder un avant-poste',
       exploitation:
         'D’abord une ferme de plus : elle entasse à son pied, et seul un camion la rapporte au stock',
-      harvest: 'Cliquez le camion, puis « feuille de route » : proposer, puis lancer',
+      /** Le camion se lève de sa pile par son étiquette, pendue au-dessus du site que la bulle
+       *  désigne : un clic sur elle ouvre sa feuille de route. */
+      harvest:
+        'Cliquez l’étiquette du camion, juste au-dessus : sa feuille de route s’ouvre. Proposer, puis lancer',
       toLoading: 'Levez le camion, posez-le sur le QG : une tournée part de là',
     },
   },

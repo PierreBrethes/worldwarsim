@@ -1067,6 +1067,7 @@ function TileFrame({
   name,
   narrow,
   locked,
+  quiet = false,
   lit,
   grip,
   lifts = true,
@@ -1083,6 +1084,8 @@ function TileFrame({
   tileKey?: BuildingKey;
   narrow: boolean;
   locked: boolean;
+  /** Its refusal said in ordinary ink: before the HQ, every tile awaits the same thing. */
+  quiet?: boolean;
   lit: boolean;
   grip: Grip;
   /** A tile that lifts keeps the finger's upward gesture for itself (`touch-pan-x`); one that
@@ -1147,7 +1150,7 @@ function TileFrame({
       <span
         className={`leading-[1.1] ${
           locked
-            ? `${wide && !narrow ? 'line-clamp-3' : 'line-clamp-2'} font-semibold text-[var(--critical)]`
+            ? `${wide && !narrow ? 'line-clamp-3' : 'line-clamp-2'} font-semibold ${quiet ? '' : 'text-[var(--critical)]'}`
             : `line-clamp-2 font-(family-name:--font-mono) text-[var(--ink-soft)]`
         } ${narrow ? 'text-fine' : 'text-fine'}`}
       >
@@ -1330,6 +1333,7 @@ function Tile({
         narrow
         compact={compact}
         locked={refusal !== null}
+        quiet={awaitsHq}
         lit={lit}
         grip={grip}
         picture={<BuildingPlate building={buildingKey} height={compact ? 24 : 34} />}

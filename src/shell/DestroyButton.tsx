@@ -28,7 +28,7 @@ export function DestroyButton({
       <button
         type="button"
         onClick={() => setArmed(true)}
-        className="mt-[10px] w-full cursor-pointer border max-md:min-h-11 border-(color:--ink)/30 p-[9px] text-[10px] tracking-[.2em] text-[var(--ink-note)] uppercase hover:border-[var(--critical)] hover:text-[var(--critical)]"
+        className="mt-[10px] w-full cursor-pointer border max-md:min-h-11 border-(color:--ink)/30 p-[9px] text-[10px] tracking-[.2em] board:text-fine board:tracking-[.12em] text-[var(--ink-note)] uppercase hover:border-[var(--critical)] hover:text-[var(--critical)]"
       >
         {label}
       </button>
@@ -40,18 +40,20 @@ export function DestroyButton({
       <button
         type="button"
         onClick={() => setArmed(false)}
-        className="w-full cursor-pointer border border-[var(--ink)] p-[9px] text-[10px] tracking-[.2em] uppercase hover:bg-(--ink)/8"
+        className="w-full cursor-pointer border border-[var(--ink)] p-[9px] text-[10px] tracking-[.2em] board:text-fine board:tracking-[.12em] uppercase hover:bg-(--ink)/8"
       >
         {fr.lobby.destroyCancel}
       </button>
       <button
         type="button"
         onClick={onDestroy}
-        className="w-full cursor-pointer border border-[var(--critical)] bg-[var(--critical)] p-[9px] text-[10px] tracking-[.2em] text-[var(--paper)] uppercase"
+        className="w-full cursor-pointer border border-[var(--critical)] bg-[var(--critical)] p-[9px] text-[10px] tracking-[.2em] board:text-fine board:tracking-[.12em] text-[var(--paper)] uppercase"
       >
         {confirm}
       </button>
-      <p className="text-center text-[10.5px] leading-[1.4] text-[var(--critical)]">{note}</p>
+      <p className="text-center text-[10.5px] leading-[1.4] board:text-fine text-[var(--critical)]">
+        {note}
+      </p>
     </div>
   );
 }
