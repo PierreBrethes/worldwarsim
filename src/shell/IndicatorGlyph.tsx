@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import type { EdgeCategory } from '@/domain/indicators';
+import type { EdgeCategory, Layer } from '@/domain/indicators';
 import { Glyph } from './Glyph';
 
 /**
@@ -130,4 +130,66 @@ const MARK: Readonly<Record<EdgeCategory, Mark>> = {
       </>
     ),
   },
+};
+
+/**
+ * **The mark of each map layer, all drawn strokes**. The layer that lights a
+ * category of edge tokens borrows its stroke, so the toggle and the rim speak alike; the crate
+ * and the cabin are redrawn as strokes because the solid pictograms blot at the 20 px of the
+ * card, beside the strokes.
+ */
+export function LayerGlyph({ layer, size = 20 }: { layer: Layer; size?: number }) {
+  return <Glyph size={size}>{LAYER_MARK[layer]}</Glyph>;
+}
+
+function strokeOf(category: EdgeCategory): ReactNode {
+  const mark = MARK[category];
+  if (!('stroke' in mark)) throw new Error(`no stroke for ${category}`);
+  return mark.stroke;
+}
+
+const LAYER_MARK: Readonly<Record<Layer, ReactNode>> = {
+  buildings: strokeOf('buildings'),
+  deposits: strokeOf('deposits'),
+  /** The crate of the supply pictogram, as a stroke: three faces, one corner. */
+  objectives: (
+    <>
+      <path d="M3 6.5 10 3l7 3.5v7.5L10 17.5 3 14z" />
+      <path d="M3 6.5 10 10l7-3.5M10 10v7.5" />
+    </>
+  ),
+  /** Two rings and the dotted link between them: the zones and the links, not the outpost. */
+  'outpost-zones': (
+    <>
+      <circle cx="5.5" cy="13.5" r="3" />
+      <circle cx="14.5" cy="6.5" r="3" />
+      <path d="M7.9 11.6l4.2-3.2" strokeDasharray="1.4 1.2" />
+    </>
+  ),
+  inbound: strokeOf('inbound'),
+  race: strokeOf('strategic'),
+  /** The frame of the screen, open on one side, and what lies beyond it. */
+  offscreen: (
+    <>
+      <path d="M12.5 3.5H3.5v13h9" />
+      <path d="M14.5 6.8 17.7 10l-3.2 3.2" />
+      <path d="M9 10h8.4" strokeDasharray="1.6 1.4" />
+    </>
+  ),
+  /** The ring of a city on the map, and the line of its name. */
+  'city-names': (
+    <>
+      <circle cx="4.6" cy="12.6" r="2.1" />
+      <path d="M8.6 12.6h9" />
+      <path d="M8.6 8.2h6" strokeWidth="1.4" />
+    </>
+  ),
+  /** A dashed loop back to its depot: the round, drawn as the ink draws it. */
+  'tour-ink': (
+    <>
+      <path d="M10 3.5A6.5 6.5 0 1 1 3.5 10.6" strokeDasharray="2.4 1.6" />
+      <path d="M1.2 12.4 3.5 9.6l2.3 2.8" />
+      <circle cx="10" cy="10" r="1.5" fill="currentColor" stroke="none" />
+    </>
+  ),
 };
